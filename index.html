@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mini Rezäpt">
+<meta name="theme-color" content="#b8442a">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>Mini Rezäpt</title>
+<!--
+  Mini Rezäpt
+  Version: siehe VERSION im Script
+
+  .NOTES (Änderungen)
+  0.6.0 (07.12.2026)
+    - Prüfung der iOS/iPadOS-Version: unter 18.4 kein Einrichten und kein Entsperren, klarer Hinweis
+  0.5.0 (07.12.2026)
+    - Runde Symbole unten bündig mit dem Inhalt (responsive, wie das Zahnrad oben)
+    - Schliessen eines Rezäpts und Sperren mit der Türe leeren die Zwischenablage (wenn sie von iipacke stammt); Anzeige wird zugedeckt
+    - Text beim Löschen: "Rückgängig nume über en Import"
+    - "vergässe" heisst neu "Zuetate lösche"
+    - Durchgang mit − / + wie bei der Mängi
+  0.4.0 (07.12.2026)
+    - Sperr-Symbol neu "Türe zu"
+    - Rundes "+" wieder unten rechts, öffnet Menü nach oben ("Neus Rezäpt", "Import")
+    - X oben rechts statt "Schliesse", "Abbräche", "OK", "Zrugg" und Zurück-Link (Dialoge, Rezäpt, Bearbeite, Iistellige)
+    - Rezäpt-Ansicht: Lösche-Symbol unten links, Stift (Bearbeite) unten rechts
+    - Bearbeite: X fragt nach, wenn etwas geändert wurde
+  0.3.0 (07.12.2026)
+    - Startbildschirm: Rezäpt vom Tag zuerst, unten Knopf "Rezäpt aaluege"; kein Zruggsetze mehr dort
+    - Oben rechts "+" (Menü mit "Neus Rezäpt" und "Import") und Zahnrad (Iistellige); Schloss unten links zum Sperren
+    - Import "ergänze": doppelte Titel werden mit " - <Datum Zeit>" ergänzt statt übersprungen; Knopf "<Anzahl> ergänze" bzw. "<Anzahl> importiere"
+    - Rezäpt zeigt "Zletscht gänderet"
+    - Iistellige: Texte vereinfacht, frischi Zuetate entfernt
+  0.2.0 (07.12.2026)
+    - Neuer Name "Mini Rezäpt", Oberfläche auf Züritüütsch, Begriffe aus der Küche
+    - Vorrat (gespeichert) + frischi Zuetate (bei jedem Entsperren eingeben)
+    - "generate" entfernt; aaluege und iipacke rechnen direkt, je mit Face ID
+    - Timer startet bei aaluege bzw. iipacke; Dauer in den Iistellige einstellbar (Standard 1 min)
+    - Pflichtfelder Titel, Chuchi, Choch; Warnung, wenn eine Änderung das Resultat verändert
+    - Import oben rechts in der Liste, mit Auswahl "ergänze" oder "alles ersetze"
+    - Rezäpt vom Tag auf dem Startbildschirm, Symbol Schwingbesen
+  0.1.0 (04.12.2026)
+    - Erster Prototyp
+-->
+<style>
+:root{
+  --bg:#f6f1ea; --card:#fff; --text:#2a1d14; --muted:#7a6a5c; --line:#e4d9cc;
+  --accent:#b8442a; --accent-text:#fff; --danger:#b3261e; --warn-bg:#fff1cf; --warn-text:#6b4e00;
+  --zerscht:#8a4b00; --chip:#efe6da; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme=light]){ --bg:#14100c; --card:#221b15; --text:#f4ece2; --muted:#b5a594; --line:#3a2f25;
+    --accent:#e0714f; --chip:#30261d; --warn-bg:#3a2f12; --warn-text:#ffd98a; --zerscht:#ffb15c; }
+}
+:root[data-theme=dark]{ --bg:#14100c; --card:#221b15; --text:#f4ece2; --muted:#b5a594; --line:#3a2f25;
+  --accent:#e0714f; --chip:#30261d; --warn-bg:#3a2f12; --warn-text:#ffd98a; --zerscht:#ffb15c; }
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#probeband{background:var(--danger);color:#fff;text-align:center;font-size:13px;font-weight:600;padding:6px 10px}
+main{max-width:640px;margin:0 auto;padding:8px 16px 96px}
+.topbar{display:flex;align-items:center;gap:4px;min-height:44px}
+.topbar .sp{flex:1}
+h1{font-size:30px;margin:2px 0 12px;line-height:1.1}
+.link{background:none;border:0;color:var(--accent);font-size:16px;padding:8px 6px;cursor:pointer;min-height:44px}
+.card{background:var(--card);border-radius:14px;padding:4px 16px;margin:0 0 16px}
+.card h2{font-size:13px;letter-spacing:.02em;color:var(--muted);margin:12px 0 6px;font-weight:600}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .k{color:var(--muted)}
+.row .v{text-align:right;word-break:break-all}
+.btn{display:inline-block;border:0;border-radius:12px;padding:12px 16px;font-size:17px;font-weight:600;cursor:pointer;
+  background:var(--chip);color:var(--text);min-height:44px}
+.btn.primary{background:var(--accent);color:var(--accent-text)}
+.btn.danger{background:none;color:var(--danger)}
+.btn.big{width:100%;font-size:19px;padding:15px}
+.btn.wide{width:100%;margin:6px 0}
+.search{width:100%;padding:11px 14px;border-radius:12px;border:0;background:var(--chip);color:var(--text);font-size:17px;margin-bottom:12px}
+.list{background:var(--card);border-radius:14px;overflow:hidden}
+.item{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.item:last-child{border-bottom:0}
+.item .t{flex:1;min-width:0}
+.item .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .s{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .d{font-size:12px;color:var(--muted);text-align:right}
+.empty{text-align:center;color:var(--muted);padding:32px 16px}
+.ikon{background:none;border:0;color:var(--accent);width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ikon svg{width:26px;height:26px}
+.menuwrap{position:relative}
+.menu{position:absolute;right:0;bottom:70px;background:var(--card);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.22);min-width:190px;z-index:5;overflow:hidden}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 16px;font-size:17px;color:var(--text);cursor:pointer}
+.menu button:last-child{border-bottom:0}
+.fuessleiste{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));z-index:4;pointer-events:none;
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.fuessleiste .innen{max-width:640px;margin:0 auto;padding:0 16px;display:flex;justify-content:space-between;align-items:flex-end}
+.fuessleiste button,.fuessleiste .menu{pointer-events:auto}
+.rund{width:56px;height:56px;border-radius:28px;border:0;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:4;box-shadow:0 4px 14px rgba(0,0,0,.2);
+  background:var(--card);color:var(--accent);padding:0}
+.rund svg{width:26px;height:26px}
+.rund.voll{background:var(--accent);color:#fff}
+.rund.rot{color:var(--danger)}
+.leer56{width:56px;height:56px}
+.xknopf{background:none;border:0;color:var(--muted);width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.xknopf svg{width:24px;height:24px}
+#modal .sheet{position:relative}
+#modal .sheet .xknopf{position:absolute;top:8px;right:8px}
+#modal h2{padding-right:40px}
+.fuess{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,var(--bg) 70%,transparent);z-index:4}
+.fuess .btn{max-width:608px;display:block;margin:0 auto}
+.kopf{display:flex;align-items:center;gap:10px;margin:10px 0 0}
+.kopf img{width:36px;height:36px;border-radius:9px}
+.kopf b{font-size:20px}
+.hinwis{background:var(--warn-bg);color:var(--warn-text);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+.hinwis .btn{margin-top:8px;padding:8px 12px;font-size:15px}
+label.f{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+label.f span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+label.f input,label.f textarea{width:100%;border:0;background:transparent;color:var(--text);font-size:17px;padding:2px 0;outline:none;font-family:inherit}
+label.f textarea{min-height:70px;resize:vertical}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0}
+.chip{border:2px solid var(--line);background:transparent;color:var(--muted);border-radius:12px;padding:8px 14px;font-size:17px;font-weight:600;cursor:pointer;min-width:64px}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
+.mengi{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.mengi .lbl{flex:1;color:var(--muted)}
+.mengi input{width:72px;text-align:center;font-size:19px;border:0;background:var(--chip);color:var(--text);border-radius:8px;padding:6px}
+.mengi button{width:44px;height:44px;border-radius:22px;border:0;background:var(--chip);color:var(--text);font-size:22px;cursor:pointer}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:12px 0;font-weight:600}
+.switch input{width:24px;height:24px}
+.err{color:var(--danger);font-size:15px;min-height:1em;margin:8px 0}
+.actions{display:flex;gap:10px;margin:12px 0}
+.actions .btn{flex:1}
+.kochbox{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px}
+.frisch{font-size:14px;color:var(--muted);margin-bottom:12px}
+.frisch b{color:var(--text)}
+.frisch .link{font-size:14px;min-height:0;padding:0 4px}
+.kochrow{display:flex;gap:10px}
+.kochrow .btn{flex:1}
+.uhr{font-size:14px;color:var(--muted);margin-top:10px;min-height:1.2em}
+.zeile{margin-top:14px}
+.zeile .lbl{font-size:13px;color:var(--muted)}
+.zeile code{display:block;font-family:var(--mono);font-size:22px;word-break:break-all;margin-top:2px}
+.zeile .zerscht{color:var(--zerscht);text-decoration:underline;text-underline-offset:4px;margin-right:.4em}
+.zeile .g4{margin-right:.45em}
+.center{text-align:center}
+.logo{width:88px;height:88px;border-radius:20px;margin:28px auto 8px;display:block}
+.muted{color:var(--muted);font-size:15px}
+.small{font-size:13px}
+.vomtag{background:var(--card);border-radius:14px;padding:16px;margin:16px 0}
+.vomtag .k{font-size:13px;color:var(--muted);font-weight:600}
+.vomtag h2{margin:4px 0 2px;font-size:22px}
+.vomtag ul{margin:8px 0;padding-left:20px}
+.vomtag ol{margin:8px 0;padding-left:20px}
+.vomtag li{margin:2px 0}
+select{font-size:17px;padding:6px 8px;border-radius:8px;border:0;background:var(--chip);color:var(--text)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+#modal[hidden]{display:none}
+#modal .sheet{background:var(--card);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+#modal h2{margin:0 0 8px;font-size:20px}
+#modal .mbtns{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+#modal input,#modal textarea{width:100%;font-size:17px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin:6px 0}
+.maskiert{font-family:var(--mono);font-size:24px;text-align:center;padding:16px;background:var(--chip);border-radius:10px;margin:8px 0}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(30,22,16,.92);color:#fff;
+  padding:10px 16px;border-radius:12px;font-size:15px;max-width:90%;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+#toast.on{opacity:1}
+ul.cl{margin:4px 0 12px;padding-left:20px;font-size:15px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="probeband" hidden>TESTMODUS: kei echte Face-ID-Schutz. Nur Testdate bruuche!</div>
+<main id="app"></main>
+<div id="modal" hidden></div>
+<div id="toast"></div>
+<input type="file" id="importDatei" accept="application/json,.json" hidden>
+<script>
+"use strict";
+const VERSION = "0.6.0";
+const PROBE_ERLAUBT = false; // BUILD:PROBE
+const AENDERIGE = [
+  { v: "0.6.0", d: "07.12.2026", items: [
+    "Prüeft d'iOS-Version (mindestens 18.4)"] },
+  { v: "0.5.0", d: "07.12.2026", items: [
+    "Symbol unde bündig mit em Inhalt",
+    "Rezäpt zuemache oder sperre leert d'Zwüscheablag",
+    "«Zuetate lösche» statt «vergässe»",
+    "Durchgang mit − und +"] },
+  { v: "0.4.0", d: "07.12.2026", items: [
+    "Türe-Symbol zum Sperre",
+    "Runds + wieder unde rächts",
+    "X obe rächts statt Knöpf zum Schliesse",
+    "Rezäpt: Lösche unde links, Stift unde rächts",
+    "Bim Bearbeite fragt s X nach, wänn öppis gänderet isch"] },
+  { v: "0.3.0", d: "07.12.2026", items: [
+    "Rezäpt vom Tag als Startbildschirm",
+    "Obe rächts + (Neus Rezäpt, Import) und Zahnrad; Schloss unde links",
+    "Import: doppleti Titel chömed mit Datum dezue",
+    "Zletscht gänderet im Rezäpt",
+    "Iistellige vereinfacht"] },
+  { v: "0.2.0", d: "07.12.2026", items: [
+    "Neue Name «Mini Rezäpt», alles uf Züritüütsch",
+    "Vorrat und frischi Zuetate",
+    "aaluege und iipacke direkt mit Face ID, Ziit iistellbar",
+    "Pflichtfälder Titel, Chuchi, Choch; Warnig bi Änderige",
+    "Import obe rächts mit «ergänze» oder «alles ersetze»",
+    "Rezäpt vom Tag, Schwingbäse als Symbol"] },
+  { v: "0.1.0", d: "04.12.2026", items: ["Erschte Prototyp"] }
+];
+
+// KERN AAFANG
+const SORTE = {
+  g: "abcdefghijklmnopqrstuvwxyz",
+  kg: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  zahl: "0123456789",
+  gw: "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
+};
+const SORTE_FOLG = ["g", "kg", "zahl", "gw"];
+
+async function mische(chuchi, choch, huusmischig, durchgang) {
+  const enc = new TextEncoder();
+  const salz = enc.encode(chuchi + choch + Number(durchgang).toString(16));
+  const basis = await crypto.subtle.importKey("raw", enc.encode(huusmischig), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: salz, iterations: 100000 }, basis, 256);
+  let hex = "";
+  for (const b of new Uint8Array(bits)) hex += b.toString(16).padStart(2, "0");
+  return BigInt("0x" + hex);
+}
+
+function sorte(z) {
+  return SORTE_FOLG.filter(s => z[s]);
+}
+
+function pruefe(z) {
+  const s = sorte(z);
+  if (s.length === 0) return "Mindestens e Gruppe (g, KG, 123, #) wähle.";
+  const m = Number(z.maengi);
+  if (!Number.isInteger(m) || m < 4 || m > 35) return "D'Mängi mues zwüsched 4 und 35 g sii.";
+  if (m <= s.length) return "D'Mängi mues grösser sii als d'Aazahl aktivi Gruppe.";
+  return null;
+}
+
+function aarichte(teig, z) {
+  const s = sorte(z);
+  const vorrat = s.map(x => SORTE[x]).join("");
+  let e = teig;
+  let gricht = "";
+  const n = BigInt(vorrat.length);
+  for (let i = 0; i < z.maengi - s.length; i++) {
+    gricht += vorrat[Number(e % n)];
+    e = e / n;
+  }
+  let extra = "";
+  for (const x of s) {
+    const sx = SORTE[x];
+    const m = BigInt(sx.length);
+    extra += sx[Number(e % m)];
+    e = e / m;
+  }
+  for (const c of extra) {
+    const m = BigInt(gricht.length);
+    const pos = Number(e % m);
+    e = e / m;
+    gricht = gricht.slice(0, pos) + c + gricht.slice(pos);
+  }
+  return gricht;
+}
+
+async function koche(chuchi, choch, huusmischig, durchgang, z) {
+  const f = pruefe(z);
+  if (f) throw new Error(f);
+  const teig = await mische(chuchi, choch, huusmischig, durchgang);
+  return aarichte(teig, { ...z, maengi: Number(z.maengi) });
+}
+// KERN ÄND
+
+/* ---------- Hilfsfunktione ---------- */
+const $ = s => document.querySelector(s);
+const te = new TextEncoder(), td = new TextDecoder();
+const K_SCHLUESSEL = "rezaept.schluessel", K_BUECH = "rezaept.buech", K_VORRAT = "rezaept.vorrat";
+const RUEH_MS = 120000, MASKE_MS = 10000, ERINNERIG_MS = 7 * 24 * 3600 * 1000;
+const VERDECKT_TYP = ["pass", "word"].join("");
+const ZIITE = [[15, "15 s"], [30, "30 s"], [60, "1 min"], [120, "2 min"], [300, "5 min"]];
+const SALZ = {};
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function zuefall(n) { return crypto.getRandomValues(new Uint8Array(n)); }
+function b64(u8) { let s = ""; for (const b of new Uint8Array(u8)) s += String.fromCharCode(b); return btoa(s); }
+function unb64(s) { return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+function b64u(u8) { return b64(u8).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function unb64u(s) { return unb64(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)); }
+async function sha256(str) { return new Uint8Array(await crypto.subtle.digest("SHA-256", te.encode(str))); }
+function lade(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
+function speichere(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+function zwei(n) { return String(n).padStart(2, "0"); }
+function datum(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return `${zwei(d.getDate())}.${zwei(d.getMonth() + 1)}.${d.getFullYear()} ${zwei(d.getHours())}:${zwei(d.getMinutes())}`;
+}
+function tag(iso) { const d = new Date(iso); return `${zwei(d.getDate())}.${zwei(d.getMonth() + 1)}.${d.getFullYear()}`; }
+function ziitText(s) { const z = ZIITE.find(x => x[0] === s); return z ? z[1] : s + " s"; }
+const verdecktFeld = (id, ph) => `<input type="${VERDECKT_TYP}" id="${id}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${esc(ph)}">`;
+
+async function schluesselUs(roh, info) {
+  const basis = await crypto.subtle.importKey("raw", roh, "HKDF", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: te.encode(info) },
+    basis, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function iipacke_(k, obj) {
+  const iv = zuefall(12);
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, te.encode(JSON.stringify(obj)));
+  return { iv: b64(iv), ct: b64(new Uint8Array(ct)) };
+}
+async function uspacke(k, box) {
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(box.iv) }, k, unb64(box.ct));
+  return JSON.parse(td.decode(pt));
+}
+
+/* ---------- iOS-Version ---------- */
+// Git [Hauptversion, Unterversion] uf iPhone/iPad zrugg, susch null (z.B. am PC: kei Prüefig).
+function iosVersion() {
+  const ua = navigator.userAgent || "";
+  let m = ua.match(/(?:iPhone|iPad|iPod|CPU) OS (\d+)_(\d+)/);
+  if (m) return [Number(m[1]), Number(m[2])];
+  if (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) {
+    m = ua.match(/Version\/(\d+)\.(\d+)/);
+    if (m) return [Number(m[1]), Number(m[2])];
+  }
+  return null;
+}
+function iosZAlt() {
+  const v = iosVersion();
+  return !!v && (v[0] < 18 || (v[0] === 18 && v[1] < 4));
+}
+function iosHinweis() {
+  const v = iosVersion();
+  return `<div class="hinwis"><b>Für Mini Rezäpt bruuchts iOS/iPadOS 18.4 oder neuer.</b>
+    Uf dem Grät lauft ${v ? v[0] + "." + v[1] : "e älteri Version"}. Bitte zersch under Iistellige > Allgemein > Softwareupdate aktualisiere und d'App dänn neu starte.</div>`;
+}
+
+/* ---------- Zuestand ---------- */
+const S = {
+  aasicht: "iirichte", buech: null, buechK: null, frisch: null,
+  aktuell: null, suech: "", zeige: null, ablagBis: 0,
+  bschaeftigt: 0, haltBis: 0, letschtAktiv: Date.now(),
+  timer: {}, vorlagBearbeite: false, importArt: null
+};
+
+function ladeSchluessel() {
+  const s = lade(K_SCHLUESSEL);
+  if (s && s.probe && !PROBE_ERLAUBT) return null;
+  return s;
+}
+function hatVorrat() { return !!lade(K_VORRAT); }
+
+function neuiZuetat(o) { return Object.assign({ g: false, kg: false, zahl: false, gw: false, maengi: 12, zerscht: "" }, o); }
+function neusBuech() {
+  return {
+    rezaept: [],
+    vorlag: { durchgang: 1, z1: neuiZuetat({ g: true, maengi: 12 }), z2an: true, z2: neuiZuetat({ zahl: true, maengi: 6 }) },
+    ziite: { aaluege: 60, ablag: 60 },
+    letschteExport: null, gaenderet: false
+  };
+}
+async function buechSpeichere() {
+  if (!S.buech || !S.buechK) return;
+  speichere(K_BUECH, await iipacke_(S.buechK, S.buech));
+}
+function rz(id) { return S.buech.rezaept.find(r => r.id === id); }
+function sortiert() {
+  return [...S.buech.rezaept].sort((a, b) => a.titel.localeCompare(b.titel, "de", { sensitivity: "base" }));
+}
+
+/* ---------- Face ID ---------- */
+// zweck: "buech" | "vorrat" | null (nur bestätige). Git en AES-Schlüssel oder null zrugg.
+// credentials.get wird ohni vorheriges await ufgrüefe, damit iOS d'Benutzeraktion no gälte laht.
+function faceId(zweck) {
+  const s = ladeSchluessel();
+  if (!s) return Promise.reject(new Error("Kei Schlüssel iigrichtet."));
+  S.bschaeftigt++;
+  let p;
+  if (s.probe) {
+    p = sha256("Mini Rezaept PROBE " + (zweck || "ok"));
+  } else {
+    const pk = { challenge: zuefall(32), allowCredentials: [{ type: "public-key", id: unb64u(s.id) }],
+      userVerification: "required", timeout: 60000 };
+    if (zweck) pk.extensions = { prf: { eval: { first: SALZ[zweck] } } };
+    p = navigator.credentials.get({ publicKey: pk }).then(a => {
+      if (!zweck) return null;
+      const out = a.getClientExtensionResults()?.prf?.results?.first;
+      if (!out) throw new Error("Face ID mit Verschlüsselig wird uf dem Grät nöd unterstützt. Nötig: iOS/iPadOS 18.4 oder neuer und iCloud-Schlüsselbund.");
+      return out;
+    });
+  }
+  return p.then(out => (zweck && out) ? schluesselUs(out, "Mini Rezaept " + zweck + " v1") : null)
+    .finally(() => { S.bschaeftigt--; aktiv(); });
+}
+
+async function buechOeffne(k) {
+  const box = lade(K_BUECH);
+  let b;
+  if (!box) b = neusBuech();
+  else {
+    try { b = await uspacke(k, box); }
+    catch { throw new Error("D'Date passed nöd zu dem Schlüssel. Andere Schlüssel wähle oder d'App zruggsetze und de Export importiere."); }
+  }
+  if (!b.ziite) b.ziite = { aaluege: 60, ablag: 60 };
+  S.buechK = k; S.buech = b;
+  if (!box) await buechSpeichere();
+  S.aasicht = "liste"; S.suech = "";
+  zeichne();
+}
+
+async function iirichteNeu() {
+  if (iosZAlt()) { zeichne(); return; }
+  try {
+    if (!window.PublicKeyCredential) throw new Error("De Browser unterstützt kei Face-ID-Schlüssel.");
+    S.bschaeftigt++;
+    let c;
+    try {
+      c = await navigator.credentials.create({ publicKey: {
+        rp: { name: "Mini Rezäpt" },
+        user: { id: zuefall(16), name: "Mini Rezäpt", displayName: "Mini Rezäpt" },
+        challenge: zuefall(32),
+        pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+        authenticatorSelection: { residentKey: "required", requireResidentKey: true, userVerification: "required", authenticatorAttachment: "platform" },
+        extensions: { prf: {} }, timeout: 60000
+      } });
+    } finally { S.bschaeftigt--; }
+    const ext = c.getClientExtensionResults();
+    if (ext.prf && ext.prf.enabled === false) throw new Error("De Schlüssel unterstützt kei Verschlüsselig. Nötig: iOS/iPadOS 18.4 oder neuer und iCloud-Schlüsselbund.");
+    speichere(K_SCHLUESSEL, { id: b64u(new Uint8Array(c.rawId)) });
+    toast("Schlüssel iigrichtet. Jetzt mit Face ID entsperre.");
+    S.aasicht = "gsperrt"; zeichne();
+  } catch (e) { fehler(e); }
+}
+
+function iirichteVorhande() {
+  if (iosZAlt()) { zeichne(); return; }
+  if (!window.PublicKeyCredential) { fehler(new Error("De Browser unterstützt kei Face-ID-Schlüssel.")); return; }
+  S.bschaeftigt++;
+  navigator.credentials.get({ publicKey: { challenge: zuefall(32), userVerification: "required", timeout: 60000,
+    extensions: { prf: { eval: { first: SALZ.buech } } } } })
+    .then(async a => {
+      const out = a.getClientExtensionResults()?.prf?.results?.first;
+      if (!out) throw new Error("Face ID mit Verschlüsselig wird uf dem Grät nöd unterstützt.");
+      speichere(K_SCHLUESSEL, { id: b64u(new Uint8Array(a.rawId)) });
+      await buechOeffne(await schluesselUs(out, "Mini Rezaept buech v1"));
+    })
+    .catch(fehler)
+    .finally(() => { S.bschaeftigt--; });
+}
+
+function iirichteProbe() { speichere(K_SCHLUESSEL, { probe: true }); S.aasicht = "gsperrt"; zeichne(); }
+
+function entsperre() {
+  const s = ladeSchluessel();
+  if (iosZAlt() && !(s && s.probe)) { dialog({ titel: "iOS z alt", html: iosHinweis() }); return; }
+  faceId("buech").then(buechOeffne).catch(fehler);
+}
+
+function sperre(grund) {
+  if (!S.buech) return;
+  S.buech = null; S.buechK = null; S.frisch = null; S.zeige = null;
+  for (const k of ["zeige", "maske", "uhr"]) { clearTimeout(S.timer[k]); clearInterval(S.timer[k]); }
+  const m = $("#modal"); m.hidden = true; m.innerHTML = ""; m.onclick = null;
+  S.aasicht = "gsperrt"; zeichne();
+  if (grund) toast(grund);
+}
+
+/* ---------- Automatisch sperre und Zwüscheablag ---------- */
+function aktiv() { S.letschtAktiv = Date.now(); }
+["pointerdown", "keydown", "input"].forEach(ev => document.addEventListener(ev, aktiv, true));
+function ablagLeere() {
+  if (!S.ablagBis) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText("").then(() => { S.ablagBis = 0; uhrAktualisiere(); }).catch(() => {});
+  }
+}
+setInterval(() => {
+  if (S.buech && !S.bschaeftigt && Date.now() - S.letschtAktiv > RUEH_MS && Date.now() > S.haltBis) sperre("Automatisch gsperrt");
+  if (S.ablagBis && Date.now() >= S.ablagBis) ablagLeere();
+}, 1000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    if (S.buech && !S.bschaeftigt && Date.now() > S.haltBis) sperre();
+  } else {
+    if (S.ablagBis && Date.now() >= S.ablagBis) ablagLeere();
+    if (S.buech && !S.bschaeftigt && Date.now() - S.letschtAktiv > RUEH_MS && Date.now() > S.haltBis) sperre("Automatisch gsperrt");
+  }
+});
+
+/* ---------- Bausteine ---------- */
+function toast(t) {
+  const el = $("#toast"); el.textContent = t; el.classList.add("on");
+  clearTimeout(S.timer.toast); S.timer.toast = setTimeout(() => el.classList.remove("on"), 2800);
+}
+function dialog({ titel, html = "", knoepf = [] }) {
+  return new Promise(resolve => {
+    const m = $("#modal");
+    $("#toast").classList.remove("on");
+    m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><button class="xknopf" data-x aria-label="schliesse">${IKON.x}</button>
+      <h2>${esc(titel)}</h2><div>${html}</div>
+      <div class="err merr"></div>${knoepf.length ? `<div class="mbtns">${knoepf.map((b, i) =>
+      `<button class="btn ${b.cls || ""}" data-mi="${i}">${esc(b.text)}</button>`).join("")}</div>` : ""}</div>`;
+    m.hidden = false;
+    const erst = m.querySelector("input,textarea"); if (erst) setTimeout(() => erst.focus(), 50);
+    m.onclick = ev => {
+      if (ev.target.closest("[data-x]")) { m.hidden = true; m.innerHTML = ""; m.onclick = null; resolve(null); return; }
+      const el = ev.target.closest("[data-mi]"); if (!el) return;
+      const b = knoepf[Number(el.dataset.mi)];
+      if (b.pruef) { const t = b.pruef(m); if (t) { m.querySelector(".merr").textContent = t; return; } }
+      const w = typeof b.wert === "function" ? b.wert(m) : b.wert;
+      m.hidden = true; m.innerHTML = ""; m.onclick = null;
+      resolve(w);
+    };
+  });
+}
+function fehler(e) {
+  console.error(e);
+  if (e && e.name === "NotAllowedError") { toast("Face ID abbroche oder da nöd verfüegbar."); return; }
+  if (e && e.name === "AbortError") { toast("Abbroche."); return; }
+  if (e && e.abbroche) return;
+  dialog({ titel: "Fähler", html: `<p>${esc(e && e.message ? e.message : String(e))}</p>`, knoepf: [] });
+}
+const GRUPPE_TEXT = { g: "g", kg: "KG", zahl: "123", gw: "#" };
+function zuetatText(z) {
+  const g = SORTE_FOLG.filter(s => z[s]).map(s => GRUPPE_TEXT[s]).join(" ");
+  return `${g} · ${z.maengi} g${z.zerscht ? " · Zerscht mache: " + z.zerscht : ""}`;
+}
+function vierer(t) {
+  let o = "";
+  for (let i = 0; i < t.length; i += 4) o += `<span class="g4">${esc(t.slice(i, i + 4))}</span>`;
+  return o;
+}
+
+/* ---------- Ikone ---------- */
+const IKON = {
+  plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  zahnrad: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`,
+  tuere: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><circle cx="14.5" cy="12.5" r="1.1" fill="currentColor" stroke="none"/></svg>`,
+  x: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+  loesche: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v6M14 11v6"/></svg>`,
+  stift: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>`
+};
+const TUERE = `<button class="rund" data-akt="sperre" aria-label="sperre">${IKON.tuere}</button>`;
+function fuess(links, rechts) { return `<div class="fuessleiste"><div class="innen">${links || `<span class="leer56"></span>`}${rechts || `<span class="leer56"></span>`}</div></div>`; }
+function xKnopf(akt) { return `<button class="xknopf" data-akt="${akt}" aria-label="schliesse">${IKON.x}</button>`; }
+
+/* ---------- Rezäpt vom Tag ---------- */
+const VOM_TAG = [
+  { t: "Zürcher Gschnätzlets", p: "4 Persone",
+    z: ["600 g Chalbfleisch, gschnätzlet", "1 Zibele, fein ghackt", "200 g Champignon, in Schiibe", "1 dl Wiisswii", "1 dl Bouillon", "2 dl Rahm", "Bratbutter, Salz, Pfäffer, Peterli"],
+    s: ["S Fleisch portionewiis i heisser Bratbutter churz aabrate, usenäh.", "Zibele und Champignon dünschte, mit Wii ablösche.", "Bouillon und Rahm dezue, sämig iichoche.", "S Fleisch zrugg i d Sauce, nume no warm mache, abschmöcke.", "Mit Rösti serviere."] },
+  { t: "Älplermagrone", p: "4 Persone",
+    z: ["300 g Magrone", "250 g Härdöpfel, gwürflet", "200 g Bergchäs, griebe", "2 dl Rahm", "2 Zibele, in Ringli", "Butter, Salz", "Öpfelmues"],
+    s: ["Härdöpfel und Magrone zäme im Salzwasser weich choche.", "Zibele in Butter goldbrun röschte.", "Abschütte, schichtwiis mit em Chäs in e Form gäh, Rahm drüber.", "Bi 200 Grad ca. 10 min überbache.", "Zibele drüber gäh, mit Öpfelmues serviere."] },
+  { t: "Rösti", p: "4 Persone",
+    z: ["1 kg feschtchochendi Härdöpfel, am Vortag i de Schale kocht", "3 EL Bratbutter", "Salz"],
+    s: ["Härdöpfel schäle und grob riibe, salze.", "Bratbutter i de Pfanne heiss mache, Härdöpfel dezue und flach drucke.", "Bi mittlerer Hitz ca. 15 min brate, bis unde e goldigi Chruschte isch.", "Mit eme Teller cheere und nomal ca. 10 min brate."] },
+  { t: "Birchermüesli", p: "2 Persone",
+    z: ["100 g Haferflocke", "2 dl Milch", "180 g Nature-Joghurt", "2 Öpfel", "Saft vo 1/2 Zitrone", "1 EL Honig", "Beeri und Nüss"],
+    s: ["Haferflocke über Nacht i de Milch iileggä.", "Öpfel mit Schale riibe und grad mit Zitronesaft mische.", "Alles mit Joghurt und Honig vermische.", "Mit Beeri und Nüss garniere."] },
+  { t: "Sunntigszopf", p: "1 Zopf",
+    z: ["500 g Zopfmehl", "1 1/2 TL Salz", "1 TL Zucker", "20 g Hefe", "60 g Butter, weich", "3 dl Milch, lauwarm", "1 Ei zum Bestriiche"],
+    s: ["Alles (ohni Ei) ca. 10 min zu eme feine Teig chnete.", "Zuedeckt ca. 1 1/2 Stund ufgah lah.", "In zwei Sträng teile, zu eme Zopf flächte, nomal 30 min ruhe lah.", "Mit Ei bestriiche, bi 200 Grad ca. 35 min bache."] }
+];
+function vomTag() {
+  const d = new Date(); const start = new Date(d.getFullYear(), 0, 0);
+  const n = Math.floor((d - start) / 86400000);
+  const r = VOM_TAG[n % VOM_TAG.length];
+  return `<div class="vomtag"><div class="k">Rezäpt vom Tag</div><h2>${esc(r.t)}</h2><div class="muted small">${esc(r.p)}</div>
+    <ul>${r.z.map(x => `<li>${esc(x)}</li>`).join("")}</ul><ol>${r.s.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>`;
+}
+
+/* ---------- Aasichte ---------- */
+function zeichne() {
+  const s = ladeSchluessel();
+  $("#probeband").hidden = !(s && s.probe);
+  const app = $("#app");
+  if (S.aasicht !== "iirichte" && !s) S.aasicht = "iirichte";
+  if (S.aasicht === "iirichte") app.innerHTML = aasichtIirichte();
+  else if (S.aasicht === "gsperrt" || !S.buech) { S.aasicht = "gsperrt"; app.innerHTML = aasichtGsperrt(); }
+  else if (S.aasicht === "liste") { app.innerHTML = aasichtListe(); listeZeichne(); }
+  else if (S.aasicht === "rezaept") { if (!rz(S.aktuell)) { S.aasicht = "liste"; return zeichne(); } app.innerHTML = aasichtRezaept(); }
+  else if (S.aasicht === "bearbeite") { app.innerHTML = aasichtBearbeite(); S.formStart = formZuestand(); }
+  else if (S.aasicht === "iistellige") app.innerHTML = aasichtIistellige();
+  window.scrollTo(0, 0);
+}
+
+function logo() { return `<img class="logo" src="icon-180.png" alt="" onerror="this.style.display='none'">`; }
+
+function aasichtIirichte() {
+  const pk = !!window.PublicKeyCredential;
+  const alt = iosZAlt();
+  return `${logo()}<h1 class="center">Mini Rezäpt</h1>
+  <p class="muted center">Dini Rezäpt sind mit Face ID gschützt. Zersch wird en Schlüssel für Face ID iigrichtet.</p>
+  ${alt ? iosHinweis() : ""}
+  ${alt && !PROBE_ERLAUBT ? "" : `<div class="card" style="padding:16px">
+    ${alt ? "" : `<button class="btn primary wide" data-akt="iirichteNeu" ${pk ? "" : "disabled"}>Face ID iirichte (neue Schlüssel)</button>
+    <button class="btn wide" data-akt="iirichteVorhande" ${pk ? "" : "disabled"}>Vorhandene Schlüssel bruuche</button>
+    <p class="muted small">«Vorhandene Schlüssel bruuche» isch für es zweits Grät (z.B. iPad) oder nach em Zruggsetze. De Schlüssel chunnt über de iCloud-Schlüsselbund.</p>
+    ${pk ? "" : `<p class="err">De Browser unterstützt kei Face-ID-Schlüssel.</p>`}`}
+    ${PROBE_ERLAUBT ? `${alt ? "" : `<hr style="border:0;border-top:1px solid var(--line)">`}<button class="btn wide" data-akt="iirichteProbe">Testmodus ohni Face ID</button>
+    <p class="muted small">Nur für de Prototyp: ohni echte Schutz, nur mit Testdate bruuche.</p>` : ""}
+  </div>`}
+  <p class="muted small center">Version ${VERSION}</p>`;
+}
+
+function aasichtGsperrt() {
+  return `<div class="kopf"><img src="icon-180.png" alt="" onerror="this.style.display='none'"><b>Mini Rezäpt</b></div>
+  ${vomTag()}
+  <p class="muted small center">Version ${VERSION}</p>
+  <div class="fuess"><button class="btn primary big" data-akt="entsperre">Rezäpt aaluege</button></div>`;
+}
+
+function exportHinwis() {
+  const b = S.buech;
+  if (!b.gaenderet) return "";
+  const alt = !b.letschteExport || Date.now() - new Date(b.letschteExport).getTime() > ERINNERIG_MS;
+  if (!alt) return "";
+  return `<div class="hinwis"><b>Export empfohle.</b> Rezäpt sind gänderet worde, ${b.letschteExport ? "letschte Export am " + tag(b.letschteExport) : "es git no kei Export"}.
+    <br><button class="btn" data-akt="export">Jetzt exportiere</button></div>`;
+}
+
+function aasichtListe() {
+  return `<div class="topbar"><span class="sp"></span>
+    <button class="ikon" data-akt="iistellige" aria-label="Iistellige">${IKON.zahnrad}</button></div>
+    <h1>Mini Rezäpt</h1>
+    ${exportHinwis()}
+    <input class="search" id="suech" type="search" placeholder="Sueche (Titel, Chuchi)" value="${esc(S.suech)}"
+      autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <div id="iitraeg"></div>
+    ${fuess(TUERE, `<div class="menuwrap"><button class="rund voll" data-akt="plusMenu" aria-label="Neu oder Import">${IKON.plus}</button>
+      <div class="menu" id="plusmenu" hidden><button data-akt="neu">Neus Rezäpt</button><button data-akt="import">Import</button></div></div>`)}`;
+}
+
+function listeZeichne() {
+  const q = S.suech.trim().toLowerCase();
+  const alli = sortiert();
+  const l = q ? alli.filter(r => r.titel.toLowerCase().includes(q) || r.chuchi.toLowerCase().includes(q)) : alli;
+  const box = $("#iitraeg"); if (!box) return;
+  if (!alli.length) { box.innerHTML = `<div class="empty">No kei Rezäpt.<br>Mit + unde rächts s erschte Rezäpt aalege oder importiere.</div>`; return; }
+  if (!l.length) { box.innerHTML = `<div class="empty">Nüt gfunde für «${esc(S.suech)}».</div>`; return; }
+  box.innerHTML = `<div class="list">${l.map(r => `<div class="item" data-akt="oeffne" data-id="${esc(r.id)}">
+    <div class="t"><div class="n">${esc(r.titel)}</div><div class="s">${esc(r.chuchi)} · ${esc(r.choch)}</div></div>
+    <div class="d">${r.zletschtKocht ? esc(datum(r.zletschtKocht)).replace(" ", "<br>") : ""}</div></div>`).join("")}</div>`;
+}
+
+function frischZeile() {
+  if (S.frisch) return `<div class="frisch">Frischi Zuetate: <b>iigeh</b> (gälted bis zum Sperre)
+    <button class="link" data-akt="frischVergaesse">Zuetate lösche</button></div>`;
+  return `<div class="frisch">Frischi Zuetate: <b>fehled no</b>. Si werded bim aaluege oder iipacke abgfragt.</div>`;
+}
+
+function kochBereich(r) {
+  const z = S.zeige && S.zeige.id === r.id ? S.zeige : null;
+  let h = frischZeile();
+  h += `<div class="kochrow"><button class="btn primary" data-akt="aaluege">${z ? "zuedecke" : "aaluege"}</button>
+    <button class="btn primary" data-akt="iipacke">iipacke</button></div><div class="uhr" id="uhr">${uhrText()}</div>`;
+  if (z) {
+    h += `<div class="zeile"><div class="lbl">Zuetat 1</div><code>${z.zerscht1 ? `<span class="zerscht">${esc(z.zerscht1)}</span>` : ""}${vierer(z.z1)}</code></div>`;
+    if (z.z2 !== null) h += `<div class="zeile"><div class="lbl">Zuetat 2</div><code>${z.zerscht2 ? `<span class="zerscht">${esc(z.zerscht2)}</span>` : ""}${vierer(z.z2)}</code></div>`;
+  }
+  return h;
+}
+function uhrText() {
+  const t = [];
+  if (S.zeige && S.zeige.id === S.aktuell) t.push(`Wird i ${Math.max(0, Math.ceil((S.zeige.bis - Date.now()) / 1000))} s zuedeckt.`);
+  if (S.ablagBis) t.push(`Zwüscheablag wird i ${Math.max(0, Math.ceil((S.ablagBis - Date.now()) / 1000))} s gleert.`);
+  return t.join(" ");
+}
+function uhrAktualisiere() { const u = $("#uhr"); if (u) u.textContent = uhrText(); }
+function kochNeu() {
+  const box = $("#kochbox"); const r = S.buech && rz(S.aktuell);
+  if (box && r && S.aasicht === "rezaept") box.innerHTML = kochBereich(r);
+}
+
+function aasichtRezaept() {
+  const r = rz(S.aktuell);
+  return `<div class="topbar"><span class="sp"></span>${xKnopf("zrugg")}</div>
+    <h1>${esc(r.titel)}</h1>
+    <div class="kochbox" id="kochbox">${kochBereich(r)}</div>
+    <div class="card">
+      <div class="row"><span class="k">Chuchi</span><span class="v">${esc(r.chuchi)}</span></div>
+      <div class="row"><span class="k">Choch</span><span class="v">${esc(r.choch)}</span></div>
+      <div class="row"><span class="k">Durchgang</span><span class="v">${r.durchgang}</span></div>
+      <div class="row"><span class="k">Zuetat 1</span><span class="v">${esc(zuetatText(r.z1))}</span></div>
+      <div class="row"><span class="k">Zuetat 2</span><span class="v">${r.z2an ? esc(zuetatText(r.z2)) : "<span class='muted'>us</span>"}</span></div>
+      <div class="row"><span class="k">Zletscht kocht</span><span class="v" id="zletscht">${r.zletschtKocht ? esc(datum(r.zletschtKocht)) : "<span class='muted'>no nie</span>"}</span></div>
+      <div class="row"><span class="k">Zletscht gänderet</span><span class="v">${(r.gaenderet || r.erstellt) ? esc(datum(r.gaenderet || r.erstellt)) : "<span class='muted'>unbekannt</span>"}</span></div>
+    </div>
+    ${r.zubereitig ? `<div class="card"><h2>Zubereitig</h2><p style="white-space:pre-wrap;margin:4px 0 12px">${esc(r.zubereitig)}</p></div>` : ""}
+    ${fuess(`<button class="rund rot" data-akt="loesche" aria-label="Rezäpt lösche">${IKON.loesche}</button>`,
+      `<button class="rund voll" data-akt="bearbeite" aria-label="Bearbeite">${IKON.stift}</button>`)}`;
+}
+
+function zuetatFaelder(p, z) {
+  const chip = (s) => `<button type="button" class="chip" data-akt="chip" data-p="${p}" data-s="${s}" aria-pressed="${!!z[s]}">${esc(GRUPPE_TEXT[s])}</button>`;
+  return `<div class="chips">${SORTE_FOLG.map(chip).join("")}</div>
+    <div class="mengi"><span class="lbl">Mängi (g)</span>
+      <button type="button" data-akt="maengi" data-p="${p}" data-d="-1" aria-label="weniger">−</button>
+      <input id="${p}_maengi" type="number" inputmode="numeric" min="4" max="35" value="${z.maengi}">
+      <button type="button" data-akt="maengi" data-p="${p}" data-d="1" aria-label="meh">+</button></div>
+    <label class="f"><span>Zerscht mache (optional, chunnt fix devor)</span>
+      <input id="${p}_zerscht" value="${esc(z.zerscht)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>`;
+}
+
+function aasichtBearbeite() {
+  const vl = S.vorlagBearbeite;
+  const v = S.buech.vorlag;
+  const r = vl ? null : (S.aktuell ? rz(S.aktuell) : null);
+  const q = r || { titel: "", chuchi: "", choch: "", zubereitig: "", durchgang: v.durchgang, z1: v.z1, z2an: v.z2an, z2: v.z2 };
+  if (vl) Object.assign(q, v);
+  const titel = vl ? "Standardvorlag" : (r ? "Bearbeite" : "Neus Rezäpt");
+  return `<div class="topbar"><span class="sp"></span>${xKnopf("abbraeche")}</div><h1>${titel}</h1>
+    ${vl ? `<p class="muted">Die Iistellige werded für neui Rezäpt vorgschlage.</p>` : `<div class="card">
+      <label class="f"><span>Titel *</span><input id="f_titel" value="${esc(q.titel)}" autocomplete="off"></label>
+      <label class="f"><span>Chuchi *</span><input id="f_chuchi" data-chlii value="${esc(q.chuchi)}" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+      <label class="f"><span>Choch *</span><input id="f_choch" value="${esc(q.choch)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+    </div>`}
+    <div class="card"><div class="mengi" style="border-bottom:0"><span class="lbl">Durchgang</span>
+      <button type="button" data-akt="durchgang" data-d="-1" aria-label="weniger">−</button>
+      <input id="f_durchgang" type="number" inputmode="numeric" min="1" value="${q.durchgang}">
+      <button type="button" data-akt="durchgang" data-d="1" aria-label="meh">+</button></div></div>
+    <div class="card"><h2>Zuetat 1</h2>${zuetatFaelder("z1", q.z1)}</div>
+    <div class="card"><label class="switch">Zuetat 2 bruuche <input type="checkbox" id="f_z2an" ${q.z2an ? "checked" : ""}></label>
+      <div id="z2box" ${q.z2an ? "" : "hidden"}>${zuetatFaelder("z2", q.z2)}</div></div>
+    ${vl ? "" : `<div class="card"><label class="f"><span>Zubereitig</span><textarea id="f_zubereitig">${esc(q.zubereitig)}</textarea></label></div>`}
+    ${vl ? "" : `<p class="muted small">* Pflichtfäld</p>`}
+    <div class="err" id="f_err"></div>
+    <div class="actions"><button class="btn primary" data-akt="speichere">Speichere</button></div>`;
+}
+
+function ziitAuswahl(id, wert) {
+  return `<select id="${id}" data-akt-change="ziit">${ZIITE.map(([s, t]) => `<option value="${s}" ${s === wert ? "selected" : ""}>${t}</option>`).join("")}</select>`;
+}
+
+function aasichtIistellige() {
+  const vr = hatVorrat();
+  const b = S.buech;
+  return `<div class="topbar"><span class="sp"></span>${xKnopf("zrugg")}</div><h1>Iistellige</h1>
+    <div class="card"><h2>Huusmischig</h2>
+      <p class="muted">D'Huusmischig bestaht us em <b>Vorrat</b> (uf dem Grät gspeicheret, mit Face ID gschützt) und de <b>frische Zuetate</b> (bi jedem Entsperre neu iigeh). Beides direkt anenand git d'Huusmischig.</p>
+      <div class="row"><span class="k">Vorrat</span><span class="v">${vr ? "gspeicheret" : "kei Vorrat (alles isch frisch)"}</span></div>
+      ${vr ? `<button class="btn wide" data-akt="vorratAaluege">Vorrat aaluege</button>
+        <button class="btn wide danger" data-akt="vorratLoesche">Vorrat lösche</button>`
+        : `<button class="btn wide" data-akt="vorratSpeichere">Vorrat speichere …</button>`}
+      <div style="height:8px"></div></div>
+    <div class="card"><h2>Ziite</h2>
+      <div class="row"><span class="k">Aaluege</span><span class="v">${ziitAuswahl("zt_aaluege", b.ziite.aaluege)}</span></div>
+      <div class="row"><span class="k">Zwüscheablag</span><span class="v">${ziitAuswahl("zt_ablag", b.ziite.ablag)}</span></div></div>
+    <div class="card"><h2>Neui Rezäpt</h2><button class="btn wide" data-akt="vorlag">Standardvorlag bearbeite</button><div style="height:8px"></div></div>
+    <div class="card"><h2>Date</h2>
+      <p class="muted">${b.rezaept.length} Rezäpt · letschte Export: ${b.letschteExport ? esc(datum(b.letschteExport)) : "no nie"}</p>
+      <button class="btn wide primary" data-akt="export">Export (Face ID)</button>
+      <button class="btn wide" data-akt="import">Import …</button>
+      <p class="muted small">De Export enthaltet Rezäpt und Iistellige, aber nie de Vorrat oder di frische Zuetate.</p></div>
+    <div class="card"><h2>Sicherheit</h2>
+      <button class="btn wide danger" data-akt="zruggsetze">Zruggsetze …</button><div style="height:8px"></div></div>
+    <div class="card"><h2>Über</h2><p class="muted">Mini Rezäpt, Version ${VERSION}${ladeSchluessel().probe ? " · TESTMODUS" : ""}</p>
+      ${AENDERIGE.map(c => `<b>${esc(c.v)}</b> <span class="muted small">${esc(c.d)}</span><ul class="cl">${c.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`).join("")}</div>
+    ${fuess(TUERE, "")}`;
+}
+
+/* ---------- Aktione ---------- */
+function formZuestand() {
+  const w = [];
+  document.querySelectorAll("#app input, #app textarea").forEach(i => w.push(i.type === "checkbox" ? i.checked : i.value));
+  document.querySelectorAll("#app .chip").forEach(c => w.push(c.getAttribute("aria-pressed")));
+  return JSON.stringify(w);
+}
+async function bearbeiteSchliesse() {
+  if (formZuestand() !== S.formStart) {
+    const ok = await dialog({ titel: "Änderige verwerfe?", html: `<p>Du häsch öppis gänderet. Wänn du jetzt schliessisch, gaht das verlore.</p>`,
+      knoepf: [{ text: "Verwerfe", cls: "primary", wert: true }] });
+    if (!ok) return;
+  }
+  const vl = S.vorlagBearbeite; S.vorlagBearbeite = false;
+  S.aasicht = vl ? "iistellige" : (S.aktuell ? "rezaept" : "liste"); zeichne();
+}
+function liesZuetat(p) {
+  const z = neuiZuetat({});
+  document.querySelectorAll(`.chip[data-p="${p}"]`).forEach(c => { z[c.dataset.s] = c.getAttribute("aria-pressed") === "true"; });
+  z.maengi = parseInt($(`#${p}_maengi`).value, 10);
+  z.zerscht = $(`#${p}_zerscht`).value;
+  return z;
+}
+function gliich(a, b) { return SORTE_FOLG.every(s => !!a[s] === !!b[s]) && Number(a.maengi) === Number(b.maengi); }
+
+async function speichereRezaept() {
+  const err = $("#f_err"); err.textContent = "";
+  const durchgang = parseInt($("#f_durchgang").value, 10);
+  const z1 = liesZuetat("z1"), z2an = $("#f_z2an").checked, z2 = liesZuetat("z2");
+  const nei = t => { err.textContent = t; return false; };
+  if (!Number.isInteger(durchgang) || durchgang < 1) return nei("Durchgang mues e ganzi Zahl ab 1 sii.");
+  let t = pruefe(z1); if (t) return nei("Zuetat 1: " + t);
+  if (z2an) { t = pruefe(z2); if (t) return nei("Zuetat 2: " + t); }
+  if (z2an && gliich(z1, z2)) return nei("Zuetat 1 und Zuetat 2 sind gliich iigstellt und gäbed s gliiche Resultat. Bitte Gruppe oder Mängi unterscheide.");
+  if (S.vorlagBearbeite) {
+    S.buech.vorlag = { durchgang, z1, z2an, z2 };
+    await buechSpeichere(); S.vorlagBearbeite = false; S.aasicht = "iistellige"; zeichne(); toast("Standardvorlag gspeicheret"); return;
+  }
+  const titel = $("#f_titel").value.trim(), chuchi = $("#f_chuchi").value.trim().toLowerCase(), choch = $("#f_choch").value.trim();
+  if (!titel) return nei("Titel fehlt.");
+  if (!chuchi) return nei("Chuchi fehlt.");
+  if (!choch) return nei("Choch fehlt.");
+  const zubereitig = $("#f_zubereitig").value;
+  const jetzt = new Date().toISOString();
+  let r = S.aktuell ? rz(S.aktuell) : null;
+  if (r) {
+    const anders = r.chuchi !== chuchi || r.choch !== choch || r.durchgang !== durchgang || !gliich(r.z1, z1) || r.z1.zerscht !== z1.zerscht
+      || r.z2an !== z2an || (z2an && (!gliich(r.z2, z2) || r.z2.zerscht !== z2.zerscht));
+    if (anders) {
+      const ok = await dialog({ titel: "Achtung", html: `<p>Du häsch Chuchi, Choch, Durchgang oder e Zuetat gänderet. Das git es anders Resultat als bisher.</p>`,
+        knoepf: [{ text: "Trotzdem speichere", cls: "primary", wert: true }] });
+      if (!ok || !S.buech) return;
+      S.zeige = null;
+    }
+    Object.assign(r, { titel, chuchi, choch, durchgang, z1, z2an, z2, zubereitig, gaenderet: jetzt });
+  } else {
+    r = { id: b64u(zuefall(9)), titel, chuchi, choch, durchgang, z1, z2an, z2, zubereitig, zletschtKocht: null, erstellt: jetzt, gaenderet: jetzt };
+    S.buech.rezaept.push(r); S.aktuell = r.id;
+  }
+  S.buech.gaenderet = true;
+  await buechSpeichere();
+  S.aasicht = "rezaept"; zeichne(); toast("Gspeicheret");
+}
+
+function frageFrisch() {
+  const vr = hatVorrat();
+  return dialog({ titel: "Frischi Zuetate",
+    html: `<p class="muted">${vr ? "Gib di frische Zuetate ii. Zäme mit em Vorrat gits d'Huusmischig."
+      : "Es isch kei Vorrat gspeicheret: Gib di ganzi Huusmischig als frischi Zuetate ii."} Si gälted bis zum Sperre.</p>
+      ${verdecktFeld("fz", "Frischi Zuetate")}`,
+    knoepf: [
+      { text: "Wiiter", cls: "primary", pruef: m => m.querySelector("#fz").value ? null : "Frischi Zuetate dörfed nöd leer sii.", wert: m => m.querySelector("#fz").value }
+    ] });
+}
+
+// Holt d'Huusmischig: frischi Zuetate (falls nötig abfrage), dänn Face ID (und Vorrat entschlüssle).
+async function holeHuusmischig() {
+  if (!S.frisch) {
+    const f = await frageFrisch();
+    if (!f) { const e = new Error("abbroche"); e.abbroche = true; throw e; }
+    S.frisch = f;
+  }
+  let vorrat = "";
+  if (hatVorrat()) {
+    const k = await faceId("vorrat");
+    try { vorrat = (await uspacke(k, lade(K_VORRAT))).v; }
+    catch { throw new Error("De Vorrat het nöd chöne entschlüsslet werde. Bitte i de Iistellige lösche und neu speichere."); }
+  } else {
+    await faceId(null);
+  }
+  return vorrat + S.frisch;
+}
+
+async function rezaeptKoche(r) {
+  let hm = await holeHuusmischig();
+  const z1 = await koche(r.chuchi, r.choch, hm, r.durchgang, r.z1);
+  const z2 = r.z2an ? await koche(r.chuchi, r.choch, hm, r.durchgang, r.z2) : null;
+  hm = null;
+  r.zletschtKocht = new Date().toISOString();
+  buechSpeichere();
+  const zl = $("#zletscht"); if (zl) zl.textContent = datum(r.zletschtKocht);
+  return { z1, z2, zerscht1: r.z1.zerscht || "", zerscht2: r.z2an ? (r.z2.zerscht || "") : "" };
+}
+
+function uhrStarte() {
+  clearInterval(S.timer.uhr);
+  S.timer.uhr = setInterval(() => {
+    if (!S.zeige && !S.ablagBis) { clearInterval(S.timer.uhr); uhrAktualisiere(); return; }
+    uhrAktualisiere();
+  }, 1000);
+}
+
+async function aaluege() {
+  if (S.zeige) { S.zeige = null; clearTimeout(S.timer.zeige); kochNeu(); return; }
+  const r = rz(S.aktuell); if (!r) return;
+  try {
+    const g = await rezaeptKoche(r);
+    if (!S.buech) return;
+    const ms = S.buech.ziite.aaluege * 1000;
+    S.zeige = { id: r.id, ...g, bis: Date.now() + ms };
+    clearTimeout(S.timer.zeige);
+    S.timer.zeige = setTimeout(() => { S.zeige = null; kochNeu(); }, ms);
+    uhrStarte(); kochNeu();
+  } catch (e) { fehler(e); kochNeu(); }
+}
+
+function iipacke() {
+  const r = rz(S.aktuell); if (!r) return;
+  let gib, nimm;
+  const text = new Promise((a, b) => { gib = a; nimm = b; });
+  let schriibe = null;
+  // ClipboardItem mit Promise: wird sofort im Klick aagleit, damit iOS s Iipacke nach Face ID no erlaubt.
+  if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+    try { schriibe = navigator.clipboard.write([new ClipboardItem({ "text/plain": text.then(t => new Blob([t], { type: "text/plain" })) })]); }
+    catch { schriibe = null; }
+  }
+  if (schriibe) schriibe.catch(() => {});
+  (async () => {
+    try {
+      const g = await rezaeptKoche(r);
+      const t = g.zerscht1 + g.z1 + (g.z2 !== null ? g.zerscht2 + g.z2 : "");
+      gib(t);
+      if (schriibe) await schriibe; else await navigator.clipboard.writeText(t);
+      if (!S.buech) return;
+      S.ablagBis = Date.now() + S.buech.ziite.ablag * 1000;
+      toast(`Iipackt. Zwüscheablag wird i ${ziitText(S.buech.ziite.ablag)} gleert.`);
+      uhrStarte(); kochNeu();
+    } catch (e) {
+      nimm(e);
+      if (e && e.abbroche) return;
+      if (e && e.name === "NotAllowedError" && S.frisch) { toast("Iipacke het nöd klappet. Bitte nomal tippe."); return; }
+      fehler(e);
+    }
+  })();
+}
+
+async function loesche() {
+  const r = rz(S.aktuell); if (!r) return;
+  const ok = await dialog({ titel: "Rezäpt lösche?", html: `<p>«${esc(r.titel)}» wird uf dem Grät glöscht. Rückgängig nume über en Import.</p>`,
+    knoepf: [{ text: "Lösche", cls: "primary", wert: true }] });
+  if (!ok || !S.buech) return;
+  S.buech.rezaept = S.buech.rezaept.filter(x => x.id !== r.id);
+  S.buech.gaenderet = true; S.zeige = null;
+  await buechSpeichere(); S.aasicht = "liste"; S.aktuell = null; zeichne(); toast("Glöscht");
+}
+
+async function vorratSpeichere() {
+  const v = await dialog({ titel: "Vorrat speichere",
+    html: `<p class="muted">Zweimal iigeh. De Vorrat wird mit Face ID verschlüsslet uf dem Grät gspeicheret und nie ganz aazeigt.
+      Leerzeiche zwüsched Vorrat und frische Zuetate ghöred zu eim vo de Teil.</p>
+      ${verdecktFeld("v1", "Vorrat")}${verdecktFeld("v2", "Vorrat widerhole")}`,
+    knoepf: [
+      { text: "Mit Face ID speichere", cls: "primary",
+        pruef: m => { const a = m.querySelector("#v1").value, b = m.querySelector("#v2").value;
+          if (!a) return "Bitte Vorrat iigeh."; if (a !== b) return "Die beide Iigabe sind nöd identisch."; return null; },
+        wert: m => m.querySelector("#v1").value }
+    ] });
+  if (!v) return;
+  try {
+    const k = await faceId("vorrat");
+    speichere(K_VORRAT, await iipacke_(k, { v }));
+    S.frisch = null;
+    zeichne(); toast("Vorrat gspeicheret. Di frische Zuetate werded bim nächschte Choche abgfragt.");
+  } catch (e) { fehler(e); }
+}
+
+async function vorratAaluege() {
+  try {
+    const k = await faceId("vorrat");
+    let v = (await uspacke(k, lade(K_VORRAT))).v;
+    const m = v.length >= 5 ? v.slice(0, 2) + "*".repeat(10) + v.slice(-2) : "*".repeat(10);
+    v = null;
+    const p = dialog({ titel: "Vorrat (teilwiis)", html: `<div class="maskiert">${esc(m)}</div><p class="muted small">Wird nach 10 s zuedeckt.</p>`,
+      knoepf: [] });
+    clearTimeout(S.timer.maske);
+    S.timer.maske = setTimeout(() => { const mm = $("#modal"); if (!mm.hidden && mm.querySelector(".maskiert")) mm.querySelector('[data-x]').click(); }, MASKE_MS);
+    await p;
+  } catch (e) { fehler(e); }
+}
+
+async function vorratLoesche() {
+  const ok = await dialog({ titel: "Vorrat lösche?", html: `<p>Nachher muesch bim Entsperre di ganzi Huusmischig als frischi Zuetate iigeh.</p>`,
+    knoepf: [{ text: "Lösche", cls: "primary", wert: true }] });
+  if (!ok) return;
+  localStorage.removeItem(K_VORRAT); S.frisch = null; zeichne(); toast("Vorrat glöscht");
+}
+
+async function exportiere() {
+  try {
+    await faceId(null);
+    const d = new Date();
+    const daten = { app: "Mini Rezaept", format: 2, version: VERSION, exportiert: d.toISOString(),
+      vorlag: S.buech.vorlag, ziite: S.buech.ziite, rezaept: S.buech.rezaept };
+    const name = `Rezaeptbuech-${d.getFullYear()}-${zwei(d.getMonth() + 1)}-${zwei(d.getDate())}.json`;
+    const datei = new File([JSON.stringify(daten, null, 2)], name, { type: "application/json" });
+    const wie = await dialog({ titel: "Export parat", html: `<p>${daten.rezaept.length} Rezäpt. D'Datei z.B. in iCloud Drive sichere («In Dateien sichern»).</p>
+      <p class="muted small">${esc(name)}</p>`,
+      knoepf: [{ text: "Datei sichere …", cls: "primary", wert: "datei" }, { text: "Als Text kopiere", wert: "text" }] });
+    if (!wie || !S.buech) return;
+    if (wie === "text") {
+      await navigator.clipboard.writeText(JSON.stringify(daten));
+      toast("Export als Text kopiert");
+    } else {
+      S.haltBis = Date.now() + 120000;
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [datei] })) {
+          await navigator.share({ files: [datei], title: name });
+        } else {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(datei); a.download = name; document.body.appendChild(a); a.click();
+          setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+        }
+      } finally { S.haltBis = 0; aktiv(); }
+      toast("Export erstellt");
+    }
+    if (!S.buech) return;
+    S.buech.letschteExport = new Date().toISOString(); S.buech.gaenderet = false;
+    await buechSpeichere(); zeichne();
+  } catch (e) { fehler(e); }
+}
+
+function zuetatSuuber(z) { const o = neuiZuetat({}); if (z && typeof z === "object") { SORTE_FOLG.forEach(s => o[s] = !!z[s]); o.maengi = parseInt(z.maengi, 10); o.zerscht = String(z.zerscht || ""); } return o; }
+function rezaeptSuuber(x) {
+  if (!x || typeof x !== "object" || !x.titel || !x.chuchi || !x.choch) throw new Error("Ungültigs Rezäpt i de Datei (Titel, Chuchi oder Choch fehlt).");
+  return { id: typeof x.id === "string" && x.id ? x.id : b64u(zuefall(9)), titel: String(x.titel), chuchi: String(x.chuchi).toLowerCase(),
+    choch: String(x.choch), durchgang: parseInt(x.durchgang, 10) || 1, z1: zuetatSuuber(x.z1), z2an: !!x.z2an, z2: zuetatSuuber(x.z2),
+    zubereitig: String(x.zubereitig || ""), zletschtKocht: x.zletschtKocht || null, erstellt: x.erstellt || null, gaenderet: x.gaenderet || null };
+}
+
+async function importStarte() {
+  const art = await dialog({ titel: "Import", html: `<p class="muted">Wie söll importiert werde?</p>`,
+    knoepf: [{ text: "Ergänze (neui Rezäpt dezue)", cls: "primary", wert: "ergaenze" }, { text: "Alles ersetze", wert: "ersetze" }] });
+  if (!art) return;
+  S.importArt = art;
+  const quelle = await dialog({ titel: art === "ergaenze" ? "Import: ergänze" : "Import: alles ersetze", html: `<p class="muted">Export-Datei wähle oder en als Text kopierte Export iifüege.</p>`,
+    knoepf: [{ text: "Datei wähle …", cls: "primary", wert: "datei" }, { text: "Text iifüege …", wert: "text" }] });
+  if (quelle === "datei") { S.haltBis = Date.now() + 180000; $("#importDatei").value = ""; $("#importDatei").click(); }
+  else if (quelle === "text") {
+    const t = await dialog({ titel: "Export-Text iifüege", html: `<textarea id="it" style="min-height:140px;font-size:14px" autocomplete="off" spellcheck="false"></textarea>`,
+      knoepf: [{ text: "Wiiter", cls: "primary", pruef: m => m.querySelector("#it").value.trim() ? null : "Bitte Text iifüege.", wert: m => m.querySelector("#it").value }] });
+    if (t) importiere(t, "iigfüegte Text");
+  }
+}
+$("#importDatei").addEventListener("change", async ev => {
+  S.haltBis = 0; aktiv();
+  const f = ev.target.files && ev.target.files[0]; if (!f || !S.buech) return;
+  importiere(await f.text(), f.name);
+});
+async function importiere(text, name) {
+  try {
+    const d = JSON.parse(text);
+    if (!d || d.app !== "Mini Rezaept" || !Array.isArray(d.rezaept)) throw new Error("Das isch kei Export vo Mini Rezäpt.");
+    const neu = d.rezaept.map(rezaeptSuuber);
+    if (S.importArt === "ersetze") {
+      const ok = await dialog({ titel: "Alles ersetze", html: `<p>${neu.length} Rezäpt us «${esc(name)}» importiere?</p>
+        <p>Di ${S.buech.rezaept.length} Rezäpt uf dem Grät werded ersetzt.</p>`,
+        knoepf: [{ text: `${neu.length} importiere`, cls: "primary", wert: true }] });
+      if (!ok || !S.buech) return;
+      S.buech.rezaept = neu;
+      if (d.vorlag) S.buech.vorlag = { durchgang: parseInt(d.vorlag.durchgang, 10) || 1, z1: zuetatSuuber(d.vorlag.z1), z2an: !!d.vorlag.z2an, z2: zuetatSuuber(d.vorlag.z2) };
+      if (d.ziite) S.buech.ziite = { aaluege: parseInt(d.ziite.aaluege, 10) || 60, ablag: parseInt(d.ziite.ablag, 10) || 60 };
+      S.buech.gaenderet = false; S.buech.letschteExport = d.exportiert || S.buech.letschteExport;
+      S.zeige = null; await buechSpeichere(); S.aasicht = "liste"; zeichne(); toast(`${neu.length} Rezäpt importiert`);
+    } else {
+      const titelSet = new Set(S.buech.rezaept.map(r => r.titel.toLowerCase()));
+      const ids = new Set(S.buech.rezaept.map(r => r.id));
+      const stempel = datum(new Date().toISOString());
+      let umbenannt = 0;
+      for (const r of neu) {
+        if (titelSet.has(r.titel.toLowerCase())) {
+          let t = `${r.titel} - ${stempel}`, i = 2;
+          while (titelSet.has(t.toLowerCase())) t = `${r.titel} - ${stempel} (${i++})`;
+          r.titel = t; umbenannt++;
+        }
+        titelSet.add(r.titel.toLowerCase());
+        if (ids.has(r.id)) r.id = b64u(zuefall(9));
+        ids.add(r.id);
+      }
+      const ok = await dialog({ titel: "Ergänze", html: `<p>Us «${esc(name)}» chömed <b>${neu.length}</b> Rezäpt dezue.</p>
+        ${umbenannt ? `<p>Bi ${umbenannt} devo gits de Titel scho. Si chömed mit « - ${esc(stempel)}» hinde am Titel dezue.</p>` : ""}`,
+        knoepf: [{ text: `${neu.length} ergänze`, cls: "primary", wert: true }] });
+      if (!ok || !S.buech) return;
+      for (const r of neu) S.buech.rezaept.push(r);
+      S.buech.gaenderet = true;
+      await buechSpeichere(); S.aasicht = "liste"; zeichne(); toast(`${neu.length} Rezäpt ergänzt`);
+    }
+  } catch (e) { fehler(e); }
+}
+
+async function zruggsetze() {
+  const ok = await dialog({ titel: "Zruggsetze?",
+    html: `<p>Alli Rezäpt und de Vorrat werded <b>uf dem Grät</b> glöscht. Nachher chasch en Export importiere.</p>
+      <p class="muted small">De Schlüssel bliibt im iCloud-Schlüsselbund und chan mit «Vorhandene Schlüssel bruuche» wider bruucht werde.</p>
+      <p>Zur Bestätigung LÖSCHE iigeh:</p><input id="r1" autocomplete="off" autocapitalize="characters">`,
+    knoepf: [{ text: "Zruggsetze", cls: "primary", pruef: m => m.querySelector("#r1").value.trim().toUpperCase() === "LÖSCHE" ? null : "Bitte LÖSCHE iigeh.", wert: true }] });
+  if (!ok) return;
+  [K_SCHLUESSEL, K_BUECH, K_VORRAT].forEach(k => localStorage.removeItem(k));
+  S.buech = null; S.buechK = null; S.frisch = null; S.zeige = null;
+  S.aasicht = "iirichte"; zeichne(); toast("Zruggsetzt");
+}
+
+const AKTIONE = {
+  iirichteNeu, iirichteVorhande, iirichteProbe, entsperre,
+  sperre: () => { if (S.ablagBis) { S.ablagBis = Date.now(); ablagLeere(); } sperre(); },
+  iistellige: () => { S.aasicht = "iistellige"; zeichne(); },
+  plusMenu: () => { const m = $("#plusmenu"); if (m) m.hidden = !m.hidden; },
+  zrugg: () => {
+    if (S.aasicht === "rezaept") { S.zeige = null; clearTimeout(S.timer.zeige); if (S.ablagBis) { S.ablagBis = Date.now(); ablagLeere(); } }
+    S.aasicht = "liste"; zeichne();
+  },
+  neu: () => { S.aktuell = null; S.vorlagBearbeite = false; S.aasicht = "bearbeite"; zeichne(); },
+  oeffne: el => { S.aktuell = el.dataset.id; S.zeige = null; S.aasicht = "rezaept"; zeichne(); },
+  bearbeite: () => { S.vorlagBearbeite = false; S.aasicht = "bearbeite"; zeichne(); },
+  vorlag: () => { S.vorlagBearbeite = true; S.aasicht = "bearbeite"; zeichne(); },
+  abbraeche: bearbeiteSchliesse,
+  speichere: speichereRezaept,
+  chip: el => el.setAttribute("aria-pressed", el.getAttribute("aria-pressed") === "true" ? "false" : "true"),
+  durchgang: el => { const i = $("#f_durchgang"); i.value = Math.max(1, (parseInt(i.value, 10) || 1) + Number(el.dataset.d)); },
+  maengi: el => { const i = $(`#${el.dataset.p}_maengi`); i.value = Math.min(35, Math.max(4, (parseInt(i.value, 10) || 4) + Number(el.dataset.d))); },
+  aaluege, iipacke, loesche,
+  vorratSpeichere, vorratAaluege, vorratLoesche,
+  frischVergaesse: () => { S.frisch = null; if (S.aasicht === "rezaept") kochNeu(); else zeichne(); toast("Frischi Zuetate glöscht"); },
+  export: exportiere, import: importStarte, zruggsetze
+};
+
+$("#app").addEventListener("click", ev => {
+  const el = ev.target.closest("[data-akt]");
+  if (!el) return;
+  const f = AKTIONE[el.dataset.akt]; if (f) f(el, ev);
+});
+document.addEventListener("click", ev => {
+  const pm = $("#plusmenu");
+  if (pm && !pm.hidden && !ev.target.closest('[data-akt="plusMenu"]')) pm.hidden = true;
+}, true);
+$("#app").addEventListener("input", ev => {
+  const el = ev.target;
+  if (el.id === "suech") { S.suech = el.value; listeZeichne(); }
+  else if (el.hasAttribute("data-chlii")) {
+    const pos = el.selectionStart; const k = el.value.toLowerCase();
+    if (k !== el.value) { el.value = k; try { el.setSelectionRange(pos, pos); } catch {} }
+  }
+});
+$("#app").addEventListener("change", async ev => {
+  const el = ev.target;
+  if (el.id === "f_z2an") $("#z2box").hidden = !el.checked;
+  if ((el.id === "zt_aaluege" || el.id === "zt_ablag") && S.buech) {
+    S.buech.ziite[el.id === "zt_aaluege" ? "aaluege" : "ablag"] = parseInt(el.value, 10);
+    await buechSpeichere(); toast("Gspeicheret");
+  }
+});
+
+(async () => {
+  SALZ.buech = await sha256("Mini Rezaept buech v1");
+  SALZ.vorrat = await sha256("Mini Rezaept vorrat v1");
+  if (!PROBE_ERLAUBT && "serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+  S.aasicht = ladeSchluessel() ? "gsperrt" : "iirichte";
+  zeichne();
+})();
+</script>
+</body>
+</html>
