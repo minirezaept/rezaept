@@ -18,6 +18,14 @@
   Version: siehe VERSION im Script
 
   .NOTES (Änderungen)
+  0.7.0 (07.12.2026)
+    - Drei Sprachen: English, Deutsch, Schwiizerdütsch; Wahl beim ersten Start, änderbar in den Einstellungen
+    - Startseite bleibt getarnt (Rezäpt vom Tag); nach dem Entsperren klare Begriffe (Konto, Website, Passwort usw.)
+    - Suffix (optional) zusätzlich zum Präfix, pro Passwort
+    - Export-Balken: gelb bei nicht exportierten Änderungen, rot nach mehr als 7 Tagen; Erklärung zum Sichern
+    - Hilfe-Bereich (Fragezeichen neben dem Zahnrad) mit allen Anwendungsfällen
+    - Druckansicht: lesbare Liste aller Konten zum Ausdrucken oder als Datei teilen
+    - Hinweise an iOS (nur Schlüssel auf diesem Gerät), um die Passkey-Abfrage zu vereinfachen
   0.6.0 (07.12.2026)
     - Prüfung der iOS/iPadOS-Version: unter 18.4 kein Einrichten und kein Entsperren, klarer Hinweis
   0.5.0 (07.12.2026)
@@ -173,46 +181,46 @@ select{font-size:17px;padding:6px 8px;border-radius:8px;border:0;background:var(
 #toast.on{opacity:1}
 ul.cl{margin:4px 0 12px;padding-left:20px;font-size:15px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.balke{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px;text-align:left;cursor:pointer;font-family:inherit}
+.balke.gaelb{background:var(--warn-bg);color:var(--warn-text)}
+.balke.rot{background:var(--danger);color:#fff}
+.balke .meh{white-space:nowrap;font-weight:600;font-size:14px}
+.hilf p,.hilf li{font-size:15px}
+.hilf ol,.hilf ul{padding-left:20px;margin:6px 0 12px}
+.hilf-toc{padding-left:22px;margin:12px 0}
+.hilf-toc li{margin:6px 0}
+.hilf-toc a{color:var(--accent);text-decoration:none}
+.zeile .schluss{margin-right:0;margin-left:.4em}
+table.druck{border-collapse:collapse;width:100%;font-size:13px;background:var(--card)}
+table.druck th,table.druck td{border:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top;word-break:break-word}
+table.druck .num{text-align:right}
+.druckbereich{overflow-x:auto}
+@media print{
+  html,body{background:#fff!important;color:#000;padding:0}
+  #probeband,#toast,#modal,.nodruck,.fuessleiste{display:none!important}
+  main{max-width:none;padding:0}
+  table.druck{font-size:10px}
+  table.druck th,table.druck td{border-color:#999}
+}
 </style>
 </head>
 <body>
-<div id="probeband" hidden>TESTMODUS: kei echte Face-ID-Schutz. Nur Testdate bruuche!</div>
+<div id="probeband" hidden></div>
 <main id="app"></main>
 <div id="modal" hidden></div>
 <div id="toast"></div>
 <input type="file" id="importDatei" accept="application/json,.json" hidden>
 <script>
 "use strict";
-const VERSION = "0.6.0";
+const VERSION = "0.7.0";
 const PROBE_ERLAUBT = false; // BUILD:PROBE
 const AENDERIGE = [
-  { v: "0.6.0", d: "07.12.2026", items: [
-    "Prüeft d'iOS-Version (mindestens 18.4)"] },
-  { v: "0.5.0", d: "07.12.2026", items: [
-    "Symbol unde bündig mit em Inhalt",
-    "Rezäpt zuemache oder sperre leert d'Zwüscheablag",
-    "«Zuetate lösche» statt «vergässe»",
-    "Durchgang mit − und +"] },
-  { v: "0.4.0", d: "07.12.2026", items: [
-    "Türe-Symbol zum Sperre",
-    "Runds + wieder unde rächts",
-    "X obe rächts statt Knöpf zum Schliesse",
-    "Rezäpt: Lösche unde links, Stift unde rächts",
-    "Bim Bearbeite fragt s X nach, wänn öppis gänderet isch"] },
-  { v: "0.3.0", d: "07.12.2026", items: [
-    "Rezäpt vom Tag als Startbildschirm",
-    "Obe rächts + (Neus Rezäpt, Import) und Zahnrad; Schloss unde links",
-    "Import: doppleti Titel chömed mit Datum dezue",
-    "Zletscht gänderet im Rezäpt",
-    "Iistellige vereinfacht"] },
-  { v: "0.2.0", d: "07.12.2026", items: [
-    "Neue Name «Mini Rezäpt», alles uf Züritüütsch",
-    "Vorrat und frischi Zuetate",
-    "aaluege und iipacke direkt mit Face ID, Ziit iistellbar",
-    "Pflichtfälder Titel, Chuchi, Choch; Warnig bi Änderige",
-    "Import obe rächts mit «ergänze» oder «alles ersetze»",
-    "Rezäpt vom Tag, Schwingbäse als Symbol"] },
-  { v: "0.1.0", d: "04.12.2026", items: ["Erschte Prototyp"] }
+  { v: "0.7.0", d: "07.12.2026", items: {
+    gsw: ["Drei Sprooche: English, Deutsch, Schwiizerdütsch", "Inne klari Begriff, d Startsiite bliibt es Rezäpt", "Suffix zuesätzlich zum Präfix", "Export-Balke gääl und rot mit Erklärig", "Hilf-Bereich", "Liste drucke"],
+    de: ["Drei Sprachen: English, Deutsch, Schwiizerdütsch", "Innen klare Begriffe, Startseite bleibt ein Rezept", "Suffix zusätzlich zum Präfix", "Export-Balken gelb und rot mit Erklärung", "Hilfe-Bereich", "Liste drucken"],
+    en: ["Three languages: English, German, Swiss German", "Clear terms inside, start page stays a recipe", "Suffix in addition to prefix", "Yellow and red export bar with explanation", "Help section", "Print list"] } },
+  { v: "0.6.0", d: "07.12.2026", items: ["Prüeft d'iOS-Version (mindestens 18.4)"] },
+  { v: "0.5.0", d: "07.12.2026", items: ["Symbol unde bündig mit em Inhalt", "Zwüscheablag wird bim Schliesse gleert", "Zähler mit − und +"] }
 ];
 
 // KERN AAFANG
@@ -240,10 +248,10 @@ function sorte(z) {
 
 function pruefe(z) {
   const s = sorte(z);
-  if (s.length === 0) return "Mindestens e Gruppe (g, KG, 123, #) wähle.";
+  if (s.length === 0) return "gruppe";
   const m = Number(z.maengi);
-  if (!Number.isInteger(m) || m < 4 || m > 35) return "D'Mängi mues zwüsched 4 und 35 g sii.";
-  if (m <= s.length) return "D'Mängi mues grösser sii als d'Aazahl aktivi Gruppe.";
+  if (!Number.isInteger(m) || m < 4 || m > 35) return "laengi";
+  if (m <= s.length) return "laengiGruppe";
   return null;
 }
 
@@ -281,11 +289,294 @@ async function koche(chuchi, choch, huusmischig, durchgang, z) {
 }
 // KERN ÄND
 
+/* ---------- Sprooche (gsw = Schwiizerdütsch, de = Deutsch, en = English) ---------- */
+const SPROOCHE = [["en", "English"], ["de", "Deutsch"], ["gsw", "Schwiizerdütsch"]];
+const TX = {
+  sproochWaehle: { gsw: "Sprooch wähle", de: "Sprache wählen", en: "Choose language" },
+  sproochSpaeter: { gsw: "Chasch spöter i de Iistellige ändere.", de: "Kann später in den Einstellungen geändert werden.", en: "You can change this later in the settings." },
+  setupIntro: { gsw: "Dini Passwörter sind mit Face ID gschützt. Zersch wird en Schlüssel für Face ID iigrichtet.",
+    de: "Deine Passwörter sind mit Face ID geschützt. Zuerst wird ein Schlüssel für Face ID eingerichtet.",
+    en: "Your passwords are protected with Face ID. First, a Face ID key is set up." },
+  setupNeu: { gsw: "Face ID iirichte (neue Schlüssel)", de: "Face ID einrichten (neuer Schlüssel)", en: "Set up Face ID (new key)" },
+  setupVorhande: { gsw: "Vorhandene Schlüssel bruuche", de: "Vorhandenen Schlüssel verwenden", en: "Use existing key" },
+  setupHinweis: { gsw: "«Vorhandene Schlüssel bruuche» isch für es zweits Grät (z.B. iPad) oder nach em Zruggsetze. De Schlüssel chunnt über de iCloud-Schlüsselbund.",
+    de: "«Vorhandenen Schlüssel verwenden» ist für ein zweites Gerät (z.B. iPad) oder nach dem Zurücksetzen. Der Schlüssel kommt über den iCloud-Schlüsselbund.",
+    en: "\"Use existing key\" is for a second device (e.g. iPad) or after a reset. The key comes via iCloud Keychain." },
+  keiSchluesselBrowser: { gsw: "De Browser unterstützt kei Face-ID-Schlüssel.", de: "Dieser Browser unterstützt keine Face-ID-Schlüssel.", en: "This browser does not support Face ID keys." },
+  probeKnopf: { gsw: "Testmodus ohni Face ID", de: "Testmodus ohne Face ID", en: "Test mode without Face ID" },
+  probeText: { gsw: "Nur für de Prototyp: ohni echte Schutz, nur mit Testdate bruuche.", de: "Nur für den Prototyp: ohne echten Schutz, nur mit Testdaten verwenden.", en: "Prototype only: no real protection, use test data only." },
+  probeBand: { gsw: "TESTMODUS: kei echte Face-ID-Schutz. Nur Testdate bruuche!", de: "TESTMODUS: kein echter Face-ID-Schutz. Nur Testdaten verwenden!", en: "TEST MODE: no real Face ID protection. Use test data only!" },
+  iosTitel: { gsw: "iOS z alt", de: "iOS zu alt", en: "iOS too old" },
+  iosText: { gsw: "<b>Für Mini Rezäpt bruuchts iOS/iPadOS 18.4 oder neuer.</b> Uf dem Grät lauft {v}. Bitte zersch under Iistellige > Allgemein > Softwareupdate aktualisiere und d'App dänn neu starte.",
+    de: "<b>Mini Rezäpt benötigt iOS/iPadOS 18.4 oder neuer.</b> Auf diesem Gerät läuft {v}. Bitte zuerst unter Einstellungen > Allgemein > Softwareupdate aktualisieren und die App dann neu starten.",
+    en: "<b>Mini Rezäpt requires iOS/iPadOS 18.4 or later.</b> This device runs {v}. Please update under Settings > General > Software Update first, then restart the app." },
+  iosAelter: { gsw: "e älteri Version", de: "eine ältere Version", en: "an older version" },
+  version: { gsw: "Version", de: "Version", en: "Version" },
+
+  konten: { gsw: "Konte", de: "Konten", en: "Accounts" },
+  sueche: { gsw: "Sueche (Name, Websiite)", de: "Suchen (Name, Website)", en: "Search (name, website)" },
+  leer: { gsw: "No kei Konte.<br>Mit + unde rächts s erschte Konto aalege oder importiere.", de: "Noch keine Konten.<br>Mit + unten rechts das erste Konto anlegen oder importieren.", en: "No accounts yet.<br>Use + at the bottom right to add or import your first account." },
+  nuetGfunde: { gsw: "Nüt gfunde für «{q}».", de: "Nichts gefunden für «{q}».", en: "Nothing found for \"{q}\"." },
+  neusKonto: { gsw: "Neus Konto", de: "Neues Konto", en: "New account" },
+  import: { gsw: "Import", de: "Import", en: "Import" },
+  iistellige: { gsw: "Iistellige", de: "Einstellungen", en: "Settings" },
+  hilf: { gsw: "Hilf", de: "Hilfe", en: "Help" },
+  sperre: { gsw: "sperre", de: "sperren", en: "lock" },
+  schliesse: { gsw: "schliesse", de: "schliessen", en: "close" },
+  exportGaelb: { gsw: "<b>Export empfohle.</b> Es git Änderige, wo no nöd exportiert sind.", de: "<b>Export empfohlen.</b> Es gibt Änderungen, die noch nicht exportiert sind.", en: "<b>Export recommended.</b> There are changes that have not been exported yet." },
+  exportRot: { gsw: "<b>Export dringend!</b> Änderige sit über 7 Täg nöd exportiert.", de: "<b>Export dringend!</b> Änderungen seit über 7 Tagen nicht exportiert.", en: "<b>Export overdue!</b> Changes not exported for more than 7 days." },
+  exportMeh: { gsw: "Tippe für meh", de: "Tippen für mehr", en: "Tap for more" },
+  sichereTitel: { gsw: "Wieso sichere?", de: "Warum sichern?", en: "Why back up?" },
+  sichereText: {
+    gsw: `<p>Dini Konte (Websiite, Benutzername, Iistellige) sind nume uf dem Grät gspeicheret. Gaht s Grät verlore oder wird d'App glöscht, bruuchsch en Export, zum alles widerherzstelle.</p>
+      <p><b>Empfohle:</b></p><ol><li><b>Export</b> in iCloud Drive sichere (für de Alltag).</li><li>Ab und zue e Kopie uf en <b>USB-Stick</b> (ohni Internet).</li><li>D'<b>Liste drucke</b> und mit em Hauptpasswort im Tresor ufbewahre.</li></ol>
+      <p>Mit de Liste und em Hauptpasswort chasch alli Passwörter au ohni d'App neu berechne. De Export enthaltet nie es Passwort und nie s Hauptpasswort.</p>`,
+    de: `<p>Deine Konten (Website, Benutzername, Einstellungen) sind nur auf diesem Gerät gespeichert. Geht das Gerät verloren oder wird die App gelöscht, brauchst du einen Export, um alles wiederherzustellen.</p>
+      <p><b>Empfohlen:</b></p><ol><li><b>Export</b> in iCloud Drive sichern (für den Alltag).</li><li>Ab und zu eine Kopie auf einen <b>USB-Stick</b> (ohne Internet).</li><li>Die <b>Liste drucken</b> und mit dem Hauptpasswort im Tresor aufbewahren.</li></ol>
+      <p>Mit der Liste und dem Hauptpasswort kannst du alle Passwörter auch ohne die App neu berechnen. Der Export enthält nie ein Passwort und nie das Hauptpasswort.</p>`,
+    en: `<p>Your accounts (website, username, settings) are stored only on this device. If the device is lost or the app is deleted, you need an export to restore everything.</p>
+      <p><b>Recommended:</b></p><ol><li>Save an <b>export</b> to iCloud Drive (everyday copy).</li><li>Now and then copy it to a <b>USB stick</b> (offline).</li><li><b>Print the list</b> and keep it in a safe place together with your master password.</li></ol>
+      <p>With the list and your master password you can recompute all passwords even without the app. The export never contains a password or the master password.</p>` },
+  export: { gsw: "Export", de: "Export", en: "Export" },
+  listeDrucke: { gsw: "Liste drucke", de: "Liste drucken", en: "Print list" },
+
+  frischIigeh: { gsw: "Frische Teil: <b>iigeh</b> (gilt bis zum Sperre)", de: "Frischer Teil: <b>eingegeben</b> (gilt bis zum Sperren)", en: "Fresh part: <b>entered</b> (valid until locked)" },
+  frischFehlt: { gsw: "Frische Teil: <b>fehlt no</b>. Er wird bim Aazeige oder Kopiere abgfragt.", de: "Frischer Teil: <b>fehlt noch</b>. Er wird beim Anzeigen oder Kopieren abgefragt.", en: "Fresh part: <b>not entered yet</b>. You will be asked for it when you show or copy." },
+  frischLoesche: { gsw: "Frische Teil lösche", de: "Frischen Teil löschen", en: "Clear fresh part" },
+  frischGloescht: { gsw: "Frische Teil glöscht", de: "Frischer Teil gelöscht", en: "Fresh part cleared" },
+  aazeige: { gsw: "aazeige", de: "anzeigen", en: "show" },
+  verstecke: { gsw: "verstecke", de: "verbergen", en: "hide" },
+  kopiere: { gsw: "kopiere", de: "kopieren", en: "copy" },
+  uhrZeige: { gsw: "Wird i {n} s versteckt.", de: "Wird in {n} s verborgen.", en: "Hidden in {n} s." },
+  uhrAblag: { gsw: "Zwüscheablag wird i {n} s gleert.", de: "Zwischenablage wird in {n} s geleert.", en: "Clipboard cleared in {n} s." },
+  kopiert: { gsw: "Kopiert. Zwüscheablag wird i {t} gleert.", de: "Kopiert. Zwischenablage wird in {t} geleert.", en: "Copied. Clipboard will be cleared in {t}." },
+  kopiereNomal: { gsw: "Kopiere het nöd klappet. Bitte nomal tippe.", de: "Kopieren hat nicht geklappt. Bitte nochmals tippen.", en: "Copy did not work. Please tap again." },
+  websiite: { gsw: "Websiite", de: "Website", en: "Website" },
+  benutzername: { gsw: "Benutzername", de: "Benutzername", en: "Username" },
+  name: { gsw: "Name", de: "Name", en: "Name" },
+  zaehler: { gsw: "Zähler", de: "Zähler", en: "Counter" },
+  pw1: { gsw: "Passwort 1", de: "Passwort 1", en: "Password 1" },
+  pw2: { gsw: "Passwort 2", de: "Passwort 2", en: "Password 2" },
+  pw2Bruuche: { gsw: "Passwort 2 bruuche", de: "Passwort 2 verwenden", en: "Use password 2" },
+  notiz: { gsw: "Notiz", de: "Notiz", en: "Note" },
+  zletschtBruucht: { gsw: "Zletscht bruucht", de: "Zuletzt verwendet", en: "Last used" },
+  zletschtGaenderet: { gsw: "Zletscht gänderet", de: "Zuletzt geändert", en: "Last changed" },
+  us: { gsw: "us", de: "aus", en: "off" },
+  noNie: { gsw: "no nie", de: "noch nie", en: "never" },
+  unbekannt: { gsw: "unbekannt", de: "unbekannt", en: "unknown" },
+  zeiche: { gsw: "Zeiche", de: "Zeichen", en: "characters" },
+  praefix: { gsw: "Präfix", de: "Präfix", en: "Prefix" },
+  suffix: { gsw: "Suffix", de: "Suffix", en: "Suffix" },
+  kontoLoesche: { gsw: "Konto lösche", de: "Konto löschen", en: "Delete account" },
+  kontoLoescheFrag: { gsw: "Konto lösche?", de: "Konto löschen?", en: "Delete account?" },
+  kontoLoescheText: { gsw: "«{n}» wird uf dem Grät glöscht. Rückgängig nume über en Import.", de: "«{n}» wird auf diesem Gerät gelöscht. Rückgängig nur über einen Import.", en: "\"{n}\" will be deleted on this device. This can only be undone by an import." },
+  loesche: { gsw: "Lösche", de: "Löschen", en: "Delete" },
+  gloescht: { gsw: "Glöscht", de: "Gelöscht", en: "Deleted" },
+  bearbeite: { gsw: "Bearbeite", de: "Bearbeiten", en: "Edit" },
+
+  standardvorlag: { gsw: "Standardvorlag", de: "Standardvorlage", en: "Default template" },
+  vorlagText: { gsw: "Die Iistellige werded für neui Konte vorgschlage.", de: "Diese Einstellungen werden für neue Konten vorgeschlagen.", en: "These settings are suggested for new accounts." },
+  laengi: { gsw: "Längi", de: "Länge", en: "Length" },
+  weniger: { gsw: "weniger", de: "weniger", en: "less" },
+  meh: { gsw: "meh", de: "mehr", en: "more" },
+  praefixFeld: { gsw: "Präfix (optional, chunnt fix devor)", de: "Präfix (optional, wird fix vorangestellt)", en: "Prefix (optional, added in front)" },
+  suffixFeld: { gsw: "Suffix (optional, chunnt fix hine dra)", de: "Suffix (optional, wird fix angehängt)", en: "Suffix (optional, added at the end)" },
+  pflicht: { gsw: "* Pflichtfäld", de: "* Pflichtfeld", en: "* required" },
+  speichere: { gsw: "Speichere", de: "Speichern", en: "Save" },
+  gspeicheret: { gsw: "Gspeicheret", de: "Gespeichert", en: "Saved" },
+  fZaehler: { gsw: "De Zähler mues e ganzi Zahl ab 1 sii.", de: "Der Zähler muss eine ganze Zahl ab 1 sein.", en: "The counter must be a whole number from 1." },
+  fGruppe: { gsw: "Mindestens e Gruppe (a-z, A-Z, 0-9, !#%) wähle.", de: "Mindestens eine Gruppe (a-z, A-Z, 0-9, !#%) wählen.", en: "Select at least one group (a-z, A-Z, 0-9, !#%)." },
+  fLaengi: { gsw: "D'Längi mues zwüsched 4 und 35 Zeiche sii.", de: "Die Länge muss zwischen 4 und 35 Zeichen liegen.", en: "The length must be between 4 and 35 characters." },
+  fLaengiGruppe: { gsw: "D'Längi mues grösser sii als d'Aazahl aktivi Gruppe.", de: "Die Länge muss grösser sein als die Anzahl aktiver Gruppen.", en: "The length must be greater than the number of active groups." },
+  fGliich: { gsw: "Passwort 1 und Passwort 2 sind gliich iigstellt und gäbed s gliiche Passwort. Bitte Gruppe oder Längi unterscheide.",
+    de: "Passwort 1 und Passwort 2 sind gleich eingestellt und ergeben dasselbe Passwort. Bitte Gruppen oder Länge unterscheiden.",
+    en: "Password 1 and password 2 have identical settings and would produce the same password. Please change the groups or length." },
+  fName: { gsw: "Name fehlt.", de: "Name fehlt.", en: "Name is missing." },
+  fWebsiite: { gsw: "Websiite fehlt.", de: "Website fehlt.", en: "Website is missing." },
+  fBenutzer: { gsw: "Benutzername fehlt.", de: "Benutzername fehlt.", en: "Username is missing." },
+  achtung: { gsw: "Achtung", de: "Achtung", en: "Warning" },
+  aendertText: { gsw: "Du häsch Websiite, Benutzername, Zähler oder es Passwort gänderet. Das git es anders Passwort als bisher.",
+    de: "Du hast Website, Benutzername, Zähler oder ein Passwort geändert. Das ergibt ein anderes Passwort als bisher.",
+    en: "You changed the website, username, counter or a password setting. This produces a different password than before." },
+  trotzdem: { gsw: "Trotzdem speichere", de: "Trotzdem speichern", en: "Save anyway" },
+  verwerfeFrag: { gsw: "Änderige verwerfe?", de: "Änderungen verwerfen?", en: "Discard changes?" },
+  verwerfeText: { gsw: "Du häsch öppis gänderet. Wänn du jetzt schliessisch, gaht das verlore.", de: "Du hast etwas geändert. Wenn du jetzt schliesst, geht das verloren.", en: "You have made changes. If you close now, they will be lost." },
+  verwerfe: { gsw: "Verwerfe", de: "Verwerfen", en: "Discard" },
+
+  frischTitel: { gsw: "Frische Teil", de: "Frischer Teil", en: "Fresh part" },
+  frischMitVorrat: { gsw: "Gib de frisch Teil vom Hauptpasswort ii. Zäme mit em gspeicherete Teil gits s Hauptpasswort. Er gilt bis zum Sperre.",
+    de: "Gib den frischen Teil des Hauptpassworts ein. Zusammen mit dem gespeicherten Teil ergibt er das Hauptpasswort. Er gilt bis zum Sperren.",
+    en: "Enter the fresh part of your master password. Together with the stored part it forms the master password. It is valid until the app locks." },
+  frischOhniVorrat: { gsw: "Es isch kei Teil gspeicheret: Gib s ganze Hauptpasswort ii. Es gilt bis zum Sperre.",
+    de: "Es ist kein Teil gespeichert: Gib das ganze Hauptpasswort ein. Es gilt bis zum Sperren.",
+    en: "No part is stored: enter your whole master password. It is valid until the app locks." },
+  wiiter: { gsw: "Wiiter", de: "Weiter", en: "Continue" },
+  fFrischLeer: { gsw: "De frisch Teil darf nöd leer sii.", de: "Der frische Teil darf nicht leer sein.", en: "The fresh part must not be empty." },
+  fVorrat: { gsw: "De gspeicheret Teil het nöd chöne entschlüsslet werde. Bitte i de Iistellige lösche und neu speichere.",
+    de: "Der gespeicherte Teil konnte nicht entschlüsselt werden. Bitte in den Einstellungen löschen und neu speichern.",
+    en: "The stored part could not be decrypted. Please delete it in the settings and store it again." },
+
+  hauptpasswort: { gsw: "Hauptpasswort", de: "Hauptpasswort", en: "Master password" },
+  hauptText: { gsw: "S Hauptpasswort bestaht us em <b>gspeicherete Teil</b> (uf dem Grät, mit Face ID gschützt) und em <b>frische Teil</b> (bi jedem Entsperre neu iigeh). Beides direkt anenand git s Hauptpasswort.",
+    de: "Das Hauptpasswort besteht aus dem <b>gespeicherten Teil</b> (auf dem Gerät, mit Face ID geschützt) und dem <b>frischen Teil</b> (bei jedem Entsperren neu eingeben). Beides direkt aneinander ergibt das Hauptpasswort.",
+    en: "The master password consists of the <b>stored part</b> (on this device, protected by Face ID) and the <b>fresh part</b> (entered again after every unlock). Both joined directly form the master password." },
+  vorratTeil: { gsw: "Gspeicherete Teil", de: "Gespeicherter Teil", en: "Stored part" },
+  vorratJa: { gsw: "gspeicheret", de: "gespeichert", en: "stored" },
+  vorratNei: { gsw: "kein (alles isch frisch)", de: "keiner (alles ist frisch)", en: "none (everything is fresh)" },
+  vorratSpeichereKnopf: { gsw: "Gspeicherete Teil speichere …", de: "Gespeicherten Teil speichern …", en: "Store part …" },
+  vorratAazeigeKnopf: { gsw: "Gspeicherete Teil aazeige", de: "Gespeicherten Teil anzeigen", en: "Show stored part" },
+  vorratLoescheKnopf: { gsw: "Gspeicherete Teil lösche", de: "Gespeicherten Teil löschen", en: "Delete stored part" },
+  vorratSpeichereTitel: { gsw: "Teil speichere", de: "Teil speichern", en: "Store part" },
+  vorratSpeichereText: { gsw: "Zweimal iigeh. De Teil wird mit Face ID verschlüsslet uf dem Grät gspeicheret und nie ganz aazeigt. Leerzeiche zwüsched em gspeicherete und em frische Teil ghöred zu eim vo de Teil.",
+    de: "Zweimal eingeben. Der Teil wird mit Face ID verschlüsselt auf dem Gerät gespeichert und nie ganz angezeigt. Leerzeichen zwischen dem gespeicherten und dem frischen Teil gehören zu einem der Teile.",
+    en: "Enter it twice. The part is encrypted with Face ID, stored on this device and never shown in full. A space between the stored and the fresh part belongs to one of the parts." },
+  vorratPh1: { gsw: "Gspeicherete Teil", de: "Gespeicherter Teil", en: "Stored part" },
+  vorratPh2: { gsw: "Widerhole", de: "Wiederholen", en: "Repeat" },
+  mitFaceIdSpeichere: { gsw: "Mit Face ID speichere", de: "Mit Face ID speichern", en: "Store with Face ID" },
+  fVorratLeer: { gsw: "Bitte iigeh.", de: "Bitte eingeben.", en: "Please enter it." },
+  fVorratUngliich: { gsw: "Die beide Iigabe sind nöd identisch.", de: "Die beiden Eingaben sind nicht identisch.", en: "The two entries do not match." },
+  vorratGspeicheret: { gsw: "Gspeicheret. De frisch Teil wird bim nächschte Mal abgfragt.", de: "Gespeichert. Der frische Teil wird beim nächsten Mal abgefragt.", en: "Stored. You will be asked for the fresh part next time." },
+  vorratMaskeTitel: { gsw: "Gspeicherete Teil (teilwiis)", de: "Gespeicherter Teil (teilweise)", en: "Stored part (partial)" },
+  vorratMaskeText: { gsw: "Wird nach 10 s versteckt.", de: "Wird nach 10 s verborgen.", en: "Hidden after 10 s." },
+  vorratLoescheFrag: { gsw: "Gspeicherete Teil lösche?", de: "Gespeicherten Teil löschen?", en: "Delete stored part?" },
+  vorratLoescheText: { gsw: "Nachher muesch bim Entsperre s ganze Hauptpasswort iigeh.", de: "Danach musst du beim Entsperren das ganze Hauptpasswort eingeben.", en: "Afterwards you will have to enter the whole master password after unlocking." },
+  sprooch: { gsw: "Sprooch", de: "Sprache", en: "Language" },
+  ziite: { gsw: "Ziite", de: "Zeiten", en: "Times" },
+  zAazeige: { gsw: "Aazeige", de: "Anzeigen", en: "Show" },
+  zAblag: { gsw: "Zwüscheablag", de: "Zwischenablage", en: "Clipboard" },
+  neuiKonte: { gsw: "Neui Konte", de: "Neue Konten", en: "New accounts" },
+  vorlagBearbeite: { gsw: "Standardvorlag bearbeite", de: "Standardvorlage bearbeiten", en: "Edit default template" },
+  vorlagGspeicheret: { gsw: "Standardvorlag gspeicheret", de: "Standardvorlage gespeichert", en: "Default template saved" },
+  date: { gsw: "Date", de: "Daten", en: "Data" },
+  dateInfo: { gsw: "{n} Konte · letschte Export: {d}", de: "{n} Konten · letzter Export: {d}", en: "{n} accounts · last export: {d}" },
+  exportKnopf: { gsw: "Export (Face ID)", de: "Export (Face ID)", en: "Export (Face ID)" },
+  importKnopf: { gsw: "Import …", de: "Import …", en: "Import …" },
+  druckKnopf: { gsw: "Liste drucke (Face ID)", de: "Liste drucken (Face ID)", en: "Print list (Face ID)" },
+  wiesoSichere: { gsw: "Wieso sichere?", de: "Warum sichern?", en: "Why back up?" },
+  dateHinweis: { gsw: "De Export enthaltet Konte und Iistellige, aber nie es Passwort oder s Hauptpasswort.", de: "Der Export enthält Konten und Einstellungen, aber nie ein Passwort oder das Hauptpasswort.", en: "The export contains accounts and settings, but never a password or the master password." },
+  sicherheit: { gsw: "Sicherheit", de: "Sicherheit", en: "Security" },
+  zruggsetzeKnopf: { gsw: "Zruggsetze …", de: "Zurücksetzen …", en: "Reset …" },
+  ueber: { gsw: "Über", de: "Über", en: "About" },
+  testmodus: { gsw: "TESTMODUS", de: "TESTMODUS", en: "TEST MODE" },
+
+  exportParat: { gsw: "Export parat", de: "Export bereit", en: "Export ready" },
+  exportParatText: { gsw: "{n} Konte. D'Datei z.B. in iCloud Drive oder uf en USB-Stick sichere («In Dateien sichern»).", de: "{n} Konten. Die Datei z.B. in iCloud Drive oder auf einem USB-Stick sichern («In Dateien sichern»).", en: "{n} accounts. Save the file e.g. to iCloud Drive or a USB stick (\"Save to Files\")." },
+  dateiSichere: { gsw: "Datei sichere …", de: "Datei sichern …", en: "Save file …" },
+  alsTextKopiere: { gsw: "Als Text kopiere", de: "Als Text kopieren", en: "Copy as text" },
+  exportErstellt: { gsw: "Export erstellt", de: "Export erstellt", en: "Export created" },
+  exportTextKopiert: { gsw: "Export als Text kopiert", de: "Export als Text kopiert", en: "Export copied as text" },
+  importWie: { gsw: "Wie söll importiert werde?", de: "Wie soll importiert werden?", en: "How do you want to import?" },
+  ergaenzeKnopf: { gsw: "Ergänze (neui Konte dezue)", de: "Ergänzen (neue Konten dazu)", en: "Add (append new accounts)" },
+  ersetzeKnopf: { gsw: "Alles ersetze", de: "Alles ersetzen", en: "Replace all" },
+  importErgaenze: { gsw: "Import: ergänze", de: "Import: ergänzen", en: "Import: add" },
+  importErsetze: { gsw: "Import: alles ersetze", de: "Import: alles ersetzen", en: "Import: replace all" },
+  importQuelle: { gsw: "Export-Datei wähle oder en als Text kopierte Export iifüege.", de: "Export-Datei wählen oder einen als Text kopierten Export einfügen.", en: "Choose an export file or paste an export copied as text." },
+  dateiWaehle: { gsw: "Datei wähle …", de: "Datei wählen …", en: "Choose file …" },
+  textIifuege: { gsw: "Text iifüege …", de: "Text einfügen …", en: "Paste text …" },
+  textIifuegeTitel: { gsw: "Export-Text iifüege", de: "Export-Text einfügen", en: "Paste export text" },
+  fTextLeer: { gsw: "Bitte Text iifüege.", de: "Bitte Text einfügen.", en: "Please paste the text." },
+  iigfuegt: { gsw: "iigfüegte Text", de: "eingefügter Text", en: "pasted text" },
+  fKeiExport: { gsw: "Das isch kei Export vo Mini Rezäpt.", de: "Das ist kein Export von Mini Rezäpt.", en: "This is not a Mini Rezäpt export." },
+  fUngueltig: { gsw: "Ungültigs Konto i de Datei (Name, Websiite oder Benutzername fehlt).", de: "Ungültiges Konto in der Datei (Name, Website oder Benutzername fehlt).", en: "Invalid account in the file (name, website or username missing)." },
+  ersetzeText: { gsw: "<p>{n} Konte us «{f}» importiere?</p><p>Di {m} Konte uf dem Grät werded ersetzt.</p>", de: "<p>{n} Konten aus «{f}» importieren?</p><p>Die {m} Konten auf diesem Gerät werden ersetzt.</p>", en: "<p>Import {n} accounts from \"{f}\"?</p><p>The {m} accounts on this device will be replaced.</p>" },
+  ersetzeKnopfN: { gsw: "{n} importiere", de: "{n} importieren", en: "Import {n}" },
+  importiert: { gsw: "{n} Konte importiert", de: "{n} Konten importiert", en: "{n} accounts imported" },
+  ergaenzeText: { gsw: "<p>Us «{f}» chömed <b>{n}</b> Konte dezue.</p>", de: "<p>Aus «{f}» kommen <b>{n}</b> Konten dazu.</p>", en: "<p><b>{n}</b> accounts from \"{f}\" will be added.</p>" },
+  umbenanntText: { gsw: "<p>Bi {u} devo gits de Name scho. Si chömed mit « - {s}» hinde am Name dezue.</p>", de: "<p>Bei {u} davon gibt es den Namen schon. Sie erhalten « - {s}» hinten am Namen.</p>", en: "<p>{u} of them already exist with the same name. \" - {s}\" will be appended to their names.</p>" },
+  ergaenzeKnopfN: { gsw: "{n} ergänze", de: "{n} ergänzen", en: "Add {n}" },
+  ergaenzt: { gsw: "{n} Konte ergänzt", de: "{n} Konten ergänzt", en: "{n} accounts added" },
+  zruggsetzeFrag: { gsw: "Zruggsetze?", de: "Zurücksetzen?", en: "Reset?" },
+  zruggsetzeText: { gsw: "<p>Alli Konte und de gspeicheret Teil werded <b>uf dem Grät</b> glöscht. Nachher chasch en Export importiere.</p><p class=\"muted small\">De Schlüssel bliibt im iCloud-Schlüsselbund und chan mit «Vorhandene Schlüssel bruuche» wider bruucht werde.</p><p>Zur Bestätigung {w} iigeh:</p>",
+    de: "<p>Alle Konten und der gespeicherte Teil werden <b>auf diesem Gerät</b> gelöscht. Danach kannst du einen Export importieren.</p><p class=\"muted small\">Der Schlüssel bleibt im iCloud-Schlüsselbund und kann mit «Vorhandenen Schlüssel verwenden» wieder genutzt werden.</p><p>Zur Bestätigung {w} eingeben:</p>",
+    en: "<p>All accounts and the stored part will be deleted <b>on this device</b>. Afterwards you can import an export.</p><p class=\"muted small\">The key stays in iCloud Keychain and can be used again with \"Use existing key\".</p><p>Type {w} to confirm:</p>" },
+  zruggsetzeWort: { gsw: "LÖSCHE", de: "LÖSCHEN", en: "DELETE" },
+  fZruggsetzeWort: { gsw: "Bitte {w} iigeh.", de: "Bitte {w} eingeben.", en: "Please type {w}." },
+  zruggsetzeKnopf2: { gsw: "Zruggsetze", de: "Zurücksetzen", en: "Reset" },
+  zruggsetzt: { gsw: "Zruggsetzt", de: "Zurückgesetzt", en: "Reset done" },
+  faehler: { gsw: "Fähler", de: "Fehler", en: "Error" },
+  faceIdAbbroche: { gsw: "Face ID abbroche oder da nöd verfüegbar.", de: "Face ID abgebrochen oder hier nicht verfügbar.", en: "Face ID cancelled or not available here." },
+  abbroche: { gsw: "Abbroche.", de: "Abgebrochen.", en: "Cancelled." },
+  autoGsperrt: { gsw: "Automatisch gsperrt", de: "Automatisch gesperrt", en: "Locked automatically" },
+  schluesselIigrichtet: { gsw: "Schlüssel iigrichtet. Jetzt entsperre.", de: "Schlüssel eingerichtet. Jetzt entsperren.", en: "Key set up. Now unlock." },
+  fKeiSchluessel: { gsw: "Kei Schlüssel iigrichtet.", de: "Kein Schlüssel eingerichtet.", en: "No key set up." },
+  fKeiPrf: { gsw: "Face ID mit Verschlüsselig wird uf dem Grät nöd unterstützt. Nötig: iOS/iPadOS 18.4 oder neuer und iCloud-Schlüsselbund.",
+    de: "Face ID mit Verschlüsselung wird auf diesem Gerät nicht unterstützt. Nötig: iOS/iPadOS 18.4 oder neuer und iCloud-Schlüsselbund.",
+    en: "Face ID with encryption is not supported on this device. Requires iOS/iPadOS 18.4 or later and iCloud Keychain." },
+  fFalscheSchluessel: { gsw: "D'Date passed nöd zu dem Schlüssel. Andere Schlüssel wähle oder d'App zruggsetze und de Export importiere.",
+    de: "Die Daten passen nicht zu diesem Schlüssel. Anderen Schlüssel wählen oder die App zurücksetzen und den Export importieren.",
+    en: "The data does not match this key. Choose another key, or reset the app and import your export." },
+
+  druckTitel: { gsw: "Liste vo de Konte", de: "Liste der Konten", en: "List of accounts" },
+  druckStand: { gsw: "Stand: {d} · Mini Rezäpt {v}", de: "Stand: {d} · Mini Rezäpt {v}", en: "As of: {d} · Mini Rezäpt {v}" },
+  druckHinweis: { gsw: "Die Liste enthaltet kei Passwörter. Mit ihre und em Hauptpasswort (gspeicherete Teil + frische Teil, direkt anenand) chasch jedes Passwort neu berechne, z.B. mit de LessPass-App: Site = Websiite, Login = Benutzername, Counter = Zähler, gliichi Gruppe und Längi; Präfix devor und Suffix hine dra vo Hand.",
+    de: "Die Liste enthält keine Passwörter. Mit ihr und dem Hauptpasswort (gespeicherter Teil + frischer Teil, direkt aneinander) kannst du jedes Passwort neu berechnen, z.B. mit der LessPass-App: Site = Website, Login = Benutzername, Counter = Zähler, gleiche Gruppen und Länge; Präfix vorne und Suffix hinten von Hand ergänzen.",
+    en: "This list contains no passwords. With it and your master password (stored part + fresh part, joined directly) you can recompute every password, e.g. with the LessPass app: Site = website, Login = username, Counter = counter, same groups and length; add prefix and suffix by hand." },
+  drucke: { gsw: "Drucke", de: "Drucken", en: "Print" },
+  alsDateiTeile: { gsw: "Als Datei teile …", de: "Als Datei teilen …", en: "Share as file …" },
+  druckTipp: { gsw: "Passiert bim «Drucke» nüt, «Als Datei teile» und dänn im Teile-Menü «Drucken» wähle.", de: "Passiert beim «Drucken» nichts, «Als Datei teilen» wählen und dann im Teilen-Menü «Drucken».", en: "If nothing happens on \"Print\", use \"Share as file\" and choose \"Print\" in the share menu." }
+};
+let SP = "gsw";
+function T(k, vars) {
+  const e = TX[k];
+  let s = e ? (e[SP] ?? e.gsw) : k;
+  if (vars) for (const [a, b] of Object.entries(vars)) s = s.split("{" + a + "}").join(String(b));
+  return s;
+}
+
+/* ---------- Hilf ---------- */
+const HILF = {
+  gsw: [
+    ["Wie d'App funktioniert", `<p>Mini Rezäpt <b>speichert kei Passwörter</b>. Si berechnet jedes Passwort jedes Mal neu us vier Agabe: em <b>Hauptpasswort</b>, de <b>Websiite</b>, em <b>Benutzername</b> und em <b>Zähler</b>. Gliichi Agabe gäbed immer s gliiche Passwort. Gspeicheret sind nume d'Iistellige vo de Konte.</p><p>S Verfahre isch mit LessPass kompatibel. Fallt d'App einisch us, chasch dini Passwörter au mit de LessPass-App berechne.</p>`],
+    ["Erschte Start", `<ol><li>Sprooch wähle.</li><li><b>Face ID iirichte</b>: D'App leit en Schlüssel im iCloud-Schlüsselbund aa. Er schützt dini Date uf em Grät.</li><li>Uf de Startsiite chunnt immer es Rezäpt vom Tag. Mit <b>Rezäpt aaluege</b> und Face ID chunnsch i d'App.</li></ol>`],
+    ["S Hauptpasswort", `<p>S Hauptpasswort isch de einzig Gheimnis. Empfohle: 6 zuefällig gwürfleti Wörter.</p><p>Es cha us zwei Teil bestah: em <b>gspeicherete Teil</b> (i de Iistellige, mit Face ID verschlüsslet) und em <b>frische Teil</b>, wo du nach jedem Entsperre neu iigisch. Beides direkt anenand git s Hauptpasswort.</p><p>Wieso de frisch Teil? Wer din Grätecode kennt, chunnt dur Face ID dur. Ohni de frisch Teil berechnet er aber nume falschi Passwörter. D'App merkt nöd, ob de frisch Teil stimmt: Bimene Tippfähler git s es falsches Passwort, d'Websiite lehnt s ab, und du tippsch nomal.</p>`],
+    ["Neus Konto aalege", `<p>Unde rächts uf <b>+</b> und dänn <b>Neus Konto</b>.</p><ul><li><b>Name</b>: frei wählbar, nume für d'Liste.</li><li><b>Websiite</b>: z.B. <i>ubs.com</i>, immer gliich schriibe (wird automatisch chli gschribe).</li><li><b>Benutzername</b>: wie bi de Websiite; wänn s keine git, en feste Platzhalter wie «-».</li><li><b>Zähler</b>: normalerwiis 1.</li><li><b>Passwort 1</b>: Gruppe (a-z, A-Z, 0-9, !#%) und Längi wähle.</li><li><b>Passwort 2</b> (optional): zum Biispil nume Zahle. Bim Kopiere wird alles zäme kopiert.</li><li><b>Präfix / Suffix</b> (optional): fixe Text devor oder hine dra, z.B. wänn e Websiite es bestimmts Zeiche verlangt.</li><li><b>Notiz</b>: nüt Gheims.</li></ul>`],
+    ["Passwort aazeige oder kopiere", `<p>Im Konto <b>aazeige</b> oder <b>kopiere</b> tippe. Bim erschte Mal nach em Entsperre fragt d'App de frisch Teil ab, dänn chunnt Face ID.</p><ul><li><b>aazeige</b>: s Passwort erschiint i Viererblöck und wird nach de iigstellte Ziit versteckt.</li><li><b>kopiere</b>: Präfix + Passwort 1 + Suffix + (Passwort 2) chunnt i d'Zwüscheablag und wird nach de iigstellte Ziit gleert. Au bim Schliesse vom Konto wird d'Zwüscheablag gleert.</li></ul><p>Tipp: Für wichtigi Konte lieber aazeige und abtippe. iOS cha d'Zwüscheablag au uf dini andere Apple-Grät übertrage.</p>`],
+    ["Bestehends Konto übernäh", `<ol><li>Konto i de App aalege.</li><li>Uf de Websiite iilogge und «Passwort ändere» wähle.</li><li>S neui Passwort us de App kopiere und dört iisetze.</li></ol>`],
+    ["Passwort wächsle", `<p>Im Konto <b>Bearbeite</b> (Stift unde rächts), de <b>Zähler um 1 erhöhe</b> und speichere. Dänn s neui Passwort uf de Websiite setze. D'App warnt, wänn e Änderig es anders Passwort git.</p>`],
+    ["Sueche, bearbeite, lösche", `<ul><li><b>Sueche</b>: Fäld obe i de Liste, findet Teil vom Name oder vo de Websiite.</li><li><b>Bearbeite</b>: Stift unde rächts im Konto.</li><li><b>Lösche</b>: Abfallchübel unde links im Konto. Rückgängig nume mit emne Import.</li></ul>`],
+    ["Sichere: Export, Import, Liste", `<p>De <b>gääl Balke</b> obe zeigt nöd exportierti Änderige, de <b>rot</b> Balke bedütet: sit über 7 Täg.</p><ul><li><b>Export</b> (Iistellige > Date): Datei in iCloud Drive oder uf en USB-Stick, oder als Text kopiere.</li><li><b>Import</b> (+ unde rächts): «ergänze» füegt Konte dezue, doppleti Näme kriegt es Datum; «alles ersetze» ersetzt alli Konte.</li><li><b>Liste drucke</b> (Iistellige > Date): lesbari Liste für de Tresor. Mit ihre und em Hauptpasswort chasch alles au ohni App neu berechne.</li></ul>`],
+    ["Zweits Grät (z.B. iPad)", `<ol><li>Gliichi Adresse i Safari uftue, «Zum Home-Bildschirm».</li><li><b>Vorhandene Schlüssel bruuche</b>.</li><li>Über + > Import de Export vom erschte Grät lade.</li><li>Gspeicherete Teil uf dem Grät neu speichere (falls bruucht).</li></ol>`],
+    ["Sperre und Sicherheit", `<ul><li>D'App sperrt sich, sobald sie im Hintergrund isch, und nach 2 Minute ohni Bruuch. De frisch Teil isch dänn glöscht.</li><li><b>Türe</b> unde links: sofort sperre.</li><li>Face ID schützt s Entsperre, s Aazeige, s Kopiere und de Export. Klappt Face ID nöd, bietet iOS de Grätecode aa.</li></ul>`],
+    ["Iistellige", `<ul><li><b>Hauptpasswort</b>: gspeicherete Teil speichere, teilwiis aazeige oder lösche.</li><li><b>Sprooch</b>, <b>Ziite</b> fürs Aazeige und d'Zwüscheablag.</li><li><b>Standardvorlag</b> für neui Konte.</li><li><b>Date</b>: Export, Import, Liste drucke.</li><li><b>Zruggsetze</b>: alles uf em Grät lösche.</li></ul>`],
+    ["Notfall", `<ul><li><b>Entsperre gaht nümm</b>: App vom Home-Bildschirm lösche, Adresse neu uftue, Face ID iirichte und de Export importiere.</li><li><b>App nöd verfüegbar</b>: Passwörter mit de LessPass-App berechne (Site = Websiite, Login = Benutzername, Counter = Zähler, gliichi Gruppe und Längi, Präfix und Suffix vo Hand). Längi 4 gaht dört nöd.</li><li><b>Hauptpasswort vergässe</b>: Es git kei Wiederherstellig. Darum s Hauptpasswort uf Papier im Tresor ufbewahre.</li></ul>`]
+  ],
+  de: [
+    ["So funktioniert die App", `<p>Mini Rezäpt <b>speichert keine Passwörter</b>. Sie berechnet jedes Passwort jedes Mal neu aus vier Angaben: dem <b>Hauptpasswort</b>, der <b>Website</b>, dem <b>Benutzernamen</b> und dem <b>Zähler</b>. Gleiche Angaben ergeben immer dasselbe Passwort. Gespeichert sind nur die Einstellungen der Konten.</p><p>Das Verfahren ist mit LessPass kompatibel. Fällt die App einmal aus, kannst du deine Passwörter auch mit der LessPass-App berechnen.</p>`],
+    ["Erster Start", `<ol><li>Sprache wählen.</li><li><b>Face ID einrichten</b>: Die App legt einen Schlüssel im iCloud-Schlüsselbund an. Er schützt deine Daten auf dem Gerät.</li><li>Auf der Startseite erscheint immer ein Rezept des Tages. Mit <b>Rezäpt aaluege</b> und Face ID kommst du in die App.</li></ol>`],
+    ["Das Hauptpasswort", `<p>Das Hauptpasswort ist das einzige Geheimnis. Empfohlen: 6 zufällig gewürfelte Wörter.</p><p>Es kann aus zwei Teilen bestehen: dem <b>gespeicherten Teil</b> (in den Einstellungen, mit Face ID verschlüsselt) und dem <b>frischen Teil</b>, den du nach jedem Entsperren neu eingibst. Beides direkt aneinander ergibt das Hauptpasswort.</p><p>Warum der frische Teil? Wer deinen Gerätecode kennt, kommt an Face ID vorbei. Ohne den frischen Teil berechnet er aber nur falsche Passwörter. Die App merkt nicht, ob der frische Teil stimmt: Bei einem Tippfehler entsteht ein falsches Passwort, die Website lehnt es ab, und du tippst nochmals.</p>`],
+    ["Neues Konto anlegen", `<p>Unten rechts auf <b>+</b> und dann <b>Neues Konto</b>.</p><ul><li><b>Name</b>: frei wählbar, nur für die Liste.</li><li><b>Website</b>: z.B. <i>ubs.com</i>, immer gleich schreiben (wird automatisch kleingeschrieben).</li><li><b>Benutzername</b>: wie bei der Website; gibt es keinen, einen festen Platzhalter wie «-».</li><li><b>Zähler</b>: normalerweise 1.</li><li><b>Passwort 1</b>: Gruppen (a-z, A-Z, 0-9, !#%) und Länge wählen.</li><li><b>Passwort 2</b> (optional): zum Beispiel nur Ziffern. Beim Kopieren wird alles zusammen kopiert.</li><li><b>Präfix / Suffix</b> (optional): fester Text vorne oder hinten, z.B. wenn eine Website ein bestimmtes Zeichen verlangt.</li><li><b>Notiz</b>: nichts Geheimes.</li></ul>`],
+    ["Passwort anzeigen oder kopieren", `<p>Im Konto <b>anzeigen</b> oder <b>kopieren</b> tippen. Beim ersten Mal nach dem Entsperren fragt die App den frischen Teil ab, dann folgt Face ID.</p><ul><li><b>anzeigen</b>: Das Passwort erscheint in Viererblöcken und wird nach der eingestellten Zeit verborgen.</li><li><b>kopieren</b>: Präfix + Passwort 1 + Suffix + (Passwort 2) kommt in die Zwischenablage und wird nach der eingestellten Zeit geleert. Auch beim Schliessen des Kontos wird die Zwischenablage geleert.</li></ul><p>Tipp: Für wichtige Konten lieber anzeigen und abtippen. iOS kann die Zwischenablage auch auf deine anderen Apple-Geräte übertragen.</p>`],
+    ["Bestehendes Konto übernehmen", `<ol><li>Konto in der App anlegen.</li><li>Auf der Website anmelden und «Passwort ändern» wählen.</li><li>Das neue Passwort aus der App kopieren und dort einsetzen.</li></ol>`],
+    ["Passwort wechseln", `<p>Im Konto <b>Bearbeiten</b> (Stift unten rechts), den <b>Zähler um 1 erhöhen</b> und speichern. Dann das neue Passwort auf der Website setzen. Die App warnt, wenn eine Änderung ein anderes Passwort ergibt.</p>`],
+    ["Suchen, bearbeiten, löschen", `<ul><li><b>Suchen</b>: Feld oben in der Liste, findet Teile des Namens oder der Website.</li><li><b>Bearbeiten</b>: Stift unten rechts im Konto.</li><li><b>Löschen</b>: Papierkorb unten links im Konto. Rückgängig nur mit einem Import.</li></ul>`],
+    ["Sichern: Export, Import, Liste", `<p>Der <b>gelbe Balken</b> oben zeigt nicht exportierte Änderungen, der <b>rote</b> Balken bedeutet: seit über 7 Tagen.</p><ul><li><b>Export</b> (Einstellungen > Daten): Datei in iCloud Drive oder auf einen USB-Stick, oder als Text kopieren.</li><li><b>Import</b> (+ unten rechts): «ergänzen» fügt Konten hinzu, doppelte Namen erhalten ein Datum; «alles ersetzen» ersetzt alle Konten.</li><li><b>Liste drucken</b> (Einstellungen > Daten): lesbare Liste für den Tresor. Mit ihr und dem Hauptpasswort kannst du alles auch ohne App neu berechnen.</li></ul>`],
+    ["Zweites Gerät (z.B. iPad)", `<ol><li>Gleiche Adresse in Safari öffnen, «Zum Home-Bildschirm».</li><li><b>Vorhandenen Schlüssel verwenden</b>.</li><li>Über + > Import den Export vom ersten Gerät laden.</li><li>Gespeicherten Teil auf diesem Gerät neu speichern (falls verwendet).</li></ol>`],
+    ["Sperren und Sicherheit", `<ul><li>Die App sperrt sich, sobald sie im Hintergrund ist, und nach 2 Minuten ohne Benutzung. Der frische Teil ist dann gelöscht.</li><li><b>Tür</b> unten links: sofort sperren.</li><li>Face ID schützt Entsperren, Anzeigen, Kopieren und Export. Klappt Face ID nicht, bietet iOS den Gerätecode an.</li></ul>`],
+    ["Einstellungen", `<ul><li><b>Hauptpasswort</b>: gespeicherten Teil speichern, teilweise anzeigen oder löschen.</li><li><b>Sprache</b>, <b>Zeiten</b> für Anzeige und Zwischenablage.</li><li><b>Standardvorlage</b> für neue Konten.</li><li><b>Daten</b>: Export, Import, Liste drucken.</li><li><b>Zurücksetzen</b>: alles auf dem Gerät löschen.</li></ul>`],
+    ["Notfall", `<ul><li><b>Entsperren geht nicht mehr</b>: App vom Home-Bildschirm löschen, Adresse neu öffnen, Face ID einrichten und den Export importieren.</li><li><b>App nicht verfügbar</b>: Passwörter mit der LessPass-App berechnen (Site = Website, Login = Benutzername, Counter = Zähler, gleiche Gruppen und Länge, Präfix und Suffix von Hand). Länge 4 geht dort nicht.</li><li><b>Hauptpasswort vergessen</b>: Es gibt keine Wiederherstellung. Darum das Hauptpasswort auf Papier im Tresor aufbewahren.</li></ul>`]
+  ],
+  en: [
+    ["How the app works", `<p>Mini Rezäpt <b>does not store passwords</b>. It recomputes every password each time from four inputs: your <b>master password</b>, the <b>website</b>, the <b>username</b> and the <b>counter</b>. The same inputs always produce the same password. Only the account settings are stored.</p><p>The method is compatible with LessPass. If the app ever fails, you can compute your passwords with the LessPass app.</p>`],
+    ["First start", `<ol><li>Choose a language.</li><li><b>Set up Face ID</b>: the app creates a key in iCloud Keychain that protects your data on the device.</li><li>The start page always shows a recipe of the day. Tap <b>Rezäpt aaluege</b> and use Face ID to enter the app.</li></ol>`],
+    ["The master password", `<p>The master password is the only secret. Recommended: 6 randomly rolled words.</p><p>It can consist of two parts: the <b>stored part</b> (in the settings, encrypted with Face ID) and the <b>fresh part</b>, which you enter again after every unlock. Both joined directly form the master password.</p><p>Why a fresh part? Someone who knows your device passcode can get past Face ID. Without the fresh part, however, they only compute wrong passwords. The app cannot tell whether the fresh part is right: a typo produces a wrong password, the website rejects it, and you type again.</p>`],
+    ["Add an account", `<p>Tap <b>+</b> at the bottom right, then <b>New account</b>.</p><ul><li><b>Name</b>: anything you like, only shown in the list.</li><li><b>Website</b>: e.g. <i>ubs.com</i>, always spelled the same (converted to lower case automatically).</li><li><b>Username</b>: as used on the website; if there is none, a fixed placeholder such as "-".</li><li><b>Counter</b>: usually 1.</li><li><b>Password 1</b>: choose groups (a-z, A-Z, 0-9, !#%) and length.</li><li><b>Password 2</b> (optional): for example digits only. Copy puts everything together.</li><li><b>Prefix / suffix</b> (optional): fixed text in front or at the end, e.g. when a website requires a specific character.</li><li><b>Note</b>: nothing secret.</li></ul>`],
+    ["Show or copy a password", `<p>In an account, tap <b>show</b> or <b>copy</b>. The first time after unlocking, the app asks for the fresh part, then Face ID.</p><ul><li><b>show</b>: the password appears in blocks of four and is hidden after the set time.</li><li><b>copy</b>: prefix + password 1 + suffix + (password 2) goes to the clipboard, which is cleared after the set time. Closing the account clears the clipboard too.</li></ul><p>Tip: for important accounts, prefer show and type. iOS may transfer the clipboard to your other Apple devices.</p>`],
+    ["Take over an existing account", `<ol><li>Add the account in the app.</li><li>Sign in on the website and choose "change password".</li><li>Copy the new password from the app and paste it there.</li></ol>`],
+    ["Change a password", `<p>In the account, tap <b>Edit</b> (pencil at the bottom right), <b>increase the counter by 1</b> and save. Then set the new password on the website. The app warns you when a change produces a different password.</p>`],
+    ["Search, edit, delete", `<ul><li><b>Search</b>: field at the top of the list, finds parts of the name or website.</li><li><b>Edit</b>: pencil at the bottom right of an account.</li><li><b>Delete</b>: bin at the bottom left of an account. Can only be undone by an import.</li></ul>`],
+    ["Back up: export, import, list", `<p>The <b>yellow bar</b> at the top shows changes that have not been exported, the <b>red</b> bar means: for more than 7 days.</p><ul><li><b>Export</b> (Settings > Data): file to iCloud Drive or a USB stick, or copy as text.</li><li><b>Import</b> (+ at the bottom right): "add" appends accounts, duplicate names get a date; "replace all" replaces all accounts.</li><li><b>Print list</b> (Settings > Data): readable list for your safe. With it and your master password you can recompute everything without the app.</li></ul>`],
+    ["Second device (e.g. iPad)", `<ol><li>Open the same address in Safari, "Add to Home Screen".</li><li><b>Use existing key</b>.</li><li>Load the export from the first device via + > Import.</li><li>Store the stored part on this device again (if used).</li></ol>`],
+    ["Locking and security", `<ul><li>The app locks as soon as it goes to the background and after 2 minutes without use. The fresh part is then cleared.</li><li><b>Door</b> at the bottom left: lock immediately.</li><li>Face ID protects unlocking, showing, copying and export. If Face ID fails, iOS offers the device passcode.</li></ul>`],
+    ["Settings", `<ul><li><b>Master password</b>: store, partially show or delete the stored part.</li><li><b>Language</b>, <b>times</b> for showing and the clipboard.</li><li><b>Default template</b> for new accounts.</li><li><b>Data</b>: export, import, print list.</li><li><b>Reset</b>: delete everything on this device.</li></ul>`],
+    ["Emergency", `<ul><li><b>Unlocking no longer works</b>: delete the app from the home screen, open the address again, set up Face ID and import your export.</li><li><b>App not available</b>: compute passwords with the LessPass app (Site = website, Login = username, Counter = counter, same groups and length, add prefix and suffix by hand). Length 4 is not possible there.</li><li><b>Master password forgotten</b>: there is no recovery. Keep your master password on paper in a safe place.</li></ul>`]
+  ]
+};
+
 /* ---------- Hilfsfunktione ---------- */
 const $ = s => document.querySelector(s);
 const te = new TextEncoder(), td = new TextDecoder();
-const K_SCHLUESSEL = "rezaept.schluessel", K_BUECH = "rezaept.buech", K_VORRAT = "rezaept.vorrat";
-const RUEH_MS = 120000, MASKE_MS = 10000, ERINNERIG_MS = 7 * 24 * 3600 * 1000;
+const K_SCHLUESSEL = "rezaept.schluessel", K_BUECH = "rezaept.buech", K_VORRAT = "rezaept.vorrat", K_SPROOCH = "rezaept.sprooch";
+const RUEH_MS = 120000, MASKE_MS = 10000, ROT_MS = 7 * 24 * 3600 * 1000;
 const VERDECKT_TYP = ["pass", "word"].join("");
 const ZIITE = [[15, "15 s"], [30, "30 s"], [60, "1 min"], [120, "2 min"], [300, "5 min"]];
 const SALZ = {};
@@ -305,7 +596,6 @@ function datum(iso) {
   const d = new Date(iso);
   return `${zwei(d.getDate())}.${zwei(d.getMonth() + 1)}.${d.getFullYear()} ${zwei(d.getHours())}:${zwei(d.getMinutes())}`;
 }
-function tag(iso) { const d = new Date(iso); return `${zwei(d.getDate())}.${zwei(d.getMonth() + 1)}.${d.getFullYear()}`; }
 function ziitText(s) { const z = ZIITE.find(x => x[0] === s); return z ? z[1] : s + " s"; }
 const verdecktFeld = (id, ph) => `<input type="${VERDECKT_TYP}" id="${id}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${esc(ph)}">`;
 
@@ -324,8 +614,14 @@ async function uspacke(k, box) {
   return JSON.parse(td.decode(pt));
 }
 
+/* ---------- Sprooch ---------- */
+function sproochSetze(sp) {
+  SP = ["gsw", "de", "en"].includes(sp) ? sp : "gsw";
+  document.documentElement.lang = SP === "en" ? "en" : (SP === "de" ? "de-CH" : "gsw");
+}
+function hatSprooch() { return !!localStorage.getItem(K_SPROOCH); }
+
 /* ---------- iOS-Version ---------- */
-// Git [Hauptversion, Unterversion] uf iPhone/iPad zrugg, susch null (z.B. am PC: kei Prüefig).
 function iosVersion() {
   const ua = navigator.userAgent || "";
   let m = ua.match(/(?:iPhone|iPad|iPod|CPU) OS (\d+)_(\d+)/);
@@ -336,14 +632,10 @@ function iosVersion() {
   }
   return null;
 }
-function iosZAlt() {
-  const v = iosVersion();
-  return !!v && (v[0] < 18 || (v[0] === 18 && v[1] < 4));
-}
+function iosZAlt() { const v = iosVersion(); return !!v && (v[0] < 18 || (v[0] === 18 && v[1] < 4)); }
 function iosHinweis() {
   const v = iosVersion();
-  return `<div class="hinwis"><b>Für Mini Rezäpt bruuchts iOS/iPadOS 18.4 oder neuer.</b>
-    Uf dem Grät lauft ${v ? v[0] + "." + v[1] : "e älteri Version"}. Bitte zersch under Iistellige > Allgemein > Softwareupdate aktualisiere und d'App dänn neu starte.</div>`;
+  return `<div class="hinwis">${T("iosText", { v: v ? v[0] + "." + v[1] : T("iosAelter") })}</div>`;
 }
 
 /* ---------- Zuestand ---------- */
@@ -351,7 +643,7 @@ const S = {
   aasicht: "iirichte", buech: null, buechK: null, frisch: null,
   aktuell: null, suech: "", zeige: null, ablagBis: 0,
   bschaeftigt: 0, haltBis: 0, letschtAktiv: Date.now(),
-  timer: {}, vorlagBearbeite: false, importArt: null
+  timer: {}, vorlagBearbeite: false, importArt: null, formStart: null, vorher: "liste"
 };
 
 function ladeSchluessel() {
@@ -361,14 +653,18 @@ function ladeSchluessel() {
 }
 function hatVorrat() { return !!lade(K_VORRAT); }
 
-function neuiZuetat(o) { return Object.assign({ g: false, kg: false, zahl: false, gw: false, maengi: 12, zerscht: "" }, o); }
+function neuiZuetat(o) { return Object.assign({ g: false, kg: false, zahl: false, gw: false, maengi: 12, zerscht: "", schluss: "" }, o); }
 function neusBuech() {
   return {
     rezaept: [],
     vorlag: { durchgang: 1, z1: neuiZuetat({ g: true, maengi: 12 }), z2an: true, z2: neuiZuetat({ zahl: true, maengi: 6 }) },
     ziite: { aaluege: 60, ablag: 60 },
-    letschteExport: null, gaenderet: false
+    letschteExport: null, gaenderet: false, gaenderetSit: null
   };
+}
+function markiereGaenderet() {
+  if (!S.buech.gaenderet || !S.buech.gaenderetSit) S.buech.gaenderetSit = new Date().toISOString();
+  S.buech.gaenderet = true;
 }
 async function buechSpeichere() {
   if (!S.buech || !S.buechK) return;
@@ -380,23 +676,22 @@ function sortiert() {
 }
 
 /* ---------- Face ID ---------- */
-// zweck: "buech" | "vorrat" | null (nur bestätige). Git en AES-Schlüssel oder null zrugg.
-// credentials.get wird ohni vorheriges await ufgrüefe, damit iOS d'Benutzeraktion no gälte laht.
+// zweck: "buech" | "vorrat" | null. credentials.get wird ohni vorheriges await ufgrüefe (Benutzeraktion bliibt gültig).
 function faceId(zweck) {
   const s = ladeSchluessel();
-  if (!s) return Promise.reject(new Error("Kei Schlüssel iigrichtet."));
+  if (!s) return Promise.reject(new Error(T("fKeiSchluessel")));
   S.bschaeftigt++;
   let p;
   if (s.probe) {
     p = sha256("Mini Rezaept PROBE " + (zweck || "ok"));
   } else {
-    const pk = { challenge: zuefall(32), allowCredentials: [{ type: "public-key", id: unb64u(s.id) }],
-      userVerification: "required", timeout: 60000 };
+    const pk = { challenge: zuefall(32), allowCredentials: [{ type: "public-key", id: unb64u(s.id), transports: ["internal", "hybrid"] }],
+      userVerification: "required", timeout: 60000, hints: ["client-device"] };
     if (zweck) pk.extensions = { prf: { eval: { first: SALZ[zweck] } } };
     p = navigator.credentials.get({ publicKey: pk }).then(a => {
       if (!zweck) return null;
       const out = a.getClientExtensionResults()?.prf?.results?.first;
-      if (!out) throw new Error("Face ID mit Verschlüsselig wird uf dem Grät nöd unterstützt. Nötig: iOS/iPadOS 18.4 oder neuer und iCloud-Schlüsselbund.");
+      if (!out) throw new Error(T("fKeiPrf"));
       return out;
     });
   }
@@ -410,9 +705,11 @@ async function buechOeffne(k) {
   if (!box) b = neusBuech();
   else {
     try { b = await uspacke(k, box); }
-    catch { throw new Error("D'Date passed nöd zu dem Schlüssel. Andere Schlüssel wähle oder d'App zruggsetze und de Export importiere."); }
+    catch { throw new Error(T("fFalscheSchluessel")); }
   }
   if (!b.ziite) b.ziite = { aaluege: 60, ablag: 60 };
+  if (b.gaenderet && !b.gaenderetSit) b.gaenderetSit = b.letschteExport || new Date().toISOString();
+  for (const r of b.rezaept) { for (const z of [r.z1, r.z2]) if (z && z.schluss === undefined) z.schluss = ""; }
   S.buechK = k; S.buech = b;
   if (!box) await buechSpeichere();
   S.aasicht = "liste"; S.suech = "";
@@ -422,7 +719,7 @@ async function buechOeffne(k) {
 async function iirichteNeu() {
   if (iosZAlt()) { zeichne(); return; }
   try {
-    if (!window.PublicKeyCredential) throw new Error("De Browser unterstützt kei Face-ID-Schlüssel.");
+    if (!window.PublicKeyCredential) throw new Error(T("keiSchluesselBrowser"));
     S.bschaeftigt++;
     let c;
     try {
@@ -432,26 +729,26 @@ async function iirichteNeu() {
         challenge: zuefall(32),
         pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
         authenticatorSelection: { residentKey: "required", requireResidentKey: true, userVerification: "required", authenticatorAttachment: "platform" },
-        extensions: { prf: {} }, timeout: 60000
+        hints: ["client-device"], extensions: { prf: {} }, timeout: 60000
       } });
     } finally { S.bschaeftigt--; }
     const ext = c.getClientExtensionResults();
-    if (ext.prf && ext.prf.enabled === false) throw new Error("De Schlüssel unterstützt kei Verschlüsselig. Nötig: iOS/iPadOS 18.4 oder neuer und iCloud-Schlüsselbund.");
+    if (ext.prf && ext.prf.enabled === false) throw new Error(T("fKeiPrf"));
     speichere(K_SCHLUESSEL, { id: b64u(new Uint8Array(c.rawId)) });
-    toast("Schlüssel iigrichtet. Jetzt mit Face ID entsperre.");
+    toast(T("schluesselIigrichtet"));
     S.aasicht = "gsperrt"; zeichne();
   } catch (e) { fehler(e); }
 }
 
 function iirichteVorhande() {
   if (iosZAlt()) { zeichne(); return; }
-  if (!window.PublicKeyCredential) { fehler(new Error("De Browser unterstützt kei Face-ID-Schlüssel.")); return; }
+  if (!window.PublicKeyCredential) { fehler(new Error(T("keiSchluesselBrowser"))); return; }
   S.bschaeftigt++;
-  navigator.credentials.get({ publicKey: { challenge: zuefall(32), userVerification: "required", timeout: 60000,
+  navigator.credentials.get({ publicKey: { challenge: zuefall(32), userVerification: "required", timeout: 60000, hints: ["client-device"],
     extensions: { prf: { eval: { first: SALZ.buech } } } } })
     .then(async a => {
       const out = a.getClientExtensionResults()?.prf?.results?.first;
-      if (!out) throw new Error("Face ID mit Verschlüsselig wird uf dem Grät nöd unterstützt.");
+      if (!out) throw new Error(T("fKeiPrf"));
       speichere(K_SCHLUESSEL, { id: b64u(new Uint8Array(a.rawId)) });
       await buechOeffne(await schluesselUs(out, "Mini Rezaept buech v1"));
     })
@@ -463,7 +760,7 @@ function iirichteProbe() { speichere(K_SCHLUESSEL, { probe: true }); S.aasicht =
 
 function entsperre() {
   const s = ladeSchluessel();
-  if (iosZAlt() && !(s && s.probe)) { dialog({ titel: "iOS z alt", html: iosHinweis() }); return; }
+  if (iosZAlt() && !(s && s.probe)) { dialog({ titel: T("iosTitel"), html: iosHinweis() }); return; }
   faceId("buech").then(buechOeffne).catch(fehler);
 }
 
@@ -486,7 +783,7 @@ function ablagLeere() {
   }
 }
 setInterval(() => {
-  if (S.buech && !S.bschaeftigt && Date.now() - S.letschtAktiv > RUEH_MS && Date.now() > S.haltBis) sperre("Automatisch gsperrt");
+  if (S.buech && !S.bschaeftigt && Date.now() - S.letschtAktiv > RUEH_MS && Date.now() > S.haltBis) sperre(T("autoGsperrt"));
   if (S.ablagBis && Date.now() >= S.ablagBis) ablagLeere();
 }, 1000);
 document.addEventListener("visibilitychange", () => {
@@ -494,7 +791,7 @@ document.addEventListener("visibilitychange", () => {
     if (S.buech && !S.bschaeftigt && Date.now() > S.haltBis) sperre();
   } else {
     if (S.ablagBis && Date.now() >= S.ablagBis) ablagLeere();
-    if (S.buech && !S.bschaeftigt && Date.now() - S.letschtAktiv > RUEH_MS && Date.now() > S.haltBis) sperre("Automatisch gsperrt");
+    if (S.buech && !S.bschaeftigt && Date.now() - S.letschtAktiv > RUEH_MS && Date.now() > S.haltBis) sperre(T("autoGsperrt"));
   }
 });
 
@@ -507,7 +804,7 @@ function dialog({ titel, html = "", knoepf = [] }) {
   return new Promise(resolve => {
     const m = $("#modal");
     $("#toast").classList.remove("on");
-    m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><button class="xknopf" data-x aria-label="schliesse">${IKON.x}</button>
+    m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><button class="xknopf" data-x aria-label="${esc(T("schliesse"))}">${IKON.x}</button>
       <h2>${esc(titel)}</h2><div>${html}</div>
       <div class="err merr"></div>${knoepf.length ? `<div class="mbtns">${knoepf.map((b, i) =>
       `<button class="btn ${b.cls || ""}" data-mi="${i}">${esc(b.text)}</button>`).join("")}</div>` : ""}</div>`;
@@ -526,36 +823,43 @@ function dialog({ titel, html = "", knoepf = [] }) {
 }
 function fehler(e) {
   console.error(e);
-  if (e && e.name === "NotAllowedError") { toast("Face ID abbroche oder da nöd verfüegbar."); return; }
-  if (e && e.name === "AbortError") { toast("Abbroche."); return; }
+  if (e && e.name === "NotAllowedError") { toast(T("faceIdAbbroche")); return; }
+  if (e && e.name === "AbortError") { toast(T("abbroche")); return; }
   if (e && e.abbroche) return;
-  dialog({ titel: "Fähler", html: `<p>${esc(e && e.message ? e.message : String(e))}</p>`, knoepf: [] });
+  dialog({ titel: T("faehler"), html: `<p>${esc(e && e.message ? e.message : String(e))}</p>` });
 }
-const GRUPPE_TEXT = { g: "g", kg: "KG", zahl: "123", gw: "#" };
+const GRUPPE_TEXT = { g: "a-z", kg: "A-Z", zahl: "0-9", gw: "!#%" };
 function zuetatText(z) {
   const g = SORTE_FOLG.filter(s => z[s]).map(s => GRUPPE_TEXT[s]).join(" ");
-  return `${g} · ${z.maengi} g${z.zerscht ? " · Zerscht mache: " + z.zerscht : ""}`;
+  let t = `${g} · ${z.maengi} ${T("zeiche")}`;
+  if (z.zerscht) t += ` · ${T("praefix")}: ${z.zerscht}`;
+  if (z.schluss) t += ` · ${T("suffix")}: ${z.schluss}`;
+  return t;
 }
 function vierer(t) {
   let o = "";
   for (let i = 0; i < t.length; i += 4) o += `<span class="g4">${esc(t.slice(i, i + 4))}</span>`;
   return o;
 }
+function pruefText(code) {
+  return { gruppe: T("fGruppe"), laengi: T("fLaengi"), laengiGruppe: T("fLaengiGruppe") }[code] || code;
+}
 
 /* ---------- Ikone ---------- */
 const IKON = {
   plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
   zahnrad: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`,
+  hilf: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><circle cx="12" cy="17.4" r=".9" fill="currentColor" stroke="none"/></svg>`,
   tuere: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><circle cx="14.5" cy="12.5" r="1.1" fill="currentColor" stroke="none"/></svg>`,
   x: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
   loesche: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v6M14 11v6"/></svg>`,
   stift: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>`
 };
-const TUERE = `<button class="rund" data-akt="sperre" aria-label="sperre">${IKON.tuere}</button>`;
+const tuere = () => `<button class="rund" data-akt="sperre" aria-label="${esc(T("sperre"))}">${IKON.tuere}</button>`;
 function fuess(links, rechts) { return `<div class="fuessleiste"><div class="innen">${links || `<span class="leer56"></span>`}${rechts || `<span class="leer56"></span>`}</div></div>`; }
-function xKnopf(akt) { return `<button class="xknopf" data-akt="${akt}" aria-label="schliesse">${IKON.x}</button>`; }
+function xKnopf(akt) { return `<button class="xknopf" data-akt="${akt}" aria-label="${esc(T("schliesse"))}">${IKON.x}</button>`; }
 
-/* ---------- Rezäpt vom Tag ---------- */
+/* ---------- Rezäpt vom Tag (bliibt immer Schwiizerdütsch) ---------- */
 const VOM_TAG = [
   { t: "Zürcher Gschnätzlets", p: "4 Persone",
     z: ["600 g Chalbfleisch, gschnätzlet", "1 Zibele, fein ghackt", "200 g Champignon, in Schiibe", "1 dl Wiisswii", "1 dl Bouillon", "2 dl Rahm", "Bratbutter, Salz, Pfäffer, Peterli"],
@@ -584,35 +888,46 @@ function vomTag() {
 /* ---------- Aasichte ---------- */
 function zeichne() {
   const s = ladeSchluessel();
-  $("#probeband").hidden = !(s && s.probe);
+  const band = $("#probeband"); band.hidden = !(s && s.probe); band.textContent = T("probeBand");
   const app = $("#app");
   if (S.aasicht !== "iirichte" && !s) S.aasicht = "iirichte";
-  if (S.aasicht === "iirichte") app.innerHTML = aasichtIirichte();
+  if (S.aasicht === "iirichte") app.innerHTML = hatSprooch() ? aasichtIirichte() : aasichtSprooch();
   else if (S.aasicht === "gsperrt" || !S.buech) { S.aasicht = "gsperrt"; app.innerHTML = aasichtGsperrt(); }
   else if (S.aasicht === "liste") { app.innerHTML = aasichtListe(); listeZeichne(); }
   else if (S.aasicht === "rezaept") { if (!rz(S.aktuell)) { S.aasicht = "liste"; return zeichne(); } app.innerHTML = aasichtRezaept(); }
   else if (S.aasicht === "bearbeite") { app.innerHTML = aasichtBearbeite(); S.formStart = formZuestand(); }
   else if (S.aasicht === "iistellige") app.innerHTML = aasichtIistellige();
+  else if (S.aasicht === "hilf") app.innerHTML = aasichtHilf();
+  else if (S.aasicht === "druck") app.innerHTML = aasichtDruck();
   window.scrollTo(0, 0);
 }
 
 function logo() { return `<img class="logo" src="icon-180.png" alt="" onerror="this.style.display='none'">`; }
 
+function aasichtSprooch() {
+  return `${logo()}<h1 class="center">Mini Rezäpt</h1>
+  <div class="card" style="padding:16px"><h2 class="center" style="font-size:17px;color:var(--text)">Sprooch · Sprache · Language</h2>
+    ${SPROOCHE.map(([k, n]) => `<button class="btn wide" data-akt="sproochWaehle" data-sp="${k}">${esc(n)}</button>`).join("")}
+    <p class="muted small center">Chasch spöter i de Iistellige ändere. · Kann später in den Einstellungen geändert werden. · You can change this later in the settings.</p>
+  </div>`;
+}
+
 function aasichtIirichte() {
   const pk = !!window.PublicKeyCredential;
   const alt = iosZAlt();
   return `${logo()}<h1 class="center">Mini Rezäpt</h1>
-  <p class="muted center">Dini Rezäpt sind mit Face ID gschützt. Zersch wird en Schlüssel für Face ID iigrichtet.</p>
+  <p class="muted center">${esc(T("setupIntro"))}</p>
   ${alt ? iosHinweis() : ""}
   ${alt && !PROBE_ERLAUBT ? "" : `<div class="card" style="padding:16px">
-    ${alt ? "" : `<button class="btn primary wide" data-akt="iirichteNeu" ${pk ? "" : "disabled"}>Face ID iirichte (neue Schlüssel)</button>
-    <button class="btn wide" data-akt="iirichteVorhande" ${pk ? "" : "disabled"}>Vorhandene Schlüssel bruuche</button>
-    <p class="muted small">«Vorhandene Schlüssel bruuche» isch für es zweits Grät (z.B. iPad) oder nach em Zruggsetze. De Schlüssel chunnt über de iCloud-Schlüsselbund.</p>
-    ${pk ? "" : `<p class="err">De Browser unterstützt kei Face-ID-Schlüssel.</p>`}`}
-    ${PROBE_ERLAUBT ? `${alt ? "" : `<hr style="border:0;border-top:1px solid var(--line)">`}<button class="btn wide" data-akt="iirichteProbe">Testmodus ohni Face ID</button>
-    <p class="muted small">Nur für de Prototyp: ohni echte Schutz, nur mit Testdate bruuche.</p>` : ""}
+    ${alt ? "" : `<button class="btn primary wide" data-akt="iirichteNeu" ${pk ? "" : "disabled"}>${esc(T("setupNeu"))}</button>
+    <button class="btn wide" data-akt="iirichteVorhande" ${pk ? "" : "disabled"}>${esc(T("setupVorhande"))}</button>
+    <p class="muted small">${esc(T("setupHinweis"))}</p>
+    ${pk ? "" : `<p class="err">${esc(T("keiSchluesselBrowser"))}</p>`}`}
+    ${PROBE_ERLAUBT ? `${alt ? "" : `<hr style="border:0;border-top:1px solid var(--line)">`}<button class="btn wide" data-akt="iirichteProbe">${esc(T("probeKnopf"))}</button>
+    <p class="muted small">${esc(T("probeText"))}</p>` : ""}
   </div>`}
-  <p class="muted small center">Version ${VERSION}</p>`;
+  <p class="center"><button class="link small" data-akt="sproochNeu">${esc(T("sprooch"))}: ${esc((SPROOCHE.find(x => x[0] === SP) || [0, ""])[1])}</button></p>
+  <p class="muted small center">${T("version")} ${VERSION}</p>`;
 }
 
 function aasichtGsperrt() {
@@ -622,25 +937,24 @@ function aasichtGsperrt() {
   <div class="fuess"><button class="btn primary big" data-akt="entsperre">Rezäpt aaluege</button></div>`;
 }
 
-function exportHinwis() {
+function exportBalke() {
   const b = S.buech;
-  if (!b.gaenderet) return "";
-  const alt = !b.letschteExport || Date.now() - new Date(b.letschteExport).getTime() > ERINNERIG_MS;
-  if (!alt) return "";
-  return `<div class="hinwis"><b>Export empfohle.</b> Rezäpt sind gänderet worde, ${b.letschteExport ? "letschte Export am " + tag(b.letschteExport) : "es git no kei Export"}.
-    <br><button class="btn" data-akt="export">Jetzt exportiere</button></div>`;
+  if (!b.gaenderet || !b.rezaept.length) return "";
+  const rot = Date.now() - new Date(b.gaenderetSit || Date.now()).getTime() > ROT_MS;
+  return `<button class="balke ${rot ? "rot" : "gaelb"}" data-akt="sichereInfo"><span>${T(rot ? "exportRot" : "exportGaelb")}</span><span class="meh">${esc(T("exportMeh"))} ›</span></button>`;
 }
 
 function aasichtListe() {
   return `<div class="topbar"><span class="sp"></span>
-    <button class="ikon" data-akt="iistellige" aria-label="Iistellige">${IKON.zahnrad}</button></div>
-    <h1>Mini Rezäpt</h1>
-    ${exportHinwis()}
-    <input class="search" id="suech" type="search" placeholder="Sueche (Titel, Chuchi)" value="${esc(S.suech)}"
+    <button class="ikon" data-akt="hilf" aria-label="${esc(T("hilf"))}">${IKON.hilf}</button>
+    <button class="ikon" data-akt="iistellige" aria-label="${esc(T("iistellige"))}">${IKON.zahnrad}</button></div>
+    ${exportBalke()}
+    <h1>${esc(T("konten"))}</h1>
+    <input class="search" id="suech" type="search" placeholder="${esc(T("sueche"))}" value="${esc(S.suech)}"
       autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
     <div id="iitraeg"></div>
-    ${fuess(TUERE, `<div class="menuwrap"><button class="rund voll" data-akt="plusMenu" aria-label="Neu oder Import">${IKON.plus}</button>
-      <div class="menu" id="plusmenu" hidden><button data-akt="neu">Neus Rezäpt</button><button data-akt="import">Import</button></div></div>`)}`;
+    ${fuess(tuere(), `<div class="menuwrap"><button class="rund voll" data-akt="plusMenu" aria-label="${esc(T("neusKonto"))}">${IKON.plus}</button>
+      <div class="menu" id="plusmenu" hidden><button data-akt="neu">${esc(T("neusKonto"))}</button><button data-akt="import">${esc(T("import"))}</button></div></div>`)}`;
 }
 
 function listeZeichne() {
@@ -648,34 +962,36 @@ function listeZeichne() {
   const alli = sortiert();
   const l = q ? alli.filter(r => r.titel.toLowerCase().includes(q) || r.chuchi.toLowerCase().includes(q)) : alli;
   const box = $("#iitraeg"); if (!box) return;
-  if (!alli.length) { box.innerHTML = `<div class="empty">No kei Rezäpt.<br>Mit + unde rächts s erschte Rezäpt aalege oder importiere.</div>`; return; }
-  if (!l.length) { box.innerHTML = `<div class="empty">Nüt gfunde für «${esc(S.suech)}».</div>`; return; }
+  if (!alli.length) { box.innerHTML = `<div class="empty">${T("leer")}</div>`; return; }
+  if (!l.length) { box.innerHTML = `<div class="empty">${esc(T("nuetGfunde", { q: S.suech }))}</div>`; return; }
   box.innerHTML = `<div class="list">${l.map(r => `<div class="item" data-akt="oeffne" data-id="${esc(r.id)}">
     <div class="t"><div class="n">${esc(r.titel)}</div><div class="s">${esc(r.chuchi)} · ${esc(r.choch)}</div></div>
     <div class="d">${r.zletschtKocht ? esc(datum(r.zletschtKocht)).replace(" ", "<br>") : ""}</div></div>`).join("")}</div>`;
 }
 
 function frischZeile() {
-  if (S.frisch) return `<div class="frisch">Frischi Zuetate: <b>iigeh</b> (gälted bis zum Sperre)
-    <button class="link" data-akt="frischVergaesse">Zuetate lösche</button></div>`;
-  return `<div class="frisch">Frischi Zuetate: <b>fehled no</b>. Si werded bim aaluege oder iipacke abgfragt.</div>`;
+  if (S.frisch) return `<div class="frisch">${T("frischIigeh")} <button class="link" data-akt="frischVergaesse">${esc(T("frischLoesche"))}</button></div>`;
+  return `<div class="frisch">${T("frischFehlt")}</div>`;
 }
 
+function zeileHtml(label, zerscht, pw, schluss) {
+  return `<div class="zeile"><div class="lbl">${esc(label)}</div><code>${zerscht ? `<span class="zerscht">${esc(zerscht)}</span>` : ""}${vierer(pw)}${schluss ? `<span class="zerscht schluss">${esc(schluss)}</span>` : ""}</code></div>`;
+}
 function kochBereich(r) {
   const z = S.zeige && S.zeige.id === r.id ? S.zeige : null;
   let h = frischZeile();
-  h += `<div class="kochrow"><button class="btn primary" data-akt="aaluege">${z ? "zuedecke" : "aaluege"}</button>
-    <button class="btn primary" data-akt="iipacke">iipacke</button></div><div class="uhr" id="uhr">${uhrText()}</div>`;
+  h += `<div class="kochrow"><button class="btn primary" data-akt="aaluege">${esc(z ? T("verstecke") : T("aazeige"))}</button>
+    <button class="btn primary" data-akt="iipacke">${esc(T("kopiere"))}</button></div><div class="uhr" id="uhr">${esc(uhrText())}</div>`;
   if (z) {
-    h += `<div class="zeile"><div class="lbl">Zuetat 1</div><code>${z.zerscht1 ? `<span class="zerscht">${esc(z.zerscht1)}</span>` : ""}${vierer(z.z1)}</code></div>`;
-    if (z.z2 !== null) h += `<div class="zeile"><div class="lbl">Zuetat 2</div><code>${z.zerscht2 ? `<span class="zerscht">${esc(z.zerscht2)}</span>` : ""}${vierer(z.z2)}</code></div>`;
+    h += zeileHtml(T("pw1"), z.zerscht1, z.z1, z.schluss1);
+    if (z.z2 !== null) h += zeileHtml(T("pw2"), z.zerscht2, z.z2, z.schluss2);
   }
   return h;
 }
 function uhrText() {
   const t = [];
-  if (S.zeige && S.zeige.id === S.aktuell) t.push(`Wird i ${Math.max(0, Math.ceil((S.zeige.bis - Date.now()) / 1000))} s zuedeckt.`);
-  if (S.ablagBis) t.push(`Zwüscheablag wird i ${Math.max(0, Math.ceil((S.ablagBis - Date.now()) / 1000))} s gleert.`);
+  if (S.zeige && S.zeige.id === S.aktuell) t.push(T("uhrZeige", { n: Math.max(0, Math.ceil((S.zeige.bis - Date.now()) / 1000)) }));
+  if (S.ablagBis) t.push(T("uhrAblag", { n: Math.max(0, Math.ceil((S.ablagBis - Date.now()) / 1000)) }));
   return t.join(" ");
 }
 function uhrAktualisiere() { const u = $("#uhr"); if (u) u.textContent = uhrText(); }
@@ -690,28 +1006,30 @@ function aasichtRezaept() {
     <h1>${esc(r.titel)}</h1>
     <div class="kochbox" id="kochbox">${kochBereich(r)}</div>
     <div class="card">
-      <div class="row"><span class="k">Chuchi</span><span class="v">${esc(r.chuchi)}</span></div>
-      <div class="row"><span class="k">Choch</span><span class="v">${esc(r.choch)}</span></div>
-      <div class="row"><span class="k">Durchgang</span><span class="v">${r.durchgang}</span></div>
-      <div class="row"><span class="k">Zuetat 1</span><span class="v">${esc(zuetatText(r.z1))}</span></div>
-      <div class="row"><span class="k">Zuetat 2</span><span class="v">${r.z2an ? esc(zuetatText(r.z2)) : "<span class='muted'>us</span>"}</span></div>
-      <div class="row"><span class="k">Zletscht kocht</span><span class="v" id="zletscht">${r.zletschtKocht ? esc(datum(r.zletschtKocht)) : "<span class='muted'>no nie</span>"}</span></div>
-      <div class="row"><span class="k">Zletscht gänderet</span><span class="v">${(r.gaenderet || r.erstellt) ? esc(datum(r.gaenderet || r.erstellt)) : "<span class='muted'>unbekannt</span>"}</span></div>
+      <div class="row"><span class="k">${T("websiite")}</span><span class="v">${esc(r.chuchi)}</span></div>
+      <div class="row"><span class="k">${T("benutzername")}</span><span class="v">${esc(r.choch)}</span></div>
+      <div class="row"><span class="k">${T("zaehler")}</span><span class="v">${r.durchgang}</span></div>
+      <div class="row"><span class="k">${T("pw1")}</span><span class="v">${esc(zuetatText(r.z1))}</span></div>
+      <div class="row"><span class="k">${T("pw2")}</span><span class="v">${r.z2an ? esc(zuetatText(r.z2)) : `<span class='muted'>${T("us")}</span>`}</span></div>
+      <div class="row"><span class="k">${T("zletschtBruucht")}</span><span class="v" id="zletscht">${r.zletschtKocht ? esc(datum(r.zletschtKocht)) : `<span class='muted'>${T("noNie")}</span>`}</span></div>
+      <div class="row"><span class="k">${T("zletschtGaenderet")}</span><span class="v">${(r.gaenderet || r.erstellt) ? esc(datum(r.gaenderet || r.erstellt)) : `<span class='muted'>${T("unbekannt")}</span>`}</span></div>
     </div>
-    ${r.zubereitig ? `<div class="card"><h2>Zubereitig</h2><p style="white-space:pre-wrap;margin:4px 0 12px">${esc(r.zubereitig)}</p></div>` : ""}
-    ${fuess(`<button class="rund rot" data-akt="loesche" aria-label="Rezäpt lösche">${IKON.loesche}</button>`,
-      `<button class="rund voll" data-akt="bearbeite" aria-label="Bearbeite">${IKON.stift}</button>`)}`;
+    ${r.zubereitig ? `<div class="card"><h2>${T("notiz")}</h2><p style="white-space:pre-wrap;margin:4px 0 12px">${esc(r.zubereitig)}</p></div>` : ""}
+    ${fuess(`<button class="rund rot" data-akt="loesche" aria-label="${esc(T("kontoLoesche"))}">${IKON.loesche}</button>`,
+      `<button class="rund voll" data-akt="bearbeite" aria-label="${esc(T("bearbeite"))}">${IKON.stift}</button>`)}`;
 }
 
 function zuetatFaelder(p, z) {
   const chip = (s) => `<button type="button" class="chip" data-akt="chip" data-p="${p}" data-s="${s}" aria-pressed="${!!z[s]}">${esc(GRUPPE_TEXT[s])}</button>`;
   return `<div class="chips">${SORTE_FOLG.map(chip).join("")}</div>
-    <div class="mengi"><span class="lbl">Mängi (g)</span>
-      <button type="button" data-akt="maengi" data-p="${p}" data-d="-1" aria-label="weniger">−</button>
+    <div class="mengi"><span class="lbl">${T("laengi")}</span>
+      <button type="button" data-akt="maengi" data-p="${p}" data-d="-1" aria-label="${esc(T("weniger"))}">−</button>
       <input id="${p}_maengi" type="number" inputmode="numeric" min="4" max="35" value="${z.maengi}">
-      <button type="button" data-akt="maengi" data-p="${p}" data-d="1" aria-label="meh">+</button></div>
-    <label class="f"><span>Zerscht mache (optional, chunnt fix devor)</span>
-      <input id="${p}_zerscht" value="${esc(z.zerscht)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>`;
+      <button type="button" data-akt="maengi" data-p="${p}" data-d="1" aria-label="${esc(T("meh"))}">+</button></div>
+    <label class="f"><span>${T("praefixFeld")}</span>
+      <input id="${p}_zerscht" value="${esc(z.zerscht)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+    <label class="f"><span>${T("suffixFeld")}</span>
+      <input id="${p}_schluss" value="${esc(z.schluss || "")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>`;
 }
 
 function aasichtBearbeite() {
@@ -720,55 +1038,88 @@ function aasichtBearbeite() {
   const r = vl ? null : (S.aktuell ? rz(S.aktuell) : null);
   const q = r || { titel: "", chuchi: "", choch: "", zubereitig: "", durchgang: v.durchgang, z1: v.z1, z2an: v.z2an, z2: v.z2 };
   if (vl) Object.assign(q, v);
-  const titel = vl ? "Standardvorlag" : (r ? "Bearbeite" : "Neus Rezäpt");
-  return `<div class="topbar"><span class="sp"></span>${xKnopf("abbraeche")}</div><h1>${titel}</h1>
-    ${vl ? `<p class="muted">Die Iistellige werded für neui Rezäpt vorgschlage.</p>` : `<div class="card">
-      <label class="f"><span>Titel *</span><input id="f_titel" value="${esc(q.titel)}" autocomplete="off"></label>
-      <label class="f"><span>Chuchi *</span><input id="f_chuchi" data-chlii value="${esc(q.chuchi)}" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
-      <label class="f"><span>Choch *</span><input id="f_choch" value="${esc(q.choch)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+  const titel = vl ? T("standardvorlag") : (r ? T("bearbeite") : T("neusKonto"));
+  return `<div class="topbar"><span class="sp"></span>${xKnopf("abbraeche")}</div><h1>${esc(titel)}</h1>
+    ${vl ? `<p class="muted">${esc(T("vorlagText"))}</p>` : `<div class="card">
+      <label class="f"><span>${T("name")} *</span><input id="f_titel" value="${esc(q.titel)}" autocomplete="off"></label>
+      <label class="f"><span>${T("websiite")} *</span><input id="f_chuchi" data-chlii value="${esc(q.chuchi)}" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+      <label class="f"><span>${T("benutzername")} *</span><input id="f_choch" value="${esc(q.choch)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
     </div>`}
-    <div class="card"><div class="mengi" style="border-bottom:0"><span class="lbl">Durchgang</span>
-      <button type="button" data-akt="durchgang" data-d="-1" aria-label="weniger">−</button>
+    <div class="card"><div class="mengi" style="border-bottom:0"><span class="lbl">${T("zaehler")}</span>
+      <button type="button" data-akt="durchgang" data-d="-1" aria-label="${esc(T("weniger"))}">−</button>
       <input id="f_durchgang" type="number" inputmode="numeric" min="1" value="${q.durchgang}">
-      <button type="button" data-akt="durchgang" data-d="1" aria-label="meh">+</button></div></div>
-    <div class="card"><h2>Zuetat 1</h2>${zuetatFaelder("z1", q.z1)}</div>
-    <div class="card"><label class="switch">Zuetat 2 bruuche <input type="checkbox" id="f_z2an" ${q.z2an ? "checked" : ""}></label>
+      <button type="button" data-akt="durchgang" data-d="1" aria-label="${esc(T("meh"))}">+</button></div></div>
+    <div class="card"><h2>${T("pw1")}</h2>${zuetatFaelder("z1", q.z1)}</div>
+    <div class="card"><label class="switch">${T("pw2Bruuche")} <input type="checkbox" id="f_z2an" ${q.z2an ? "checked" : ""}></label>
       <div id="z2box" ${q.z2an ? "" : "hidden"}>${zuetatFaelder("z2", q.z2)}</div></div>
-    ${vl ? "" : `<div class="card"><label class="f"><span>Zubereitig</span><textarea id="f_zubereitig">${esc(q.zubereitig)}</textarea></label></div>`}
-    ${vl ? "" : `<p class="muted small">* Pflichtfäld</p>`}
+    ${vl ? "" : `<div class="card"><label class="f"><span>${T("notiz")}</span><textarea id="f_zubereitig">${esc(q.zubereitig)}</textarea></label></div>`}
+    ${vl ? "" : `<p class="muted small">${T("pflicht")}</p>`}
     <div class="err" id="f_err"></div>
-    <div class="actions"><button class="btn primary" data-akt="speichere">Speichere</button></div>`;
+    <div class="actions"><button class="btn primary" data-akt="speichere">${esc(T("speichere"))}</button></div>`;
 }
 
 function ziitAuswahl(id, wert) {
-  return `<select id="${id}" data-akt-change="ziit">${ZIITE.map(([s, t]) => `<option value="${s}" ${s === wert ? "selected" : ""}>${t}</option>`).join("")}</select>`;
+  return `<select id="${id}">${ZIITE.map(([s, t]) => `<option value="${s}" ${s === wert ? "selected" : ""}>${t}</option>`).join("")}</select>`;
 }
 
 function aasichtIistellige() {
   const vr = hatVorrat();
   const b = S.buech;
-  return `<div class="topbar"><span class="sp"></span>${xKnopf("zrugg")}</div><h1>Iistellige</h1>
-    <div class="card"><h2>Huusmischig</h2>
-      <p class="muted">D'Huusmischig bestaht us em <b>Vorrat</b> (uf dem Grät gspeicheret, mit Face ID gschützt) und de <b>frische Zuetate</b> (bi jedem Entsperre neu iigeh). Beides direkt anenand git d'Huusmischig.</p>
-      <div class="row"><span class="k">Vorrat</span><span class="v">${vr ? "gspeicheret" : "kei Vorrat (alles isch frisch)"}</span></div>
-      ${vr ? `<button class="btn wide" data-akt="vorratAaluege">Vorrat aaluege</button>
-        <button class="btn wide danger" data-akt="vorratLoesche">Vorrat lösche</button>`
-        : `<button class="btn wide" data-akt="vorratSpeichere">Vorrat speichere …</button>`}
+  return `<div class="topbar"><span class="sp"></span>${xKnopf("zrugg")}</div><h1>${esc(T("iistellige"))}</h1>
+    <div class="card"><h2>${T("hauptpasswort")}</h2>
+      <p class="muted">${T("hauptText")}</p>
+      <div class="row"><span class="k">${T("vorratTeil")}</span><span class="v">${esc(vr ? T("vorratJa") : T("vorratNei"))}</span></div>
+      ${vr ? `<button class="btn wide" data-akt="vorratAaluege">${esc(T("vorratAazeigeKnopf"))}</button>
+        <button class="btn wide danger" data-akt="vorratLoesche">${esc(T("vorratLoescheKnopf"))}</button>`
+        : `<button class="btn wide" data-akt="vorratSpeichere">${esc(T("vorratSpeichereKnopf"))}</button>`}
       <div style="height:8px"></div></div>
-    <div class="card"><h2>Ziite</h2>
-      <div class="row"><span class="k">Aaluege</span><span class="v">${ziitAuswahl("zt_aaluege", b.ziite.aaluege)}</span></div>
-      <div class="row"><span class="k">Zwüscheablag</span><span class="v">${ziitAuswahl("zt_ablag", b.ziite.ablag)}</span></div></div>
-    <div class="card"><h2>Neui Rezäpt</h2><button class="btn wide" data-akt="vorlag">Standardvorlag bearbeite</button><div style="height:8px"></div></div>
-    <div class="card"><h2>Date</h2>
-      <p class="muted">${b.rezaept.length} Rezäpt · letschte Export: ${b.letschteExport ? esc(datum(b.letschteExport)) : "no nie"}</p>
-      <button class="btn wide primary" data-akt="export">Export (Face ID)</button>
-      <button class="btn wide" data-akt="import">Import …</button>
-      <p class="muted small">De Export enthaltet Rezäpt und Iistellige, aber nie de Vorrat oder di frische Zuetate.</p></div>
-    <div class="card"><h2>Sicherheit</h2>
-      <button class="btn wide danger" data-akt="zruggsetze">Zruggsetze …</button><div style="height:8px"></div></div>
-    <div class="card"><h2>Über</h2><p class="muted">Mini Rezäpt, Version ${VERSION}${ladeSchluessel().probe ? " · TESTMODUS" : ""}</p>
-      ${AENDERIGE.map(c => `<b>${esc(c.v)}</b> <span class="muted small">${esc(c.d)}</span><ul class="cl">${c.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`).join("")}</div>
-    ${fuess(TUERE, "")}`;
+    <div class="card"><h2>${T("sprooch")}</h2>
+      <div class="row"><span class="k">${T("sprooch")}</span><span class="v"><select id="st_sprooch">${SPROOCHE.map(([k, n]) => `<option value="${k}" ${k === SP ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></span></div></div>
+    <div class="card"><h2>${T("ziite")}</h2>
+      <div class="row"><span class="k">${T("zAazeige")}</span><span class="v">${ziitAuswahl("zt_aaluege", b.ziite.aaluege)}</span></div>
+      <div class="row"><span class="k">${T("zAblag")}</span><span class="v">${ziitAuswahl("zt_ablag", b.ziite.ablag)}</span></div></div>
+    <div class="card"><h2>${T("neuiKonte")}</h2><button class="btn wide" data-akt="vorlag">${esc(T("vorlagBearbeite"))}</button><div style="height:8px"></div></div>
+    <div class="card"><h2>${T("date")}</h2>
+      <p class="muted">${esc(T("dateInfo", { n: b.rezaept.length, d: b.letschteExport ? datum(b.letschteExport) : T("noNie") }))}</p>
+      <button class="btn wide primary" data-akt="export">${esc(T("exportKnopf"))}</button>
+      <button class="btn wide" data-akt="druckStarte">${esc(T("druckKnopf"))}</button>
+      <button class="btn wide" data-akt="import">${esc(T("importKnopf"))}</button>
+      <button class="link small" data-akt="sichereInfo">${esc(T("wiesoSichere"))}</button>
+      <p class="muted small">${esc(T("dateHinweis"))}</p></div>
+    <div class="card"><h2>${T("sicherheit")}</h2>
+      <button class="btn wide danger" data-akt="zruggsetze">${esc(T("zruggsetzeKnopf"))}</button><div style="height:8px"></div></div>
+    <div class="card"><h2>${T("ueber")}</h2><p class="muted">Mini Rezäpt, ${T("version")} ${VERSION}${ladeSchluessel().probe ? " · " + T("testmodus") : ""}</p>
+      ${AENDERIGE.map(c => `<b>${esc(c.v)}</b> <span class="muted small">${esc(c.d)}</span><ul class="cl">${(c.items[SP] || c.items.gsw || c.items).map(i => `<li>${esc(i)}</li>`).join("")}</ul>`).join("")}</div>
+    ${fuess(tuere(), "")}`;
+}
+
+function aasichtHilf() {
+  const h = HILF[SP] || HILF.gsw;
+  return `<div class="topbar"><span class="sp"></span>${xKnopf("hilfZue")}</div><h1>${esc(T("hilf"))}</h1>
+    <div class="card hilf-inhalt"><ol class="hilf-toc">${h.map((x, i) => `<li><a href="#hilf-${i}" data-akt="hilfSprung" data-i="${i}">${esc(x[0])}</a></li>`).join("")}</ol></div>
+    ${h.map((x, i) => `<div class="card hilf" id="hilf-${i}"><h2>${esc(x[0])}</h2>${x[1]}</div>`).join("")}
+    <p class="muted small center">Mini Rezäpt ${VERSION}</p>`;
+}
+
+function druckZeile(r) {
+  const z2 = r.z2an ? zuetatText(r.z2) : "";
+  return `<tr><td><b>${esc(r.titel)}</b></td><td>${esc(r.chuchi)}</td><td>${esc(r.choch)}</td><td class="num">${r.durchgang}</td>
+    <td>${esc(zuetatText(r.z1))}</td><td>${esc(z2)}</td><td>${esc(r.zubereitig || "")}</td></tr>`;
+}
+function druckInhalt() {
+  return `<h1>${esc(T("druckTitel"))}</h1>
+    <p class="muted">${esc(T("druckStand", { d: datum(new Date().toISOString()), v: VERSION }))}</p>
+    <p>${esc(T("druckHinweis"))}</p>
+    <table class="druck"><thead><tr><th>${T("name")}</th><th>${T("websiite")}</th><th>${T("benutzername")}</th><th>${T("zaehler")}</th><th>${T("pw1")}</th><th>${T("pw2")}</th><th>${T("notiz")}</th></tr></thead>
+    <tbody>${sortiert().map(druckZeile).join("")}</tbody></table>`;
+}
+function aasichtDruck() {
+  return `<div class="topbar nodruck"><span class="sp"></span>${xKnopf("druckZue")}</div>
+    <div class="druckbereich">${druckInhalt()}</div>
+    <div class="nodruck" style="margin-top:16px">
+      <button class="btn wide primary" data-akt="drucke">${esc(T("drucke"))}</button>
+      <button class="btn wide" data-akt="druckTeile">${esc(T("alsDateiTeile"))}</button>
+      <p class="muted small">${esc(T("druckTipp"))}</p></div>`;
 }
 
 /* ---------- Aktione ---------- */
@@ -780,8 +1131,7 @@ function formZuestand() {
 }
 async function bearbeiteSchliesse() {
   if (formZuestand() !== S.formStart) {
-    const ok = await dialog({ titel: "Änderige verwerfe?", html: `<p>Du häsch öppis gänderet. Wänn du jetzt schliessisch, gaht das verlore.</p>`,
-      knoepf: [{ text: "Verwerfe", cls: "primary", wert: true }] });
+    const ok = await dialog({ titel: T("verwerfeFrag"), html: `<p>${esc(T("verwerfeText"))}</p>`, knoepf: [{ text: T("verwerfe"), cls: "primary", wert: true }] });
     if (!ok) return;
   }
   const vl = S.vorlagBearbeite; S.vorlagBearbeite = false;
@@ -792,6 +1142,7 @@ function liesZuetat(p) {
   document.querySelectorAll(`.chip[data-p="${p}"]`).forEach(c => { z[c.dataset.s] = c.getAttribute("aria-pressed") === "true"; });
   z.maengi = parseInt($(`#${p}_maengi`).value, 10);
   z.zerscht = $(`#${p}_zerscht`).value;
+  z.schluss = $(`#${p}_schluss`).value;
   return z;
 }
 function gliich(a, b) { return SORTE_FOLG.every(s => !!a[s] === !!b[s]) && Number(a.maengi) === Number(b.maengi); }
@@ -801,27 +1152,27 @@ async function speichereRezaept() {
   const durchgang = parseInt($("#f_durchgang").value, 10);
   const z1 = liesZuetat("z1"), z2an = $("#f_z2an").checked, z2 = liesZuetat("z2");
   const nei = t => { err.textContent = t; return false; };
-  if (!Number.isInteger(durchgang) || durchgang < 1) return nei("Durchgang mues e ganzi Zahl ab 1 sii.");
-  let t = pruefe(z1); if (t) return nei("Zuetat 1: " + t);
-  if (z2an) { t = pruefe(z2); if (t) return nei("Zuetat 2: " + t); }
-  if (z2an && gliich(z1, z2)) return nei("Zuetat 1 und Zuetat 2 sind gliich iigstellt und gäbed s gliiche Resultat. Bitte Gruppe oder Mängi unterscheide.");
+  if (!Number.isInteger(durchgang) || durchgang < 1) return nei(T("fZaehler"));
+  let t = pruefe(z1); if (t) return nei(T("pw1") + ": " + pruefText(t));
+  if (z2an) { t = pruefe(z2); if (t) return nei(T("pw2") + ": " + pruefText(t)); }
+  if (z2an && gliich(z1, z2)) return nei(T("fGliich"));
   if (S.vorlagBearbeite) {
     S.buech.vorlag = { durchgang, z1, z2an, z2 };
-    await buechSpeichere(); S.vorlagBearbeite = false; S.aasicht = "iistellige"; zeichne(); toast("Standardvorlag gspeicheret"); return;
+    await buechSpeichere(); S.vorlagBearbeite = false; S.aasicht = "iistellige"; zeichne(); toast(T("vorlagGspeicheret")); return;
   }
   const titel = $("#f_titel").value.trim(), chuchi = $("#f_chuchi").value.trim().toLowerCase(), choch = $("#f_choch").value.trim();
-  if (!titel) return nei("Titel fehlt.");
-  if (!chuchi) return nei("Chuchi fehlt.");
-  if (!choch) return nei("Choch fehlt.");
+  if (!titel) return nei(T("fName"));
+  if (!chuchi) return nei(T("fWebsiite"));
+  if (!choch) return nei(T("fBenutzer"));
   const zubereitig = $("#f_zubereitig").value;
   const jetzt = new Date().toISOString();
   let r = S.aktuell ? rz(S.aktuell) : null;
   if (r) {
-    const anders = r.chuchi !== chuchi || r.choch !== choch || r.durchgang !== durchgang || !gliich(r.z1, z1) || r.z1.zerscht !== z1.zerscht
-      || r.z2an !== z2an || (z2an && (!gliich(r.z2, z2) || r.z2.zerscht !== z2.zerscht));
+    const zAnders = (a, b) => !gliich(a, b) || (a.zerscht || "") !== (b.zerscht || "") || (a.schluss || "") !== (b.schluss || "");
+    const anders = r.chuchi !== chuchi || r.choch !== choch || r.durchgang !== durchgang || zAnders(r.z1, z1)
+      || r.z2an !== z2an || (z2an && zAnders(r.z2, z2));
     if (anders) {
-      const ok = await dialog({ titel: "Achtung", html: `<p>Du häsch Chuchi, Choch, Durchgang oder e Zuetat gänderet. Das git es anders Resultat als bisher.</p>`,
-        knoepf: [{ text: "Trotzdem speichere", cls: "primary", wert: true }] });
+      const ok = await dialog({ titel: T("achtung"), html: `<p>${esc(T("aendertText"))}</p>`, knoepf: [{ text: T("trotzdem"), cls: "primary", wert: true }] });
       if (!ok || !S.buech) return;
       S.zeige = null;
     }
@@ -830,23 +1181,18 @@ async function speichereRezaept() {
     r = { id: b64u(zuefall(9)), titel, chuchi, choch, durchgang, z1, z2an, z2, zubereitig, zletschtKocht: null, erstellt: jetzt, gaenderet: jetzt };
     S.buech.rezaept.push(r); S.aktuell = r.id;
   }
-  S.buech.gaenderet = true;
+  markiereGaenderet();
   await buechSpeichere();
-  S.aasicht = "rezaept"; zeichne(); toast("Gspeicheret");
+  S.aasicht = "rezaept"; zeichne(); toast(T("gspeicheret"));
 }
 
 function frageFrisch() {
   const vr = hatVorrat();
-  return dialog({ titel: "Frischi Zuetate",
-    html: `<p class="muted">${vr ? "Gib di frische Zuetate ii. Zäme mit em Vorrat gits d'Huusmischig."
-      : "Es isch kei Vorrat gspeicheret: Gib di ganzi Huusmischig als frischi Zuetate ii."} Si gälted bis zum Sperre.</p>
-      ${verdecktFeld("fz", "Frischi Zuetate")}`,
-    knoepf: [
-      { text: "Wiiter", cls: "primary", pruef: m => m.querySelector("#fz").value ? null : "Frischi Zuetate dörfed nöd leer sii.", wert: m => m.querySelector("#fz").value }
-    ] });
+  return dialog({ titel: T("frischTitel"),
+    html: `<p class="muted">${esc(vr ? T("frischMitVorrat") : T("frischOhniVorrat"))}</p>${verdecktFeld("fz", T("frischTitel"))}`,
+    knoepf: [{ text: T("wiiter"), cls: "primary", pruef: m => m.querySelector("#fz").value ? null : T("fFrischLeer"), wert: m => m.querySelector("#fz").value }] });
 }
 
-// Holt d'Huusmischig: frischi Zuetate (falls nötig abfrage), dänn Face ID (und Vorrat entschlüssle).
 async function holeHuusmischig() {
   if (!S.frisch) {
     const f = await frageFrisch();
@@ -857,7 +1203,7 @@ async function holeHuusmischig() {
   if (hatVorrat()) {
     const k = await faceId("vorrat");
     try { vorrat = (await uspacke(k, lade(K_VORRAT))).v; }
-    catch { throw new Error("De Vorrat het nöd chöne entschlüsslet werde. Bitte i de Iistellige lösche und neu speichere."); }
+    catch { throw new Error(T("fVorrat")); }
   } else {
     await faceId(null);
   }
@@ -872,7 +1218,8 @@ async function rezaeptKoche(r) {
   r.zletschtKocht = new Date().toISOString();
   buechSpeichere();
   const zl = $("#zletscht"); if (zl) zl.textContent = datum(r.zletschtKocht);
-  return { z1, z2, zerscht1: r.z1.zerscht || "", zerscht2: r.z2an ? (r.z2.zerscht || "") : "" };
+  return { z1, z2, zerscht1: r.z1.zerscht || "", schluss1: r.z1.schluss || "",
+    zerscht2: r.z2an ? (r.z2.zerscht || "") : "", schluss2: r.z2an ? (r.z2.schluss || "") : "" };
 }
 
 function uhrStarte() {
@@ -894,7 +1241,11 @@ async function aaluege() {
     clearTimeout(S.timer.zeige);
     S.timer.zeige = setTimeout(() => { S.zeige = null; kochNeu(); }, ms);
     uhrStarte(); kochNeu();
-  } catch (e) { fehler(e); kochNeu(); }
+  } catch (e) { pruefFehler(e); kochNeu(); }
+}
+function pruefFehler(e) {
+  if (e && ["gruppe", "laengi", "laengiGruppe"].includes(e.message)) { fehler(new Error(pruefText(e.message))); return; }
+  fehler(e);
 }
 
 function iipacke() {
@@ -902,7 +1253,6 @@ function iipacke() {
   let gib, nimm;
   const text = new Promise((a, b) => { gib = a; nimm = b; });
   let schriibe = null;
-  // ClipboardItem mit Promise: wird sofort im Klick aagleit, damit iOS s Iipacke nach Face ID no erlaubt.
   if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
     try { schriibe = navigator.clipboard.write([new ClipboardItem({ "text/plain": text.then(t => new Blob([t], { type: "text/plain" })) })]); }
     catch { schriibe = null; }
@@ -911,49 +1261,44 @@ function iipacke() {
   (async () => {
     try {
       const g = await rezaeptKoche(r);
-      const t = g.zerscht1 + g.z1 + (g.z2 !== null ? g.zerscht2 + g.z2 : "");
+      const t = g.zerscht1 + g.z1 + g.schluss1 + (g.z2 !== null ? g.zerscht2 + g.z2 + g.schluss2 : "");
       gib(t);
       if (schriibe) await schriibe; else await navigator.clipboard.writeText(t);
       if (!S.buech) return;
       S.ablagBis = Date.now() + S.buech.ziite.ablag * 1000;
-      toast(`Iipackt. Zwüscheablag wird i ${ziitText(S.buech.ziite.ablag)} gleert.`);
+      toast(T("kopiert", { t: ziitText(S.buech.ziite.ablag) }));
       uhrStarte(); kochNeu();
     } catch (e) {
       nimm(e);
       if (e && e.abbroche) return;
-      if (e && e.name === "NotAllowedError" && S.frisch) { toast("Iipacke het nöd klappet. Bitte nomal tippe."); return; }
-      fehler(e);
+      if (e && e.name === "NotAllowedError" && S.frisch) { toast(T("kopiereNomal")); return; }
+      pruefFehler(e);
     }
   })();
 }
 
 async function loesche() {
   const r = rz(S.aktuell); if (!r) return;
-  const ok = await dialog({ titel: "Rezäpt lösche?", html: `<p>«${esc(r.titel)}» wird uf dem Grät glöscht. Rückgängig nume über en Import.</p>`,
-    knoepf: [{ text: "Lösche", cls: "primary", wert: true }] });
+  const ok = await dialog({ titel: T("kontoLoescheFrag"), html: `<p>${esc(T("kontoLoescheText", { n: r.titel }))}</p>`, knoepf: [{ text: T("loesche"), cls: "primary", wert: true }] });
   if (!ok || !S.buech) return;
   S.buech.rezaept = S.buech.rezaept.filter(x => x.id !== r.id);
-  S.buech.gaenderet = true; S.zeige = null;
-  await buechSpeichere(); S.aasicht = "liste"; S.aktuell = null; zeichne(); toast("Glöscht");
+  markiereGaenderet(); S.zeige = null;
+  await buechSpeichere(); S.aasicht = "liste"; S.aktuell = null; zeichne(); toast(T("gloescht"));
 }
 
 async function vorratSpeichere() {
-  const v = await dialog({ titel: "Vorrat speichere",
-    html: `<p class="muted">Zweimal iigeh. De Vorrat wird mit Face ID verschlüsslet uf dem Grät gspeicheret und nie ganz aazeigt.
-      Leerzeiche zwüsched Vorrat und frische Zuetate ghöred zu eim vo de Teil.</p>
-      ${verdecktFeld("v1", "Vorrat")}${verdecktFeld("v2", "Vorrat widerhole")}`,
-    knoepf: [
-      { text: "Mit Face ID speichere", cls: "primary",
-        pruef: m => { const a = m.querySelector("#v1").value, b = m.querySelector("#v2").value;
-          if (!a) return "Bitte Vorrat iigeh."; if (a !== b) return "Die beide Iigabe sind nöd identisch."; return null; },
-        wert: m => m.querySelector("#v1").value }
-    ] });
+  const v = await dialog({ titel: T("vorratSpeichereTitel"),
+    html: `<p class="muted">${esc(T("vorratSpeichereText"))}</p>${verdecktFeld("v1", T("vorratPh1"))}${verdecktFeld("v2", T("vorratPh2"))}`,
+    knoepf: [{ text: T("mitFaceIdSpeichere"), cls: "primary",
+      pruef: m => { const a = m.querySelector("#v1").value, b = m.querySelector("#v2").value;
+        if (!a) return T("fVorratLeer"); if (a !== b) return T("fVorratUngliich"); return null; },
+      wert: m => m.querySelector("#v1").value }] });
   if (!v) return;
   try {
     const k = await faceId("vorrat");
     speichere(K_VORRAT, await iipacke_(k, { v }));
     S.frisch = null;
-    zeichne(); toast("Vorrat gspeicheret. Di frische Zuetate werded bim nächschte Choche abgfragt.");
+    zeichne(); toast(T("vorratGspeicheret"));
   } catch (e) { fehler(e); }
 }
 
@@ -963,75 +1308,100 @@ async function vorratAaluege() {
     let v = (await uspacke(k, lade(K_VORRAT))).v;
     const m = v.length >= 5 ? v.slice(0, 2) + "*".repeat(10) + v.slice(-2) : "*".repeat(10);
     v = null;
-    const p = dialog({ titel: "Vorrat (teilwiis)", html: `<div class="maskiert">${esc(m)}</div><p class="muted small">Wird nach 10 s zuedeckt.</p>`,
-      knoepf: [] });
+    const p = dialog({ titel: T("vorratMaskeTitel"), html: `<div class="maskiert">${esc(m)}</div><p class="muted small">${esc(T("vorratMaskeText"))}</p>` });
     clearTimeout(S.timer.maske);
-    S.timer.maske = setTimeout(() => { const mm = $("#modal"); if (!mm.hidden && mm.querySelector(".maskiert")) mm.querySelector('[data-x]').click(); }, MASKE_MS);
+    S.timer.maske = setTimeout(() => { const mm = $("#modal"); if (!mm.hidden && mm.querySelector(".maskiert")) mm.querySelector("[data-x]").click(); }, MASKE_MS);
     await p;
   } catch (e) { fehler(e); }
 }
 
 async function vorratLoesche() {
-  const ok = await dialog({ titel: "Vorrat lösche?", html: `<p>Nachher muesch bim Entsperre di ganzi Huusmischig als frischi Zuetate iigeh.</p>`,
-    knoepf: [{ text: "Lösche", cls: "primary", wert: true }] });
+  const ok = await dialog({ titel: T("vorratLoescheFrag"), html: `<p>${esc(T("vorratLoescheText"))}</p>`, knoepf: [{ text: T("loesche"), cls: "primary", wert: true }] });
   if (!ok) return;
-  localStorage.removeItem(K_VORRAT); S.frisch = null; zeichne(); toast("Vorrat glöscht");
+  localStorage.removeItem(K_VORRAT); S.frisch = null; zeichne(); toast(T("gloescht"));
+}
+
+async function sichereInfo() {
+  const w = await dialog({ titel: T("sichereTitel"), html: `<div class="hilf">${T("sichereText")}</div>`,
+    knoepf: [{ text: T("export"), cls: "primary", wert: "export" }, { text: T("listeDrucke"), wert: "druck" }] });
+  if (w === "export") exportiere();
+  else if (w === "druck") druckStarte();
 }
 
 async function exportiere() {
   try {
     await faceId(null);
     const d = new Date();
-    const daten = { app: "Mini Rezaept", format: 2, version: VERSION, exportiert: d.toISOString(),
+    const daten = { app: "Mini Rezaept", format: 3, version: VERSION, exportiert: d.toISOString(),
       vorlag: S.buech.vorlag, ziite: S.buech.ziite, rezaept: S.buech.rezaept };
     const name = `Rezaeptbuech-${d.getFullYear()}-${zwei(d.getMonth() + 1)}-${zwei(d.getDate())}.json`;
     const datei = new File([JSON.stringify(daten, null, 2)], name, { type: "application/json" });
-    const wie = await dialog({ titel: "Export parat", html: `<p>${daten.rezaept.length} Rezäpt. D'Datei z.B. in iCloud Drive sichere («In Dateien sichern»).</p>
-      <p class="muted small">${esc(name)}</p>`,
-      knoepf: [{ text: "Datei sichere …", cls: "primary", wert: "datei" }, { text: "Als Text kopiere", wert: "text" }] });
+    const wie = await dialog({ titel: T("exportParat"), html: `<p>${esc(T("exportParatText", { n: daten.rezaept.length }))}</p><p class="muted small">${esc(name)}</p>`,
+      knoepf: [{ text: T("dateiSichere"), cls: "primary", wert: "datei" }, { text: T("alsTextKopiere"), wert: "text" }] });
     if (!wie || !S.buech) return;
     if (wie === "text") {
       await navigator.clipboard.writeText(JSON.stringify(daten));
-      toast("Export als Text kopiert");
+      toast(T("exportTextKopiert"));
     } else {
-      S.haltBis = Date.now() + 120000;
-      try {
-        if (navigator.canShare && navigator.canShare({ files: [datei] })) {
-          await navigator.share({ files: [datei], title: name });
-        } else {
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(datei); a.download = name; document.body.appendChild(a); a.click();
-          setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-        }
-      } finally { S.haltBis = 0; aktiv(); }
-      toast("Export erstellt");
+      await dateiTeile(datei, name);
+      toast(T("exportErstellt"));
     }
     if (!S.buech) return;
-    S.buech.letschteExport = new Date().toISOString(); S.buech.gaenderet = false;
+    S.buech.letschteExport = new Date().toISOString(); S.buech.gaenderet = false; S.buech.gaenderetSit = null;
     await buechSpeichere(); zeichne();
   } catch (e) { fehler(e); }
 }
+async function dateiTeile(datei, name) {
+  S.haltBis = Date.now() + 120000;
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [datei] })) {
+      await navigator.share({ files: [datei], title: name });
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(datei); a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    }
+  } finally { S.haltBis = 0; aktiv(); }
+}
 
-function zuetatSuuber(z) { const o = neuiZuetat({}); if (z && typeof z === "object") { SORTE_FOLG.forEach(s => o[s] = !!z[s]); o.maengi = parseInt(z.maengi, 10); o.zerscht = String(z.zerscht || ""); } return o; }
+async function druckStarte() {
+  try {
+    await faceId(null);
+    if (!S.buech) return;
+    S.vorher = S.aasicht; S.aasicht = "druck"; zeichne();
+  } catch (e) { fehler(e); }
+}
+function drucke() { S.haltBis = Date.now() + 120000; try { window.print(); } finally { setTimeout(() => { S.haltBis = 0; aktiv(); }, 1000); } }
+async function druckTeile() {
+  const d = new Date();
+  const name = `Konte-${d.getFullYear()}-${zwei(d.getMonth() + 1)}-${zwei(d.getDate())}.html`;
+  const html = `<!DOCTYPE html><html lang="${document.documentElement.lang}"><head><meta charset="utf-8"><title>${esc(T("druckTitel"))}</title>
+    <style>body{font:12px/1.4 -apple-system,Helvetica,Arial,sans-serif;margin:16px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}th{background:#eee}.muted{color:#555}</style>
+    </head><body>${druckInhalt()}</body></html>`;
+  try { await dateiTeile(new File([html], name, { type: "text/html" }), name); }
+  catch (e) { fehler(e); }
+}
+
+function zuetatSuuber(z) { const o = neuiZuetat({}); if (z && typeof z === "object") { SORTE_FOLG.forEach(s => o[s] = !!z[s]); o.maengi = parseInt(z.maengi, 10); o.zerscht = String(z.zerscht || ""); o.schluss = String(z.schluss || ""); } return o; }
 function rezaeptSuuber(x) {
-  if (!x || typeof x !== "object" || !x.titel || !x.chuchi || !x.choch) throw new Error("Ungültigs Rezäpt i de Datei (Titel, Chuchi oder Choch fehlt).");
+  if (!x || typeof x !== "object" || !x.titel || !x.chuchi || !x.choch) throw new Error(T("fUngueltig"));
   return { id: typeof x.id === "string" && x.id ? x.id : b64u(zuefall(9)), titel: String(x.titel), chuchi: String(x.chuchi).toLowerCase(),
     choch: String(x.choch), durchgang: parseInt(x.durchgang, 10) || 1, z1: zuetatSuuber(x.z1), z2an: !!x.z2an, z2: zuetatSuuber(x.z2),
     zubereitig: String(x.zubereitig || ""), zletschtKocht: x.zletschtKocht || null, erstellt: x.erstellt || null, gaenderet: x.gaenderet || null };
 }
 
 async function importStarte() {
-  const art = await dialog({ titel: "Import", html: `<p class="muted">Wie söll importiert werde?</p>`,
-    knoepf: [{ text: "Ergänze (neui Rezäpt dezue)", cls: "primary", wert: "ergaenze" }, { text: "Alles ersetze", wert: "ersetze" }] });
+  const art = await dialog({ titel: T("import"), html: `<p class="muted">${esc(T("importWie"))}</p>`,
+    knoepf: [{ text: T("ergaenzeKnopf"), cls: "primary", wert: "ergaenze" }, { text: T("ersetzeKnopf"), wert: "ersetze" }] });
   if (!art) return;
   S.importArt = art;
-  const quelle = await dialog({ titel: art === "ergaenze" ? "Import: ergänze" : "Import: alles ersetze", html: `<p class="muted">Export-Datei wähle oder en als Text kopierte Export iifüege.</p>`,
-    knoepf: [{ text: "Datei wähle …", cls: "primary", wert: "datei" }, { text: "Text iifüege …", wert: "text" }] });
+  const quelle = await dialog({ titel: art === "ergaenze" ? T("importErgaenze") : T("importErsetze"), html: `<p class="muted">${esc(T("importQuelle"))}</p>`,
+    knoepf: [{ text: T("dateiWaehle"), cls: "primary", wert: "datei" }, { text: T("textIifuege"), wert: "text" }] });
   if (quelle === "datei") { S.haltBis = Date.now() + 180000; $("#importDatei").value = ""; $("#importDatei").click(); }
   else if (quelle === "text") {
-    const t = await dialog({ titel: "Export-Text iifüege", html: `<textarea id="it" style="min-height:140px;font-size:14px" autocomplete="off" spellcheck="false"></textarea>`,
-      knoepf: [{ text: "Wiiter", cls: "primary", pruef: m => m.querySelector("#it").value.trim() ? null : "Bitte Text iifüege.", wert: m => m.querySelector("#it").value }] });
-    if (t) importiere(t, "iigfüegte Text");
+    const t = await dialog({ titel: T("textIifuegeTitel"), html: `<textarea id="it" style="min-height:140px;font-size:14px" autocomplete="off" spellcheck="false"></textarea>`,
+      knoepf: [{ text: T("wiiter"), cls: "primary", pruef: m => m.querySelector("#it").value.trim() ? null : T("fTextLeer"), wert: m => m.querySelector("#it").value }] });
+    if (t) importiere(t, T("iigfuegt"));
   }
 }
 $("#importDatei").addEventListener("change", async ev => {
@@ -1041,19 +1411,19 @@ $("#importDatei").addEventListener("change", async ev => {
 });
 async function importiere(text, name) {
   try {
-    const d = JSON.parse(text);
-    if (!d || d.app !== "Mini Rezaept" || !Array.isArray(d.rezaept)) throw new Error("Das isch kei Export vo Mini Rezäpt.");
+    let d;
+    try { d = JSON.parse(text); } catch { throw new Error(T("fKeiExport")); }
+    if (!d || d.app !== "Mini Rezaept" || !Array.isArray(d.rezaept)) throw new Error(T("fKeiExport"));
     const neu = d.rezaept.map(rezaeptSuuber);
     if (S.importArt === "ersetze") {
-      const ok = await dialog({ titel: "Alles ersetze", html: `<p>${neu.length} Rezäpt us «${esc(name)}» importiere?</p>
-        <p>Di ${S.buech.rezaept.length} Rezäpt uf dem Grät werded ersetzt.</p>`,
-        knoepf: [{ text: `${neu.length} importiere`, cls: "primary", wert: true }] });
+      const ok = await dialog({ titel: T("importErsetze"), html: T("ersetzeText", { n: neu.length, f: esc(name), m: S.buech.rezaept.length }),
+        knoepf: [{ text: T("ersetzeKnopfN", { n: neu.length }), cls: "primary", wert: true }] });
       if (!ok || !S.buech) return;
       S.buech.rezaept = neu;
       if (d.vorlag) S.buech.vorlag = { durchgang: parseInt(d.vorlag.durchgang, 10) || 1, z1: zuetatSuuber(d.vorlag.z1), z2an: !!d.vorlag.z2an, z2: zuetatSuuber(d.vorlag.z2) };
       if (d.ziite) S.buech.ziite = { aaluege: parseInt(d.ziite.aaluege, 10) || 60, ablag: parseInt(d.ziite.ablag, 10) || 60 };
-      S.buech.gaenderet = false; S.buech.letschteExport = d.exportiert || S.buech.letschteExport;
-      S.zeige = null; await buechSpeichere(); S.aasicht = "liste"; zeichne(); toast(`${neu.length} Rezäpt importiert`);
+      S.buech.gaenderet = false; S.buech.gaenderetSit = null; S.buech.letschteExport = d.exportiert || S.buech.letschteExport;
+      S.zeige = null; await buechSpeichere(); S.aasicht = "liste"; zeichne(); toast(T("importiert", { n: neu.length }));
     } else {
       const titelSet = new Set(S.buech.rezaept.map(r => r.titel.toLowerCase()));
       const ids = new Set(S.buech.rezaept.map(r => r.id));
@@ -1069,33 +1439,35 @@ async function importiere(text, name) {
         if (ids.has(r.id)) r.id = b64u(zuefall(9));
         ids.add(r.id);
       }
-      const ok = await dialog({ titel: "Ergänze", html: `<p>Us «${esc(name)}» chömed <b>${neu.length}</b> Rezäpt dezue.</p>
-        ${umbenannt ? `<p>Bi ${umbenannt} devo gits de Titel scho. Si chömed mit « - ${esc(stempel)}» hinde am Titel dezue.</p>` : ""}`,
-        knoepf: [{ text: `${neu.length} ergänze`, cls: "primary", wert: true }] });
+      const ok = await dialog({ titel: T("importErgaenze"), html: T("ergaenzeText", { f: esc(name), n: neu.length }) + (umbenannt ? T("umbenanntText", { u: umbenannt, s: esc(stempel) }) : ""),
+        knoepf: [{ text: T("ergaenzeKnopfN", { n: neu.length }), cls: "primary", wert: true }] });
       if (!ok || !S.buech) return;
       for (const r of neu) S.buech.rezaept.push(r);
-      S.buech.gaenderet = true;
-      await buechSpeichere(); S.aasicht = "liste"; zeichne(); toast(`${neu.length} Rezäpt ergänzt`);
+      markiereGaenderet();
+      await buechSpeichere(); S.aasicht = "liste"; zeichne(); toast(T("ergaenzt", { n: neu.length }));
     }
   } catch (e) { fehler(e); }
 }
 
 async function zruggsetze() {
-  const ok = await dialog({ titel: "Zruggsetze?",
-    html: `<p>Alli Rezäpt und de Vorrat werded <b>uf dem Grät</b> glöscht. Nachher chasch en Export importiere.</p>
-      <p class="muted small">De Schlüssel bliibt im iCloud-Schlüsselbund und chan mit «Vorhandene Schlüssel bruuche» wider bruucht werde.</p>
-      <p>Zur Bestätigung LÖSCHE iigeh:</p><input id="r1" autocomplete="off" autocapitalize="characters">`,
-    knoepf: [{ text: "Zruggsetze", cls: "primary", pruef: m => m.querySelector("#r1").value.trim().toUpperCase() === "LÖSCHE" ? null : "Bitte LÖSCHE iigeh.", wert: true }] });
+  const wort = T("zruggsetzeWort");
+  const ok = await dialog({ titel: T("zruggsetzeFrag"), html: T("zruggsetzeText", { w: esc(wort) }) + `<input id="r1" autocomplete="off" autocapitalize="characters">`,
+    knoepf: [{ text: T("zruggsetzeKnopf2"), cls: "primary", pruef: m => m.querySelector("#r1").value.trim().toUpperCase() === wort ? null : T("fZruggsetzeWort", { w: wort }), wert: true }] });
   if (!ok) return;
   [K_SCHLUESSEL, K_BUECH, K_VORRAT].forEach(k => localStorage.removeItem(k));
   S.buech = null; S.buechK = null; S.frisch = null; S.zeige = null;
-  S.aasicht = "iirichte"; zeichne(); toast("Zruggsetzt");
+  S.aasicht = "iirichte"; zeichne(); toast(T("zruggsetzt"));
 }
 
 const AKTIONE = {
   iirichteNeu, iirichteVorhande, iirichteProbe, entsperre,
+  sproochWaehle: el => { localStorage.setItem(K_SPROOCH, el.dataset.sp); sproochSetze(el.dataset.sp); zeichne(); },
+  sproochNeu: () => { localStorage.removeItem(K_SPROOCH); zeichne(); },
   sperre: () => { if (S.ablagBis) { S.ablagBis = Date.now(); ablagLeere(); } sperre(); },
   iistellige: () => { S.aasicht = "iistellige"; zeichne(); },
+  hilf: () => { S.vorher = S.aasicht; S.aasicht = "hilf"; zeichne(); },
+  hilfZue: () => { S.aasicht = S.vorher && S.vorher !== "hilf" ? S.vorher : "liste"; zeichne(); },
+  hilfSprung: (el, ev) => { ev.preventDefault(); const z = document.getElementById("hilf-" + el.dataset.i); if (z) z.scrollIntoView({ behavior: "smooth" }); },
   plusMenu: () => { const m = $("#plusmenu"); if (m) m.hidden = !m.hidden; },
   zrugg: () => {
     if (S.aasicht === "rezaept") { S.zeige = null; clearTimeout(S.timer.zeige); if (S.ablagBis) { S.ablagBis = Date.now(); ablagLeere(); } }
@@ -1108,12 +1480,14 @@ const AKTIONE = {
   abbraeche: bearbeiteSchliesse,
   speichere: speichereRezaept,
   chip: el => el.setAttribute("aria-pressed", el.getAttribute("aria-pressed") === "true" ? "false" : "true"),
-  durchgang: el => { const i = $("#f_durchgang"); i.value = Math.max(1, (parseInt(i.value, 10) || 1) + Number(el.dataset.d)); },
   maengi: el => { const i = $(`#${el.dataset.p}_maengi`); i.value = Math.min(35, Math.max(4, (parseInt(i.value, 10) || 4) + Number(el.dataset.d))); },
+  durchgang: el => { const i = $("#f_durchgang"); i.value = Math.max(1, (parseInt(i.value, 10) || 1) + Number(el.dataset.d)); },
   aaluege, iipacke, loesche,
   vorratSpeichere, vorratAaluege, vorratLoesche,
-  frischVergaesse: () => { S.frisch = null; if (S.aasicht === "rezaept") kochNeu(); else zeichne(); toast("Frischi Zuetate glöscht"); },
-  export: exportiere, import: importStarte, zruggsetze
+  frischVergaesse: () => { S.frisch = null; if (S.aasicht === "rezaept") kochNeu(); else zeichne(); toast(T("frischGloescht")); },
+  sichereInfo, export: exportiere, import: importStarte, zruggsetze,
+  druckStarte, drucke, druckTeile,
+  druckZue: () => { S.aasicht = S.vorher && S.vorher !== "druck" ? S.vorher : "iistellige"; zeichne(); }
 };
 
 $("#app").addEventListener("click", ev => {
@@ -1136,13 +1510,15 @@ $("#app").addEventListener("input", ev => {
 $("#app").addEventListener("change", async ev => {
   const el = ev.target;
   if (el.id === "f_z2an") $("#z2box").hidden = !el.checked;
+  if (el.id === "st_sprooch") { localStorage.setItem(K_SPROOCH, el.value); sproochSetze(el.value); zeichne(); return; }
   if ((el.id === "zt_aaluege" || el.id === "zt_ablag") && S.buech) {
     S.buech.ziite[el.id === "zt_aaluege" ? "aaluege" : "ablag"] = parseInt(el.value, 10);
-    await buechSpeichere(); toast("Gspeicheret");
+    await buechSpeichere(); toast(T("gspeicheret"));
   }
 });
 
 (async () => {
+  sproochSetze(localStorage.getItem(K_SPROOCH) || "gsw");
   SALZ.buech = await sha256("Mini Rezaept buech v1");
   SALZ.vorrat = await sha256("Mini Rezaept vorrat v1");
   if (!PROBE_ERLAUBT && "serviceWorker" in navigator && location.protocol === "https:") {

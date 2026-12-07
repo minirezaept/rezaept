@@ -18,6 +18,14 @@ Voraussetzig: iOS/iPadOS 18.4 oder neuer, iCloud-Schlüsselbund iigschaltet.
 
 ## Änderige
 
+### 0.7.0 (07.12.2026)
+- Drei Sprooche: English, Deutsch, Schwiizerdütsch
+- Inne klari Begriff, d Startsiite bliibt es Rezäpt
+- Suffix zuesätzlich zum Präfix
+- Export-Balke gääl und rot mit Erklärig
+- Hilf-Bereich
+- Liste drucke
+
 ### 0.6.0 (07.12.2026)
 - Prüeft d'iOS-Version (mindestens 18.4)
 

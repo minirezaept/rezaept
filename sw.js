@@ -1,6 +1,6 @@
 // Mini Rezäpt: macht d'App offline verfüegbar.
 // Bi jeder neue Version CACHE aapasse (gliichi Nummere wie VERSION in index.html).
-const CACHE = "rezaept-0.6.0";
+const CACHE = "rezaept-0.7.0";
 const DATEIE = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(DATEIE))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
