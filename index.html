@@ -18,6 +18,14 @@
   Version: siehe VERSION im Script
 
   .NOTES (Änderungen)
+  0.8.0 (08.12.2026)
+    - Begriffe: "Hauptpasswort" heisst neu "Master-Passwort", "Frischer Teil" heisst neu "Ergänzung Master-Passwort"
+    - Ergänzung: Hinweis "wird nur bis zum Sperren gespeichert"
+    - Gespeicherter Teil anzeigen: neu <erste 2 Zeichen>*...*<letzte 2 Zeichen>, unter 4 Zeichen alles; Leerzeichen sichtbar als ␣
+    - Eingabe von gespeichertem Teil und Ergänzung: Tipp "7 zufällige Wörter ohne Zusammenhang"
+    - (i)-Hilfesymbole bei allen Eingaben (Konto bearbeiten, Standardvorlage, Einstellungen, Eingabe-Dialoge): Was ist das (mit Beispiel), Wozu, Auswirkung
+    - Hilfe: LessPass-Verfahren genauer erklärt, Link auf lesspass.com, neuer Abschnitt "Was die App zusätzlich bietet"
+    - Hilfe und Texte: Empfehlung neu 7 statt 6 Wörter
   0.7.1 (07.12.2026)
     - Update-Prüfung: bei jedem Start und bei jeder Rückkehr zur App; neue Version wird im Hintergrund geladen, aber erst nach Bestätigung aktiviert
     - Hinweis "Neue Version bereit" nur innen (oben in der Kontoliste) mit Versionsnummer, Knöpfe "Jetzt laden" und "Später"
@@ -92,7 +100,7 @@ h1{font-size:30px;margin:2px 0 12px;line-height:1.1}
 .row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .row .k{color:var(--muted)}
-.row .k{flex:0 0 auto;max-width:45%}
+.row .k{flex:0 0 auto;white-space:nowrap}
 .row .v{text-align:right;overflow-wrap:anywhere;word-break:normal}
 .btn{display:inline-block;border:0;border-radius:12px;padding:12px 16px;font-size:17px;font-weight:600;cursor:pointer;
   background:var(--chip);color:var(--text);min-height:44px}
@@ -193,6 +201,22 @@ ul.cl{margin:4px 0 12px;padding-left:20px;font-size:15px}
 .balke{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px;text-align:left;cursor:pointer;font-family:inherit}
 .balke.gaelb{background:var(--warn-bg);color:var(--warn-text)}
 .balke.rot{background:var(--danger);color:#fff}
+.ib{position:relative;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.6px solid var(--accent);color:var(--accent);background:transparent;font:italic 700 13px/1 Georgia,"Times New Roman",serif;padding:0;margin:0 0 0 6px;vertical-align:middle;cursor:pointer;flex:0 0 auto;letter-spacing:0;text-transform:none}
+.ib::after{content:"";position:absolute;inset:-11px}
+.mengi button.ib,.chips button.ib{width:22px;height:22px;border-radius:50%;background:transparent;border:1.6px solid var(--accent);color:var(--accent);font:italic 700 13px/1 Georgia,"Times New Roman",serif}
+.row .k .ib{margin-left:4px}
+.mitib{display:flex;align-items:center;gap:4px}
+.mitib .btn{flex:1;min-width:0}
+.mitib .ib{margin:0 2px 0 6px}
+.flbl{font-size:13px;color:var(--muted);padding-top:10px}
+#info{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:15}
+#info[hidden]{display:none}
+#info .sheet{position:relative;background:var(--card);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
+#info .sheet .xknopf{position:absolute;top:8px;right:8px}
+#info h2{margin:0 0 4px;font-size:20px;padding-right:40px}
+#info h3{font-size:13px;color:var(--muted);font-weight:600;margin:14px 0 2px;letter-spacing:.02em}
+#info p{margin:0 0 4px;line-height:1.45}
+#info .bsp{background:var(--chip);border-radius:10px;padding:8px 10px;margin-top:8px}
 .balke.update{background:var(--chip);color:var(--text);border:1px solid var(--line)}
 .balke .meh{white-space:nowrap;font-weight:600;font-size:14px}
 .hilf p,.hilf li{font-size:15px}
@@ -218,13 +242,18 @@ table.druck .num{text-align:right}
 <div id="probeband" hidden></div>
 <main id="app"></main>
 <div id="modal" hidden></div>
+<div id="info" hidden></div>
 <div id="toast"></div>
 <input type="file" id="importDatei" accept="application/json,.json" hidden>
 <script>
 "use strict";
-const VERSION = "0.7.1";
+const VERSION = "0.8.0";
 const PROBE_ERLAUBT = false; // BUILD:PROBE
 const AENDERIGE = [
+  { v: "0.8.0", d: "08.12.2026", items: {
+    gsw: ["«Master-Passwort» und «Ergänzig Master-Passwort» statt Hauptpasswort und frische Teil", "Gspeicherete Teil: Aazeig neu Aafang*...*Änd", "(i) bi jedem Fäld mit Erklärig und Biispil", "Hilf: LessPass gnauer erklärt, Link uf lesspass.com, was d'App zuesätzlich bietet"],
+    de: ["«Master-Passwort» und «Ergänzung Master-Passwort» statt Hauptpasswort und frischer Teil", "Gespeicherter Teil: Anzeige neu Anfang*...*Ende", "(i) bei jedem Feld mit Erklärung und Beispiel", "Hilfe: LessPass genauer erklärt, Link auf lesspass.com, was die App zusätzlich bietet"],
+    en: ["“Master password” and “master password add-on” replace the old terms", "Stored part: now shown as start*...*end", "(i) at every field with explanation and example", "Help: LessPass explained in more detail, link to lesspass.com, what this app adds"] } },
   { v: "0.7.1", d: "07.12.2026", items: {
     gsw: ["D'App prüeft sälber uf Updates und fröget, bevor si e neui Version ladet", "Knopf «Nach Update sueche» under Über"],
     de: ["Die App prüft selbst auf Updates und fragt, bevor sie eine neue Version lädt", "Knopf «Nach Update suchen» unter Über"],
@@ -358,21 +387,21 @@ const TX = {
   sichereTitel: { gsw: "Wieso sichere?", de: "Warum sichern?", en: "Why back up?" },
   sichereText: {
     gsw: `<p>Dini Konte (Websiite, Benutzername, Iistellige) sind nume uf dem Grät gspeicheret. Gaht s Grät verlore oder wird d'App glöscht, bruuchsch en Export, zum alles widerherzstelle.</p>
-      <p><b>Empfohle:</b></p><ol><li><b>Export</b> in iCloud Drive sichere (für de Alltag).</li><li>Ab und zue e Kopie uf en <b>USB-Stick</b> (ohni Internet).</li><li>D'<b>Liste drucke</b> und mit em Hauptpasswort im Tresor ufbewahre.</li></ol>
-      <p>Mit de Liste und em Hauptpasswort chasch alli Passwörter au ohni d'App neu berechne. De Export enthaltet nie es Passwort und nie s Hauptpasswort.</p>`,
+      <p><b>Empfohle:</b></p><ol><li><b>Export</b> in iCloud Drive sichere (für de Alltag).</li><li>Ab und zue e Kopie uf en <b>USB-Stick</b> (ohni Internet).</li><li>D'<b>Liste drucke</b> und mit em Master-Passwort im Tresor ufbewahre.</li></ol>
+      <p>Mit de Liste und em Master-Passwort chasch alli Passwörter au ohni d'App neu berechne. De Export enthaltet nie es Passwort und nie s Master-Passwort.</p>`,
     de: `<p>Deine Konten (Website, Benutzername, Einstellungen) sind nur auf diesem Gerät gespeichert. Geht das Gerät verloren oder wird die App gelöscht, brauchst du einen Export, um alles wiederherzustellen.</p>
-      <p><b>Empfohlen:</b></p><ol><li><b>Export</b> in iCloud Drive sichern (für den Alltag).</li><li>Ab und zu eine Kopie auf einen <b>USB-Stick</b> (ohne Internet).</li><li>Die <b>Liste drucken</b> und mit dem Hauptpasswort im Tresor aufbewahren.</li></ol>
-      <p>Mit der Liste und dem Hauptpasswort kannst du alle Passwörter auch ohne die App neu berechnen. Der Export enthält nie ein Passwort und nie das Hauptpasswort.</p>`,
+      <p><b>Empfohlen:</b></p><ol><li><b>Export</b> in iCloud Drive sichern (für den Alltag).</li><li>Ab und zu eine Kopie auf einen <b>USB-Stick</b> (ohne Internet).</li><li>Die <b>Liste drucken</b> und mit dem Master-Passwort im Tresor aufbewahren.</li></ol>
+      <p>Mit der Liste und dem Master-Passwort kannst du alle Passwörter auch ohne die App neu berechnen. Der Export enthält nie ein Passwort und nie das Master-Passwort.</p>`,
     en: `<p>Your accounts (website, username, settings) are stored only on this device. If the device is lost or the app is deleted, you need an export to restore everything.</p>
       <p><b>Recommended:</b></p><ol><li>Save an <b>export</b> to iCloud Drive (everyday copy).</li><li>Now and then copy it to a <b>USB stick</b> (offline).</li><li><b>Print the list</b> and keep it in a safe place together with your master password.</li></ol>
       <p>With the list and your master password you can recompute all passwords even without the app. The export never contains a password or the master password.</p>` },
   export: { gsw: "Export", de: "Export", en: "Export" },
   listeDrucke: { gsw: "Liste drucke", de: "Liste drucken", en: "Print list" },
 
-  frischIigeh: { gsw: "Frische Teil: <b>iigeh</b> (gilt bis zum Sperre)", de: "Frischer Teil: <b>eingegeben</b> (gilt bis zum Sperren)", en: "Fresh part: <b>entered</b> (valid until locked)" },
-  frischFehlt: { gsw: "Frische Teil: <b>fehlt no</b>. Er wird bim Aazeige oder Kopiere abgfragt.", de: "Frischer Teil: <b>fehlt noch</b>. Er wird beim Anzeigen oder Kopieren abgefragt.", en: "Fresh part: <b>not entered yet</b>. You will be asked for it when you show or copy." },
-  frischLoesche: { gsw: "Frische Teil lösche", de: "Frischen Teil löschen", en: "Clear fresh part" },
-  frischGloescht: { gsw: "Frische Teil glöscht", de: "Frischer Teil gelöscht", en: "Fresh part cleared" },
+  frischIigeh: { gsw: "Ergänzig Master-Passwort: <b>iigeh</b> (wird nume bis zum Sperre gspeicheret)", de: "Ergänzung Master-Passwort: <b>eingegeben</b> (wird nur bis zum Sperren gespeichert)", en: "Master password add-on: <b>entered</b> (kept only until the app locks)" },
+  frischFehlt: { gsw: "Ergänzig Master-Passwort: <b>fehlt no</b>. Si wird bim Aazeige oder Kopiere abgfragt.", de: "Ergänzung Master-Passwort: <b>fehlt noch</b>. Sie wird beim Anzeigen oder Kopieren abgefragt.", en: "Master password add-on: <b>not entered yet</b>. You will be asked for it when you show or copy." },
+  frischLoesche: { gsw: "Ergänzig lösche", de: "Ergänzung löschen", en: "Clear add-on" },
+  frischGloescht: { gsw: "Ergänzig glöscht", de: "Ergänzung gelöscht", en: "Add-on cleared" },
   aazeige: { gsw: "aazeige", de: "anzeigen", en: "show" },
   verstecke: { gsw: "verstecke", de: "verbergen", en: "hide" },
   kopiere: { gsw: "kopiere", de: "kopieren", en: "copy" },
@@ -432,43 +461,38 @@ const TX = {
   verwerfeText: { gsw: "Du häsch öppis gänderet. Wänn du jetzt schliessisch, gaht das verlore.", de: "Du hast etwas geändert. Wenn du jetzt schliesst, geht das verloren.", en: "You have made changes. If you close now, they will be lost." },
   verwerfe: { gsw: "Verwerfe", de: "Verwerfen", en: "Discard" },
 
-  frischTitel: { gsw: "Frische Teil", de: "Frischer Teil", en: "Fresh part" },
-  frischMitVorrat: { gsw: "Gib de frisch Teil vom Hauptpasswort ii. Zäme mit em gspeicherete Teil gits s Hauptpasswort. Er gilt bis zum Sperre.",
-    de: "Gib den frischen Teil des Hauptpassworts ein. Zusammen mit dem gespeicherten Teil ergibt er das Hauptpasswort. Er gilt bis zum Sperren.",
-    en: "Enter the fresh part of your master password. Together with the stored part it forms the master password. It is valid until the app locks." },
-  frischOhniVorrat: { gsw: "Es isch kei Teil gspeicheret: Gib s ganze Hauptpasswort ii. Es gilt bis zum Sperre.",
-    de: "Es ist kein Teil gespeichert: Gib das ganze Hauptpasswort ein. Es gilt bis zum Sperren.",
-    en: "No part is stored: enter your whole master password. It is valid until the app locks." },
+  siebeWoert: { gsw: "Tipp: Es Master-Passwort bestaht idealerwiis us 7 zuefällige Wörter ohni Zämehang.", de: "Tipp: Ein Master-Passwort besteht idealerweise aus 7 zufälligen Wörtern ohne Zusammenhang.", en: "Tip: ideally, a master password consists of 7 random, unrelated words." },
+  infoAria: { gsw: "Meh erfahre", de: "Mehr erfahren", en: "More info" },
+  gruppeLbl: { gsw: "Zeichegruppe", de: "Zeichengruppen", en: "Character groups" },
+  frischTitel: { gsw: "Ergänzig Master-Passwort", de: "Ergänzung Master-Passwort", en: "Master password add-on" },
+  frischMitVorrat: { gsw: "Gib d'Ergänzig vom Master-Passwort ii. Zäme mit em gspeicherete Teil git si s Master-Passwort. Si wird nume bis zum Sperre gspeicheret.", de: "Gib die Ergänzung des Master-Passworts ein. Zusammen mit dem gespeicherten Teil ergibt sie das Master-Passwort. Sie wird nur bis zum Sperren gespeichert.", en: "Enter the add-on of your master password. Together with the stored part it forms the master password. It is kept only until the app locks." },
+  frischOhniVorrat: { gsw: "Es isch kei Teil gspeicheret: Gib s ganze Master-Passwort ii. Es wird nume bis zum Sperre gspeicheret.", de: "Es ist kein Teil gespeichert: Gib das ganze Master-Passwort ein. Es wird nur bis zum Sperren gespeichert.", en: "No part is stored: enter your whole master password. It is kept only until the app locks." },
   wiiter: { gsw: "Wiiter", de: "Weiter", en: "Continue" },
-  fFrischLeer: { gsw: "De frisch Teil darf nöd leer sii.", de: "Der frische Teil darf nicht leer sein.", en: "The fresh part must not be empty." },
+  fFrischLeer: { gsw: "D'Ergänzig darf nöd leer sii.", de: "Die Ergänzung darf nicht leer sein.", en: "The add-on must not be empty." },
   fVorrat: { gsw: "De gspeicheret Teil het nöd chöne entschlüsslet werde. Bitte i de Iistellige lösche und neu speichere.",
     de: "Der gespeicherte Teil konnte nicht entschlüsselt werden. Bitte in den Einstellungen löschen und neu speichern.",
     en: "The stored part could not be decrypted. Please delete it in the settings and store it again." },
 
-  hauptpasswort: { gsw: "Hauptpasswort", de: "Hauptpasswort", en: "Master password" },
-  hauptText: { gsw: "S Hauptpasswort bestaht us em <b>gspeicherete Teil</b> (uf dem Grät, mit Face ID gschützt) und em <b>frische Teil</b> (bi jedem Entsperre neu iigeh). Beides direkt anenand git s Hauptpasswort.",
-    de: "Das Hauptpasswort besteht aus dem <b>gespeicherten Teil</b> (auf dem Gerät, mit Face ID geschützt) und dem <b>frischen Teil</b> (bei jedem Entsperren neu eingeben). Beides direkt aneinander ergibt das Hauptpasswort.",
-    en: "The master password consists of the <b>stored part</b> (on this device, protected by Face ID) and the <b>fresh part</b> (entered again after every unlock). Both joined directly form the master password." },
+  hauptpasswort: { gsw: "Master-Passwort", de: "Master-Passwort", en: "Master password" },
+  hauptText: { gsw: "S Master-Passwort bestaht us em <b>gspeicherete Teil</b> (uf dem Grät, mit Face ID gschützt) und de <b>Ergänzig</b> (nach jedem Entsperre neu iigeh). Beides direkt anenand git s Master-Passwort.", de: "Das Master-Passwort besteht aus dem <b>gespeicherten Teil</b> (auf dem Gerät, mit Face ID geschützt) und der <b>Ergänzung</b> (nach jedem Entsperren neu eingeben). Beides direkt aneinander ergibt das Master-Passwort.", en: "The master password consists of the <b>stored part</b> (on this device, protected by Face ID) and the <b>add-on</b> (entered again after every unlock). Both joined directly form the master password." },
   vorratTeil: { gsw: "Gspeicherete Teil", de: "Gespeicherter Teil", en: "Stored part" },
   vorratJa: { gsw: "gspeicheret", de: "gespeichert", en: "stored" },
-  vorratNei: { gsw: "kein (alles isch frisch)", de: "keiner (alles ist frisch)", en: "none (everything is fresh)" },
+  vorratNei: { gsw: "kein (s ganze Master-Passwort wird iigeh)", de: "keiner (das ganze Master-Passwort wird eingegeben)", en: "none (the whole master password is entered)" },
   vorratSpeichereKnopf: { gsw: "Gspeicherete Teil speichere …", de: "Gespeicherten Teil speichern …", en: "Store part …" },
   vorratAazeigeKnopf: { gsw: "Gspeicherete Teil aazeige", de: "Gespeicherten Teil anzeigen", en: "Show stored part" },
   vorratLoescheKnopf: { gsw: "Gspeicherete Teil lösche", de: "Gespeicherten Teil löschen", en: "Delete stored part" },
-  vorratSpeichereTitel: { gsw: "Teil speichere", de: "Teil speichern", en: "Store part" },
-  vorratSpeichereText: { gsw: "Zweimal iigeh. De Teil wird mit Face ID verschlüsslet uf dem Grät gspeicheret und nie ganz aazeigt. Leerzeiche zwüsched em gspeicherete und em frische Teil ghöred zu eim vo de Teil.",
-    de: "Zweimal eingeben. Der Teil wird mit Face ID verschlüsselt auf dem Gerät gespeichert und nie ganz angezeigt. Leerzeichen zwischen dem gespeicherten und dem frischen Teil gehören zu einem der Teile.",
-    en: "Enter it twice. The part is encrypted with Face ID, stored on this device and never shown in full. A space between the stored and the fresh part belongs to one of the parts." },
+  vorratSpeichereTitel: { gsw: "Gspeicherete Teil speichere", de: "Gespeicherten Teil speichern", en: "Store part" },
+  vorratSpeichereText: { gsw: "Zweimal iigeh. De Teil wird mit Face ID verschlüsslet uf dem Grät gspeicheret und nie ganz aazeigt. Es Leerzeiche zwüsched em gspeicherete Teil und de Ergänzig ghört zu eim vo de Teil.", de: "Zweimal eingeben. Der Teil wird mit Face ID verschlüsselt auf dem Gerät gespeichert und nie ganz angezeigt. Ein Leerzeichen zwischen dem gespeicherten Teil und der Ergänzung gehört zu einem der Teile.", en: "Enter it twice. The part is encrypted with Face ID, stored on this device and never shown in full. A space between the stored part and the add-on belongs to one of the parts." },
   vorratPh1: { gsw: "Gspeicherete Teil", de: "Gespeicherter Teil", en: "Stored part" },
   vorratPh2: { gsw: "Widerhole", de: "Wiederholen", en: "Repeat" },
   mitFaceIdSpeichere: { gsw: "Mit Face ID speichere", de: "Mit Face ID speichern", en: "Store with Face ID" },
   fVorratLeer: { gsw: "Bitte iigeh.", de: "Bitte eingeben.", en: "Please enter it." },
   fVorratUngliich: { gsw: "Die beide Iigabe sind nöd identisch.", de: "Die beiden Eingaben sind nicht identisch.", en: "The two entries do not match." },
-  vorratGspeicheret: { gsw: "Gspeicheret. De frisch Teil wird bim nächschte Mal abgfragt.", de: "Gespeichert. Der frische Teil wird beim nächsten Mal abgefragt.", en: "Stored. You will be asked for the fresh part next time." },
-  vorratMaskeTitel: { gsw: "Gspeicherete Teil (teilwiis)", de: "Gespeicherter Teil (teilweise)", en: "Stored part (partial)" },
-  vorratMaskeText: { gsw: "Wird nach 10 s versteckt.", de: "Wird nach 10 s verborgen.", en: "Hidden after 10 s." },
+  vorratGspeicheret: { gsw: "Gspeicheret. D'Ergänzig wird bim nächschte Mal abgfragt.", de: "Gespeichert. Die Ergänzung wird beim nächsten Mal abgefragt.", en: "Stored. You will be asked for the add-on next time." },
+  vorratMaskeTitel: { gsw: "Gspeicherete Teil vom Master-Passwort", de: "Gespeicherter Teil des Master-Passworts", en: "Stored part of the master password" },
+  vorratMaskeText: { gsw: "Nume Aafang und Änd sind sichtbar, ␣ = Leerzeiche. Wird nach 10 s versteckt.", de: "Nur Anfang und Ende sind sichtbar, ␣ = Leerzeichen. Wird nach 10 s verborgen.", en: "Only beginning and end are visible, ␣ = space. Hidden after 10 s." },
   vorratLoescheFrag: { gsw: "Gspeicherete Teil lösche?", de: "Gespeicherten Teil löschen?", en: "Delete stored part?" },
-  vorratLoescheText: { gsw: "Nachher muesch bim Entsperre s ganze Hauptpasswort iigeh.", de: "Danach musst du beim Entsperren das ganze Hauptpasswort eingeben.", en: "Afterwards you will have to enter the whole master password after unlocking." },
+  vorratLoescheText: { gsw: "Nachher muesch bim Entsperre s ganze Master-Passwort iigeh.", de: "Danach musst du beim Entsperren das ganze Master-Passwort eingeben.", en: "Afterwards you will have to enter the whole master password after unlocking." },
   sprooch: { gsw: "Sprooch", de: "Sprache", en: "Language" },
   ziite: { gsw: "Ziite", de: "Zeiten", en: "Times" },
   zAazeige: { gsw: "Aazeige", de: "Anzeigen", en: "Show" },
@@ -482,7 +506,7 @@ const TX = {
   importKnopf: { gsw: "Import …", de: "Import …", en: "Import …" },
   druckKnopf: { gsw: "Liste drucke (Face ID)", de: "Liste drucken (Face ID)", en: "Print list (Face ID)" },
   wiesoSichere: { gsw: "Wieso sichere?", de: "Warum sichern?", en: "Why back up?" },
-  dateHinweis: { gsw: "De Export enthaltet Konte und Iistellige, aber nie es Passwort oder s Hauptpasswort.", de: "Der Export enthält Konten und Einstellungen, aber nie ein Passwort oder das Hauptpasswort.", en: "The export contains accounts and settings, but never a password or the master password." },
+  dateHinweis: { gsw: "De Export enthaltet Konte und Iistellige, aber nie es Passwort oder s Master-Passwort.", de: "Der Export enthält Konten und Einstellungen, aber nie ein Passwort oder das Master-Passwort.", en: "The export contains accounts and settings, but never a password or the master password." },
   sicherheit: { gsw: "Sicherheit", de: "Sicherheit", en: "Security" },
   zruggsetzeKnopf: { gsw: "Zruggsetze …", de: "Zurücksetzen …", en: "Reset …" },
   ueber: { gsw: "Über", de: "Über", en: "About" },
@@ -537,9 +561,7 @@ const TX = {
 
   druckTitel: { gsw: "Liste vo de Konte", de: "Liste der Konten", en: "List of accounts" },
   druckStand: { gsw: "Stand: {d} · Mini Rezäpt {v}", de: "Stand: {d} · Mini Rezäpt {v}", en: "As of: {d} · Mini Rezäpt {v}" },
-  druckHinweis: { gsw: "Die Liste enthaltet kei Passwörter. Mit ihre und em Hauptpasswort (gspeicherete Teil + frische Teil, direkt anenand) chasch jedes Passwort neu berechne, z.B. mit de LessPass-App: Site = Websiite, Login = Benutzername, Counter = Zähler, gliichi Gruppe und Längi; Präfix devor und Suffix hine dra vo Hand.",
-    de: "Die Liste enthält keine Passwörter. Mit ihr und dem Hauptpasswort (gespeicherter Teil + frischer Teil, direkt aneinander) kannst du jedes Passwort neu berechnen, z.B. mit der LessPass-App: Site = Website, Login = Benutzername, Counter = Zähler, gleiche Gruppen und Länge; Präfix vorne und Suffix hinten von Hand ergänzen.",
-    en: "This list contains no passwords. With it and your master password (stored part + fresh part, joined directly) you can recompute every password, e.g. with the LessPass app: Site = website, Login = username, Counter = counter, same groups and length; add prefix and suffix by hand." },
+  druckHinweis: { gsw: "Die Liste enthaltet kei Passwörter. Mit ihre und em Master-Passwort (gspeicherete Teil + Ergänzig, direkt anenand) chasch jedes Passwort neu berechne, z.B. mit de LessPass-App: Site = Websiite, Login = Benutzername, Counter = Zähler, gliichi Gruppe und Längi; Präfix devor und Suffix hine dra vo Hand.", de: "Die Liste enthält keine Passwörter. Mit ihr und dem Master-Passwort (gespeicherter Teil + Ergänzung, direkt aneinander) kannst du jedes Passwort neu berechnen, z.B. mit der LessPass-App: Site = Website, Login = Benutzername, Counter = Zähler, gleiche Gruppen und Länge; Präfix vorne und Suffix hinten von Hand ergänzen.", en: "This list contains no passwords. With it and your master password (stored part + add-on, joined directly) you can recompute every password, e.g. with the LessPass app: Site = website, Login = username, Counter = counter, same groups and length; add prefix and suffix by hand." },
   drucke: { gsw: "Drucke", de: "Drucken", en: "Print" },
   alsDateiTeile: { gsw: "Als Datei teile …", de: "Als Datei teilen …", en: "Share as file …" },
   druckTipp: { gsw: "Passiert bim «Drucke» nüt, «Als Datei teile» und dänn im Teile-Menü «Drucken» wähle.", de: "Passiert beim «Drucken» nichts, «Als Datei teilen» wählen und dann im Teilen-Menü «Drucken».", en: "If nothing happens on \"Print\", use \"Share as file\" and choose \"Print\" in the share menu." }
@@ -555,54 +577,591 @@ function T(k, vars) {
 /* ---------- Hilf ---------- */
 const HILF = {
   gsw: [
-    ["Wie d'App funktioniert", `<p>Mini Rezäpt <b>speichert kei Passwörter</b>. Si berechnet jedes Passwort jedes Mal neu us vier Agabe: em <b>Hauptpasswort</b>, de <b>Websiite</b>, em <b>Benutzername</b> und em <b>Zähler</b>. Gliichi Agabe gäbed immer s gliiche Passwort. Gspeicheret sind nume d'Iistellige vo de Konte.</p><p>S Verfahre isch mit LessPass kompatibel. Fallt d'App einisch us, chasch dini Passwörter au mit de LessPass-App berechne.</p>`],
+    ["Wie d'App funktioniert (LessPass)", `<p>Mini Rezäpt <b>speichert kei Passwörter</b>. Si berechnet jedes Passwort jedes Mal neu, nach em Verfahre vo <b>LessPass</b> (<a href="https://www.lesspass.com/" target="_blank" rel="noopener noreferrer">lesspass.com</a>, Open Source).</p><ol><li>Us vier Agabe, em <b>Master-Passwort</b>, de <b>Websiite</b>, em <b>Benutzername</b> und em <b>Zähler</b>, wird mit PBKDF2 (SHA-256, 100'000 Durchgäng) e riesigi Zahl berechnet.</li><li>Us dere Zahl wählt s Verfahre d'Zeiche us de gwählte Gruppe (a-z, A-Z, 0-9, !#%) und i de gwählte Längi. Jedi gwählti Grupp chunnt mindestens eimal vor.</li></ol><ul><li><b>Gliichi Agabe gäbed immer s gliiche Passwort</b>, uf jedem Grät und i jedere LessPass-App, ohni dass öppis gspeicheret oder synchronisiert wird.</li><li><b>Scho e chliini Änderig</b> (eis Zeiche, en andere Zähler) git es ganz anders Passwort.</li><li>Us emne Passwort cha mer <b>weder s Master-Passwort no es anders Passwort zruggrechne</b>. Di 100'000 Durchgäng mached s Durprobiere vo Master-Passwörter sehr langsam.</li><li>Drum: S Master-Passwort isch alles. Vergässe = alli Passwörter weg. Verrate = alli Passwörter berechenbar.</li></ul>`],
+    ["Was d'App zuesätzlich bietet", `<p>Di offiziell LessPass-App berechnet Passwörter. Mini Rezäpt rechnet gliich, macht s aber bequemer und bietet meh:</p><ul><li><b>Präfix und Suffix</b>: fixe Text vor oder hinder em Passwort, für Websiite mit spezielle Regle.</li><li><b>Zwei Passwörter pro Konto</b>, jedes mit eigene Iistellige, z.B. eis fürs Online-Banking und eis für d'Bankcharte.</li><li><b>Konte merke</b>: Websiite, Benutzername, Zähler und Iistellige sind gspeicheret. Du muesch dir nume s Master-Passwort merke.</li><li><b>Master-Passwort i zwei Teil</b>: gspeicherete Teil mit Face ID, churzi Ergänzig zum Tippe.</li><li><b>Face ID</b> bim Entsperre, Aazeige, Kopiere, Export und Drucke.</li><li><b>Automatischi Sperri</b> und <b>Zwüscheablag leere</b> nach iistellbarer Ziit.</li><li><b>Längi ab 4</b> (LessPass ab 5), z.B. für e PIN.</li><li><b>Warnig</b>, wänn e Änderig es anders Passwort git, und Prüefig, dass Passwort 1 und 2 nöd gliich sind.</li><li><b>Suechi</b>, Notiz, «Zletscht bruucht», <b>Standardvorlag</b> für neui Konte.</li><li><b>Sichere</b>: Export und Import, Druckliste für de Tresor, gääle und rote Erinnerigs-Balke.</li><li><b>Offline</b>, kei Server, kei Konto bi emne Aabieter.</li><li><b>Tarnti Startsiite</b> (Rezäpt vom Tag), <b>drei Sprooche</b>, <b>Updates mit Rückfrog</b>.</li><li><b>(i)-Symbol</b> bi jedem Fäld: Erklärig mit Biispil.</li></ul>`],
     ["Erschte Start", `<ol><li>Sprooch wähle.</li><li><b>Face ID iirichte</b>: D'App leit en Schlüssel im iCloud-Schlüsselbund aa. Er schützt dini Date uf em Grät.</li><li>Uf de Startsiite chunnt immer es Rezäpt vom Tag. Mit <b>Rezäpt aaluege</b> und Face ID chunnsch i d'App.</li></ol>`],
-    ["S Hauptpasswort", `<p>S Hauptpasswort isch de einzig Gheimnis. Empfohle: 6 zuefällig gwürfleti Wörter.</p><p>Es cha us zwei Teil bestah: em <b>gspeicherete Teil</b> (i de Iistellige, mit Face ID verschlüsslet) und em <b>frische Teil</b>, wo du nach jedem Entsperre neu iigisch. Beides direkt anenand git s Hauptpasswort.</p><p>Wieso de frisch Teil? Wer din Grätecode kennt, chunnt dur Face ID dur. Ohni de frisch Teil berechnet er aber nume falschi Passwörter. D'App merkt nöd, ob de frisch Teil stimmt: Bimene Tippfähler git s es falsches Passwort, d'Websiite lehnt s ab, und du tippsch nomal.</p>`],
-    ["Neus Konto aalege", `<p>Unde rächts uf <b>+</b> und dänn <b>Neus Konto</b>.</p><ul><li><b>Name</b>: frei wählbar, nume für d'Liste.</li><li><b>Websiite</b>: z.B. <i>ubs.com</i>, immer gliich schriibe (wird automatisch chli gschribe).</li><li><b>Benutzername</b>: wie bi de Websiite; wänn s keine git, en feste Platzhalter wie «-».</li><li><b>Zähler</b>: normalerwiis 1.</li><li><b>Passwort 1</b>: Gruppe (a-z, A-Z, 0-9, !#%) und Längi wähle.</li><li><b>Passwort 2</b> (optional): zum Biispil nume Zahle. Bim Kopiere wird alles zäme kopiert.</li><li><b>Präfix / Suffix</b> (optional): fixe Text devor oder hine dra, z.B. wänn e Websiite es bestimmts Zeiche verlangt.</li><li><b>Notiz</b>: nüt Gheims.</li></ul>`],
-    ["Passwort aazeige oder kopiere", `<p>Im Konto <b>aazeige</b> oder <b>kopiere</b> tippe. Bim erschte Mal nach em Entsperre fragt d'App de frisch Teil ab, dänn chunnt Face ID.</p><ul><li><b>aazeige</b>: s Passwort erschiint i Viererblöck und wird nach de iigstellte Ziit versteckt.</li><li><b>kopiere</b>: Präfix + Passwort 1 + Suffix + (Passwort 2) chunnt i d'Zwüscheablag und wird nach de iigstellte Ziit gleert. Au bim Schliesse vom Konto wird d'Zwüscheablag gleert.</li></ul><p>Tipp: Für wichtigi Konte lieber aazeige und abtippe. iOS cha d'Zwüscheablag au uf dini andere Apple-Grät übertrage.</p>`],
+    ["S Master-Passwort", `<p>S Master-Passwort isch s einzig Gheimnis. Idealerwiis bestaht s us <b>7 zuefällige Wörter ohni Zämehang</b>.</p><p>Es cha us zwei Teil bestah: em <b>gspeicherete Teil</b> (i de Iistellige, mit Face ID verschlüsslet) und de <b>Ergänzig</b>, wo du nach jedem Entsperre neu iigisch. Si wird nume bis zum Sperre gspeicheret. Beides direkt anenand git s Master-Passwort.</p><p>Wieso d'Ergänzig? Wer din Grätecode kännt, chunnt a Face ID verbii. Ohni d'Ergänzig berechnet er aber nume falschi Passwörter. D'App merkt nöd, öb d'Ergänzig stimmt: Bimene Tippfähler gits es falsches Passwort, d'Websiite lehnt s ab, und du tippsch nomal.</p>`],
+    ["Neus Konto aalege", `<p>Unde rächts uf <b>+</b> und dänn <b>Neus Konto</b>. Bi jedem Fäld erklärt s <b>(i)</b>, was gmeint isch.</p><ul><li><b>Name</b>: frei wählbar, nume für d'Liste.</li><li><b>Websiite</b>: z.B. <i>ubs.com</i>, immer gliich schriibe.</li><li><b>Benutzername</b>: wie bi de Websiite; wänn s keine git, en feste Platzhalter wie «-».</li><li><b>Zähler</b>: normalerwiis 1.</li><li><b>Passwort 1</b>: Gruppe und Längi wähle.</li><li><b>Passwort 2</b> (optional): es zweits Passwort mit eigene Iistellige.</li><li><b>Präfix / Suffix</b> (optional): fixe Text devor oder hine dra.</li><li><b>Notiz</b>: nüt Gheims.</li></ul>`],
+    ["Passwort aazeige oder kopiere", `<p>Im Konto <b>aazeige</b> oder <b>kopiere</b> tippe. Bim erschte Mal nach em Entsperre fragt d'App d'Ergänzig ab, dänn chunnt Face ID.</p><ul><li><b>aazeige</b>: Passwort 1 und 2 erschiined tränt i Viererblöck und werded nach de iigstellte Ziit versteckt.</li><li><b>kopiere</b>: Präfix + Passwort 1 + Suffix, dänn Präfix + Passwort 2 + Suffix, chunnt i d'Zwüscheablag und wird nach de iigstellte Ziit gleert. Au bim Schliesse vom Konto wird d'Zwüscheablag gleert.</li></ul><p>Tipp: Für wichtigi Konte lieber aazeige und abtippe. iOS cha d'Zwüscheablag au uf dini andere Apple-Grät übertrage.</p>`],
     ["Bestehends Konto übernäh", `<ol><li>Konto i de App aalege.</li><li>Uf de Websiite iilogge und «Passwort ändere» wähle.</li><li>S neui Passwort us de App kopiere und dört iisetze.</li></ol>`],
     ["Passwort wächsle", `<p>Im Konto <b>Bearbeite</b> (Stift unde rächts), de <b>Zähler um 1 erhöhe</b> und speichere. Dänn s neui Passwort uf de Websiite setze. D'App warnt, wänn e Änderig es anders Passwort git.</p>`],
     ["Sueche, bearbeite, lösche", `<ul><li><b>Sueche</b>: Fäld obe i de Liste, findet Teil vom Name oder vo de Websiite.</li><li><b>Bearbeite</b>: Stift unde rächts im Konto.</li><li><b>Lösche</b>: Abfallchübel unde links im Konto. Rückgängig nume mit emne Import.</li></ul>`],
-    ["Sichere: Export, Import, Liste", `<p>De <b>gääl Balke</b> obe zeigt nöd exportierti Änderige, de <b>rot</b> Balke bedütet: sit über 7 Täg.</p><ul><li><b>Export</b> (Iistellige > Date): Datei in iCloud Drive oder uf en USB-Stick, oder als Text kopiere.</li><li><b>Import</b> (+ unde rächts): «ergänze» füegt Konte dezue, doppleti Näme kriegt es Datum; «alles ersetze» ersetzt alli Konte.</li><li><b>Liste drucke</b> (Iistellige > Date): lesbari Liste für de Tresor. Mit ihre und em Hauptpasswort chasch alles au ohni App neu berechne.</li></ul>`],
-    ["Zweits Grät (z.B. iPad)", `<ol><li>Gliichi Adresse i Safari uftue, «Zum Home-Bildschirm».</li><li><b>Vorhandene Schlüssel bruuche</b>.</li><li>Über + > Import de Export vom erschte Grät lade.</li><li>Gspeicherete Teil uf dem Grät neu speichere (falls bruucht).</li></ol>`],
-    ["Sperre und Sicherheit", `<ul><li>D'App sperrt sich, sobald sie im Hintergrund isch, und nach 2 Minute ohni Bruuch. De frisch Teil isch dänn glöscht.</li><li><b>Türe</b> unde links: sofort sperre.</li><li>Face ID schützt s Entsperre, s Aazeige, s Kopiere und de Export. Klappt Face ID nöd, bietet iOS de Grätecode aa.</li></ul>`],
-    ["Iistellige", `<ul><li><b>Hauptpasswort</b>: gspeicherete Teil speichere, teilwiis aazeige oder lösche.</li><li><b>Sprooch</b>, <b>Ziite</b> fürs Aazeige und d'Zwüscheablag.</li><li><b>Standardvorlag</b> für neui Konte.</li><li><b>Date</b>: Export, Import, Liste drucke.</li><li><b>Zruggsetze</b>: alles uf em Grät lösche.</li></ul>`],
-    ["Updates", `<ul><li>D'App prüeft bi jedem Start und bi jeder Rückkehr, ob s e neui Version git (bruucht Internet).</li><li>Isch eini da, chunnt obe i de Konteliste <b>«Neui Version … bereit»</b>. Tippe, dänn «Jetzt lade» oder «Spöter».</li><li>Nach em Lade isch d'App gsperrt. Dini Date bliibed.</li><li>Under Zahnrad &gt; Über: <b>«Nach Update sueche»</b>.</li><li><b>Update, wo du nöd sälber ufeglade hesch?</b> «Spöter» wähle und s GitHub-Konto prüefe.</li></ul>`],
-    ["Notfall", `<ul><li><b>Entsperre gaht nümm</b>: App vom Home-Bildschirm lösche, Adresse neu uftue, Face ID iirichte und de Export importiere.</li><li><b>App nöd verfüegbar</b>: Passwörter mit de LessPass-App berechne (Site = Websiite, Login = Benutzername, Counter = Zähler, gliichi Gruppe und Längi, Präfix und Suffix vo Hand). Längi 4 gaht dört nöd.</li><li><b>Hauptpasswort vergässe</b>: Es git kei Wiederherstellig. Darum s Hauptpasswort uf Papier im Tresor ufbewahre.</li></ul>`]
+    ["Sichere: Export, Import, Liste", `<p>De <b>gääl Balke</b> obe zeigt nöd exportierti Änderige, de <b>rot</b> Balke bedütet: sit über 7 Täg.</p><ul><li><b>Export</b> (Iistellige > Date): Datei in iCloud Drive oder uf en USB-Stick, oder als Text kopiere.</li><li><b>Import</b> (+ unde rächts): «ergänze» füegt Konte dezue, doppleti Näme chömed es Datum über; «alles ersetze» ersetzt alli Konte.</li><li><b>Liste drucke</b> (Iistellige > Date): lesbari Liste für de Tresor. Mit ihre und em Master-Passwort chasch alles au ohni App neu berechne.</li></ul>`],
+    ["Zweits Grät (z.B. iPad)", `<ol><li>Gliichi Adrässe i Safari uftue, «Zum Home-Bildschirm».</li><li><b>Vorhandene Schlüssel bruuche</b>.</li><li>Über + > Import de Export vom erschte Grät lade.</li><li>Gspeicherete Teil uf dem Grät neu speichere (falls bruucht).</li></ol>`],
+    ["Sperre und Sicherheit", `<ul><li>D'App sperrt sich, sobald sie im Hintergrund isch, und nach 2 Minute ohni Bruuch. D'Ergänzig isch dänn glöscht.</li><li><b>Türe</b> unde links: sofort sperre.</li><li>Face ID schützt s Entsperre, s Aazeige, s Kopiere, de Export und s Drucke. Klappt Face ID nöd, bietet iOS de Grätecode aa.</li></ul>`],
+    ["Iistellige", `<ul><li><b>Master-Passwort</b>: gspeicherete Teil speichere, teilwiis aazeige (Aafang und Änd) oder lösche.</li><li><b>Sprooch</b>, <b>Ziite</b> fürs Aazeige und d'Zwüscheablag.</li><li><b>Standardvorlag</b> für neui Konte.</li><li><b>Date</b>: Export, Import, Liste drucke.</li><li><b>Zruggsetze</b>: alles uf em Grät lösche.</li></ul>`],
+    ["Updates", `<ul><li>D'App prüeft bi jedem Start und bi jeder Rückkehr, öb s e neui Version git (bruucht Internet).</li><li>Isch eini da, chunnt obe i de Konteliste <b>«Neui Version … bereit»</b>. Tippe, dänn «Jetzt lade» oder «Spöter».</li><li>Nach em Lade isch d'App gsperrt. Dini Date bliibed.</li><li>Under Zahnrad &gt; Über: <b>«Nach Update sueche»</b>.</li><li><b>Update, wo du nöd sälber ufeglade hesch?</b> «Spöter» wähle und s GitHub-Konto prüefe.</li></ul>`],
+    ["Notfall", `<ul><li><b>Entsperre gaht nümm</b>: App vom Home-Bildschirm lösche, Adrässe neu uftue, Face ID iirichte und de Export importiere.</li><li><b>App nöd verfüegbar</b>: Passwörter mit de LessPass-App oder uf <a href="https://www.lesspass.com/" target="_blank" rel="noopener noreferrer">lesspass.com</a> berechne (Site = Websiite, Login = Benutzername, Master Password = ganzes Master-Passwort, Counter = Zähler, gliichi Gruppe und Längi, Präfix und Suffix vo Hand). Längi 4 gaht dört nöd.</li><li><b>Master-Passwort vergässe</b>: Es git kei Wiederherstellig. Drum s Master-Passwort uf Papier im Tresor ufbewahre.</li></ul>`]
   ],
   de: [
-    ["So funktioniert die App", `<p>Mini Rezäpt <b>speichert keine Passwörter</b>. Sie berechnet jedes Passwort jedes Mal neu aus vier Angaben: dem <b>Hauptpasswort</b>, der <b>Website</b>, dem <b>Benutzernamen</b> und dem <b>Zähler</b>. Gleiche Angaben ergeben immer dasselbe Passwort. Gespeichert sind nur die Einstellungen der Konten.</p><p>Das Verfahren ist mit LessPass kompatibel. Fällt die App einmal aus, kannst du deine Passwörter auch mit der LessPass-App berechnen.</p>`],
+    ["So funktioniert die App (LessPass)", `<p>Mini Rezäpt <b>speichert keine Passwörter</b>. Sie berechnet jedes Passwort jedes Mal neu, nach dem Verfahren von <b>LessPass</b> (<a href="https://www.lesspass.com/" target="_blank" rel="noopener noreferrer">lesspass.com</a>, Open Source).</p><ol><li>Aus vier Angaben, dem <b>Master-Passwort</b>, der <b>Website</b>, dem <b>Benutzernamen</b> und dem <b>Zähler</b>, wird mit PBKDF2 (SHA-256, 100'000 Durchläufe) eine riesige Zahl berechnet.</li><li>Aus dieser Zahl wählt das Verfahren die Zeichen aus den gewählten Gruppen (a-z, A-Z, 0-9, !#%) und in der gewählten Länge. Jede gewählte Gruppe kommt mindestens einmal vor.</li></ol><ul><li><b>Gleiche Angaben ergeben immer dasselbe Passwort</b>, auf jedem Gerät und in jeder LessPass-App, ohne dass etwas gespeichert oder synchronisiert wird.</li><li><b>Schon eine kleine Änderung</b> (ein Zeichen, ein anderer Zähler) ergibt ein völlig anderes Passwort.</li><li>Aus einem Passwort lässt sich <b>weder das Master-Passwort noch ein anderes Passwort zurückrechnen</b>. Die 100'000 Durchläufe machen das Durchprobieren von Master-Passwörtern sehr langsam.</li><li>Darum: Das Master-Passwort ist alles. Vergessen = alle Passwörter weg. Verraten = alle Passwörter berechenbar.</li></ul>`],
+    ["Was die App zusätzlich bietet", `<p>Die offizielle LessPass-App berechnet Passwörter. Mini Rezäpt rechnet gleich, macht es aber bequemer und bietet mehr:</p><ul><li><b>Präfix und Suffix</b>: fester Text vor oder hinter dem Passwort, für Websites mit besonderen Regeln.</li><li><b>Zwei Passwörter pro Konto</b>, jedes mit eigenen Einstellungen, z.B. eines für das Online-Banking und eines für die Bankkarte.</li><li><b>Konten merken</b>: Website, Benutzername, Zähler und Einstellungen sind gespeichert. Du musst dir nur das Master-Passwort merken.</li><li><b>Master-Passwort in zwei Teilen</b>: gespeicherter Teil mit Face ID, kurze Ergänzung zum Tippen.</li><li><b>Face ID</b> beim Entsperren, Anzeigen, Kopieren, Export und Drucken.</li><li><b>Automatische Sperre</b> und <b>Leeren der Zwischenablage</b> nach einstellbarer Zeit.</li><li><b>Länge ab 4</b> (LessPass ab 5), z.B. für eine PIN.</li><li><b>Warnung</b>, wenn eine Änderung ein anderes Passwort ergibt, und Prüfung, dass Passwort 1 und 2 nicht gleich sind.</li><li><b>Suche</b>, Notiz, «Zuletzt verwendet», <b>Standardvorlage</b> für neue Konten.</li><li><b>Sichern</b>: Export und Import, Druckliste für den Tresor, gelbe und rote Erinnerungsbalken.</li><li><b>Offline</b>, kein Server, kein Konto bei einem Anbieter.</li><li><b>Getarnte Startseite</b> (Rezept des Tages), <b>drei Sprachen</b>, <b>Updates mit Rückfrage</b>.</li><li><b>(i)-Symbol</b> bei jedem Feld: Erklärung mit Beispiel.</li></ul>`],
     ["Erster Start", `<ol><li>Sprache wählen.</li><li><b>Face ID einrichten</b>: Die App legt einen Schlüssel im iCloud-Schlüsselbund an. Er schützt deine Daten auf dem Gerät.</li><li>Auf der Startseite erscheint immer ein Rezept des Tages. Mit <b>Rezäpt aaluege</b> und Face ID kommst du in die App.</li></ol>`],
-    ["Das Hauptpasswort", `<p>Das Hauptpasswort ist das einzige Geheimnis. Empfohlen: 6 zufällig gewürfelte Wörter.</p><p>Es kann aus zwei Teilen bestehen: dem <b>gespeicherten Teil</b> (in den Einstellungen, mit Face ID verschlüsselt) und dem <b>frischen Teil</b>, den du nach jedem Entsperren neu eingibst. Beides direkt aneinander ergibt das Hauptpasswort.</p><p>Warum der frische Teil? Wer deinen Gerätecode kennt, kommt an Face ID vorbei. Ohne den frischen Teil berechnet er aber nur falsche Passwörter. Die App merkt nicht, ob der frische Teil stimmt: Bei einem Tippfehler entsteht ein falsches Passwort, die Website lehnt es ab, und du tippst nochmals.</p>`],
-    ["Neues Konto anlegen", `<p>Unten rechts auf <b>+</b> und dann <b>Neues Konto</b>.</p><ul><li><b>Name</b>: frei wählbar, nur für die Liste.</li><li><b>Website</b>: z.B. <i>ubs.com</i>, immer gleich schreiben (wird automatisch kleingeschrieben).</li><li><b>Benutzername</b>: wie bei der Website; gibt es keinen, einen festen Platzhalter wie «-».</li><li><b>Zähler</b>: normalerweise 1.</li><li><b>Passwort 1</b>: Gruppen (a-z, A-Z, 0-9, !#%) und Länge wählen.</li><li><b>Passwort 2</b> (optional): zum Beispiel nur Ziffern. Beim Kopieren wird alles zusammen kopiert.</li><li><b>Präfix / Suffix</b> (optional): fester Text vorne oder hinten, z.B. wenn eine Website ein bestimmtes Zeichen verlangt.</li><li><b>Notiz</b>: nichts Geheimes.</li></ul>`],
-    ["Passwort anzeigen oder kopieren", `<p>Im Konto <b>anzeigen</b> oder <b>kopieren</b> tippen. Beim ersten Mal nach dem Entsperren fragt die App den frischen Teil ab, dann folgt Face ID.</p><ul><li><b>anzeigen</b>: Das Passwort erscheint in Viererblöcken und wird nach der eingestellten Zeit verborgen.</li><li><b>kopieren</b>: Präfix + Passwort 1 + Suffix + (Passwort 2) kommt in die Zwischenablage und wird nach der eingestellten Zeit geleert. Auch beim Schliessen des Kontos wird die Zwischenablage geleert.</li></ul><p>Tipp: Für wichtige Konten lieber anzeigen und abtippen. iOS kann die Zwischenablage auch auf deine anderen Apple-Geräte übertragen.</p>`],
+    ["Das Master-Passwort", `<p>Das Master-Passwort ist das einzige Geheimnis. Idealerweise besteht es aus <b>7 zufälligen Wörtern ohne Zusammenhang</b>.</p><p>Es kann aus zwei Teilen bestehen: dem <b>gespeicherten Teil</b> (in den Einstellungen, mit Face ID verschlüsselt) und der <b>Ergänzung</b>, die du nach jedem Entsperren neu eingibst. Sie wird nur bis zum Sperren gespeichert. Beides direkt aneinander ergibt das Master-Passwort.</p><p>Warum die Ergänzung? Wer deinen Gerätecode kennt, kommt an Face ID vorbei. Ohne die Ergänzung berechnet er aber nur falsche Passwörter. Die App merkt nicht, ob die Ergänzung stimmt: Bei einem Tippfehler entsteht ein falsches Passwort, die Website lehnt es ab, und du tippst nochmals.</p>`],
+    ["Neues Konto anlegen", `<p>Unten rechts auf <b>+</b> und dann <b>Neues Konto</b>. Bei jedem Feld erklärt das <b>(i)</b>, was gemeint ist.</p><ul><li><b>Name</b>: frei wählbar, nur für die Liste.</li><li><b>Website</b>: z.B. <i>ubs.com</i>, immer gleich schreiben.</li><li><b>Benutzername</b>: wie bei der Website; gibt es keinen, einen festen Platzhalter wie «-».</li><li><b>Zähler</b>: normalerweise 1.</li><li><b>Passwort 1</b>: Gruppen und Länge wählen.</li><li><b>Passwort 2</b> (optional): ein zweites Passwort mit eigenen Einstellungen.</li><li><b>Präfix / Suffix</b> (optional): fester Text vorne oder hinten.</li><li><b>Notiz</b>: nichts Geheimes.</li></ul>`],
+    ["Passwort anzeigen oder kopieren", `<p>Im Konto <b>anzeigen</b> oder <b>kopieren</b> tippen. Beim ersten Mal nach dem Entsperren fragt die App die Ergänzung ab, dann folgt Face ID.</p><ul><li><b>anzeigen</b>: Passwort 1 und 2 erscheinen getrennt in Viererblöcken und werden nach der eingestellten Zeit verborgen.</li><li><b>kopieren</b>: Präfix + Passwort 1 + Suffix, dann Präfix + Passwort 2 + Suffix, kommt in die Zwischenablage und wird nach der eingestellten Zeit geleert. Auch beim Schliessen des Kontos wird die Zwischenablage geleert.</li></ul><p>Tipp: Für wichtige Konten lieber anzeigen und abtippen. iOS kann die Zwischenablage auch auf deine anderen Apple-Geräte übertragen.</p>`],
     ["Bestehendes Konto übernehmen", `<ol><li>Konto in der App anlegen.</li><li>Auf der Website anmelden und «Passwort ändern» wählen.</li><li>Das neue Passwort aus der App kopieren und dort einsetzen.</li></ol>`],
     ["Passwort wechseln", `<p>Im Konto <b>Bearbeiten</b> (Stift unten rechts), den <b>Zähler um 1 erhöhen</b> und speichern. Dann das neue Passwort auf der Website setzen. Die App warnt, wenn eine Änderung ein anderes Passwort ergibt.</p>`],
     ["Suchen, bearbeiten, löschen", `<ul><li><b>Suchen</b>: Feld oben in der Liste, findet Teile des Namens oder der Website.</li><li><b>Bearbeiten</b>: Stift unten rechts im Konto.</li><li><b>Löschen</b>: Papierkorb unten links im Konto. Rückgängig nur mit einem Import.</li></ul>`],
-    ["Sichern: Export, Import, Liste", `<p>Der <b>gelbe Balken</b> oben zeigt nicht exportierte Änderungen, der <b>rote</b> Balken bedeutet: seit über 7 Tagen.</p><ul><li><b>Export</b> (Einstellungen > Daten): Datei in iCloud Drive oder auf einen USB-Stick, oder als Text kopieren.</li><li><b>Import</b> (+ unten rechts): «ergänzen» fügt Konten hinzu, doppelte Namen erhalten ein Datum; «alles ersetzen» ersetzt alle Konten.</li><li><b>Liste drucken</b> (Einstellungen > Daten): lesbare Liste für den Tresor. Mit ihr und dem Hauptpasswort kannst du alles auch ohne App neu berechnen.</li></ul>`],
+    ["Sichern: Export, Import, Liste", `<p>Der <b>gelbe Balken</b> oben zeigt nicht exportierte Änderungen, der <b>rote</b> Balken bedeutet: seit über 7 Tagen.</p><ul><li><b>Export</b> (Einstellungen > Daten): Datei in iCloud Drive oder auf einen USB-Stick, oder als Text kopieren.</li><li><b>Import</b> (+ unten rechts): «ergänzen» fügt Konten hinzu, doppelte Namen erhalten ein Datum; «alles ersetzen» ersetzt alle Konten.</li><li><b>Liste drucken</b> (Einstellungen > Daten): lesbare Liste für den Tresor. Mit ihr und dem Master-Passwort kannst du alles auch ohne App neu berechnen.</li></ul>`],
     ["Zweites Gerät (z.B. iPad)", `<ol><li>Gleiche Adresse in Safari öffnen, «Zum Home-Bildschirm».</li><li><b>Vorhandenen Schlüssel verwenden</b>.</li><li>Über + > Import den Export vom ersten Gerät laden.</li><li>Gespeicherten Teil auf diesem Gerät neu speichern (falls verwendet).</li></ol>`],
-    ["Sperren und Sicherheit", `<ul><li>Die App sperrt sich, sobald sie im Hintergrund ist, und nach 2 Minuten ohne Benutzung. Der frische Teil ist dann gelöscht.</li><li><b>Tür</b> unten links: sofort sperren.</li><li>Face ID schützt Entsperren, Anzeigen, Kopieren und Export. Klappt Face ID nicht, bietet iOS den Gerätecode an.</li></ul>`],
-    ["Einstellungen", `<ul><li><b>Hauptpasswort</b>: gespeicherten Teil speichern, teilweise anzeigen oder löschen.</li><li><b>Sprache</b>, <b>Zeiten</b> für Anzeige und Zwischenablage.</li><li><b>Standardvorlage</b> für neue Konten.</li><li><b>Daten</b>: Export, Import, Liste drucken.</li><li><b>Zurücksetzen</b>: alles auf dem Gerät löschen.</li></ul>`],
+    ["Sperren und Sicherheit", `<ul><li>Die App sperrt sich, sobald sie im Hintergrund ist, und nach 2 Minuten ohne Benutzung. Die Ergänzung ist dann gelöscht.</li><li><b>Tür</b> unten links: sofort sperren.</li><li>Face ID schützt Entsperren, Anzeigen, Kopieren, Export und Drucken. Klappt Face ID nicht, bietet iOS den Gerätecode an.</li></ul>`],
+    ["Einstellungen", `<ul><li><b>Master-Passwort</b>: gespeicherten Teil speichern, teilweise anzeigen (Anfang und Ende) oder löschen.</li><li><b>Sprache</b>, <b>Zeiten</b> für Anzeige und Zwischenablage.</li><li><b>Standardvorlage</b> für neue Konten.</li><li><b>Daten</b>: Export, Import, Liste drucken.</li><li><b>Zurücksetzen</b>: alles auf dem Gerät löschen.</li></ul>`],
     ["Updates", `<ul><li>Die App prüft bei jedem Start und bei jeder Rückkehr, ob es eine neue Version gibt (braucht Internet).</li><li>Ist eine da, erscheint oben in der Kontoliste <b>«Neue Version … bereit»</b>. Tippen, dann «Jetzt laden» oder «Später».</li><li>Nach dem Laden ist die App gesperrt. Deine Daten bleiben.</li><li>Unter Zahnrad &gt; Über: <b>«Nach Update suchen»</b>.</li><li><b>Update, das du nicht selbst hochgeladen hast?</b> «Später» wählen und das GitHub-Konto prüfen.</li></ul>`],
-    ["Notfall", `<ul><li><b>Entsperren geht nicht mehr</b>: App vom Home-Bildschirm löschen, Adresse neu öffnen, Face ID einrichten und den Export importieren.</li><li><b>App nicht verfügbar</b>: Passwörter mit der LessPass-App berechnen (Site = Website, Login = Benutzername, Counter = Zähler, gleiche Gruppen und Länge, Präfix und Suffix von Hand). Länge 4 geht dort nicht.</li><li><b>Hauptpasswort vergessen</b>: Es gibt keine Wiederherstellung. Darum das Hauptpasswort auf Papier im Tresor aufbewahren.</li></ul>`]
+    ["Notfall", `<ul><li><b>Entsperren geht nicht mehr</b>: App vom Home-Bildschirm löschen, Adresse neu öffnen, Face ID einrichten und den Export importieren.</li><li><b>App nicht verfügbar</b>: Passwörter mit der LessPass-App oder auf <a href="https://www.lesspass.com/" target="_blank" rel="noopener noreferrer">lesspass.com</a> berechnen (Site = Website, Login = Benutzername, Master Password = ganzes Master-Passwort, Counter = Zähler, gleiche Gruppen und Länge, Präfix und Suffix von Hand). Länge 4 geht dort nicht.</li><li><b>Master-Passwort vergessen</b>: Es gibt keine Wiederherstellung. Darum das Master-Passwort auf Papier im Tresor aufbewahren.</li></ul>`]
   ],
   en: [
-    ["How the app works", `<p>Mini Rezäpt <b>does not store passwords</b>. It recomputes every password each time from four inputs: your <b>master password</b>, the <b>website</b>, the <b>username</b> and the <b>counter</b>. The same inputs always produce the same password. Only the account settings are stored.</p><p>The method is compatible with LessPass. If the app ever fails, you can compute your passwords with the LessPass app.</p>`],
+    ["How the app works (LessPass)", `<p>Mini Rezäpt <b>does not store passwords</b>. It recomputes every password each time, using the method of <b>LessPass</b> (<a href="https://www.lesspass.com/" target="_blank" rel="noopener noreferrer">lesspass.com</a>, open source).</p><ol><li>From four inputs, your <b>master password</b>, the <b>website</b>, the <b>username</b> and the <b>counter</b>, PBKDF2 (SHA-256, 100,000 rounds) computes a huge number.</li><li>From this number the method picks the characters from the selected groups (a-z, A-Z, 0-9, !#%) in the selected length. Every selected group appears at least once.</li></ol><ul><li><b>The same inputs always give the same password</b>, on every device and in every LessPass app, without storing or syncing anything.</li><li><b>Even a small change</b> (one character, another counter) gives a completely different password.</li><li>From a password you can compute <b>neither the master password nor any other password</b>. The 100,000 rounds make guessing master passwords very slow.</li><li>So: the master password is everything. Forgotten = all passwords gone. Revealed = all passwords computable.</li></ul>`],
+    ["What this app adds", `<p>The official LessPass app computes passwords. Mini Rezäpt computes them the same way, but is more convenient and offers more:</p><ul><li><b>Prefix and suffix</b>: fixed text before or after the password, for websites with special rules.</li><li><b>Two passwords per account</b>, each with its own settings, e.g. one for online banking and one for the bank card.</li><li><b>Remembers accounts</b>: website, username, counter and settings are stored. You only need to remember the master password.</li><li><b>Master password in two parts</b>: stored part protected by Face ID, short add-on to type.</li><li><b>Face ID</b> for unlocking, showing, copying, export and printing.</li><li><b>Automatic lock</b> and <b>clipboard clearing</b> after an adjustable time.</li><li><b>Length from 4</b> (LessPass from 5), e.g. for a PIN.</li><li><b>Warning</b> when a change produces a different password, and a check that password 1 and 2 differ.</li><li><b>Search</b>, note, “last used”, <b>default template</b> for new accounts.</li><li><b>Backup</b>: export and import, printed list for your safe, yellow and red reminder bars.</li><li><b>Offline</b>, no server, no account with a provider.</li><li><b>Disguised start page</b> (recipe of the day), <b>three languages</b>, <b>updates with confirmation</b>.</li><li><b>(i) symbol</b> at every field: explanation with an example.</li></ul>`],
     ["First start", `<ol><li>Choose a language.</li><li><b>Set up Face ID</b>: the app creates a key in iCloud Keychain that protects your data on the device.</li><li>The start page always shows a recipe of the day. Tap <b>Rezäpt aaluege</b> and use Face ID to enter the app.</li></ol>`],
-    ["The master password", `<p>The master password is the only secret. Recommended: 6 randomly rolled words.</p><p>It can consist of two parts: the <b>stored part</b> (in the settings, encrypted with Face ID) and the <b>fresh part</b>, which you enter again after every unlock. Both joined directly form the master password.</p><p>Why a fresh part? Someone who knows your device passcode can get past Face ID. Without the fresh part, however, they only compute wrong passwords. The app cannot tell whether the fresh part is right: a typo produces a wrong password, the website rejects it, and you type again.</p>`],
-    ["Add an account", `<p>Tap <b>+</b> at the bottom right, then <b>New account</b>.</p><ul><li><b>Name</b>: anything you like, only shown in the list.</li><li><b>Website</b>: e.g. <i>ubs.com</i>, always spelled the same (converted to lower case automatically).</li><li><b>Username</b>: as used on the website; if there is none, a fixed placeholder such as "-".</li><li><b>Counter</b>: usually 1.</li><li><b>Password 1</b>: choose groups (a-z, A-Z, 0-9, !#%) and length.</li><li><b>Password 2</b> (optional): for example digits only. Copy puts everything together.</li><li><b>Prefix / suffix</b> (optional): fixed text in front or at the end, e.g. when a website requires a specific character.</li><li><b>Note</b>: nothing secret.</li></ul>`],
-    ["Show or copy a password", `<p>In an account, tap <b>show</b> or <b>copy</b>. The first time after unlocking, the app asks for the fresh part, then Face ID.</p><ul><li><b>show</b>: the password appears in blocks of four and is hidden after the set time.</li><li><b>copy</b>: prefix + password 1 + suffix + (password 2) goes to the clipboard, which is cleared after the set time. Closing the account clears the clipboard too.</li></ul><p>Tip: for important accounts, prefer show and type. iOS may transfer the clipboard to your other Apple devices.</p>`],
+    ["The master password", `<p>The master password is the only secret. Ideally it consists of <b>7 random, unrelated words</b>.</p><p>It can consist of two parts: the <b>stored part</b> (in the settings, encrypted with Face ID) and the <b>add-on</b>, which you enter again after every unlock. The add-on is kept only until the app locks. Both joined directly form the master password.</p><p>Why an add-on? Someone who knows your device passcode can get past Face ID. Without the add-on, however, they only compute wrong passwords. The app cannot tell whether the add-on is right: a typo produces a wrong password, the website rejects it, and you type again.</p>`],
+    ["Add an account", `<p>Tap <b>+</b> at the bottom right, then <b>New account</b>. At every field, the <b>(i)</b> explains what is meant.</p><ul><li><b>Name</b>: anything you like, only shown in the list.</li><li><b>Website</b>: e.g. <i>ubs.com</i>, always spelled the same.</li><li><b>Username</b>: as used on the website; if there is none, a fixed placeholder such as "-".</li><li><b>Counter</b>: usually 1.</li><li><b>Password 1</b>: choose groups and length.</li><li><b>Password 2</b> (optional): a second password with its own settings.</li><li><b>Prefix / suffix</b> (optional): fixed text in front or at the end.</li><li><b>Note</b>: nothing secret.</li></ul>`],
+    ["Show or copy a password", `<p>In an account, tap <b>show</b> or <b>copy</b>. The first time after unlocking, the app asks for the add-on, then Face ID.</p><ul><li><b>show</b>: password 1 and 2 appear separately in blocks of four and are hidden after the set time.</li><li><b>copy</b>: prefix + password 1 + suffix, then prefix + password 2 + suffix, goes to the clipboard, which is cleared after the set time. Closing the account clears the clipboard too.</li></ul><p>Tip: for important accounts, prefer show and type. iOS may transfer the clipboard to your other Apple devices.</p>`],
     ["Take over an existing account", `<ol><li>Add the account in the app.</li><li>Sign in on the website and choose "change password".</li><li>Copy the new password from the app and paste it there.</li></ol>`],
     ["Change a password", `<p>In the account, tap <b>Edit</b> (pencil at the bottom right), <b>increase the counter by 1</b> and save. Then set the new password on the website. The app warns you when a change produces a different password.</p>`],
     ["Search, edit, delete", `<ul><li><b>Search</b>: field at the top of the list, finds parts of the name or website.</li><li><b>Edit</b>: pencil at the bottom right of an account.</li><li><b>Delete</b>: bin at the bottom left of an account. Can only be undone by an import.</li></ul>`],
     ["Back up: export, import, list", `<p>The <b>yellow bar</b> at the top shows changes that have not been exported, the <b>red</b> bar means: for more than 7 days.</p><ul><li><b>Export</b> (Settings > Data): file to iCloud Drive or a USB stick, or copy as text.</li><li><b>Import</b> (+ at the bottom right): "add" appends accounts, duplicate names get a date; "replace all" replaces all accounts.</li><li><b>Print list</b> (Settings > Data): readable list for your safe. With it and your master password you can recompute everything without the app.</li></ul>`],
     ["Second device (e.g. iPad)", `<ol><li>Open the same address in Safari, "Add to Home Screen".</li><li><b>Use existing key</b>.</li><li>Load the export from the first device via + > Import.</li><li>Store the stored part on this device again (if used).</li></ol>`],
-    ["Locking and security", `<ul><li>The app locks as soon as it goes to the background and after 2 minutes without use. The fresh part is then cleared.</li><li><b>Door</b> at the bottom left: lock immediately.</li><li>Face ID protects unlocking, showing, copying and export. If Face ID fails, iOS offers the device passcode.</li></ul>`],
-    ["Settings", `<ul><li><b>Master password</b>: store, partially show or delete the stored part.</li><li><b>Language</b>, <b>times</b> for showing and the clipboard.</li><li><b>Default template</b> for new accounts.</li><li><b>Data</b>: export, import, print list.</li><li><b>Reset</b>: delete everything on this device.</li></ul>`],
+    ["Locking and security", `<ul><li>The app locks as soon as it goes to the background and after 2 minutes without use. The add-on is then cleared.</li><li><b>Door</b> at the bottom left: lock immediately.</li><li>Face ID protects unlocking, showing, copying, export and printing. If Face ID fails, iOS offers the device passcode.</li></ul>`],
+    ["Settings", `<ul><li><b>Master password</b>: store, partially show (beginning and end) or delete the stored part.</li><li><b>Language</b>, <b>times</b> for showing and the clipboard.</li><li><b>Default template</b> for new accounts.</li><li><b>Data</b>: export, import, print list.</li><li><b>Reset</b>: delete everything on this device.</li></ul>`],
     ["Updates", `<ul><li>The app checks for a new version every time it starts or you return to it (needs internet).</li><li>If there is one, <b>“New version … ready”</b> appears at the top of the account list. Tap it, then “Load now” or “Later”.</li><li>After loading, the app is locked. Your data stays.</li><li>Under gear &gt; About: <b>“Check for updates”</b>.</li><li><b>An update you did not upload yourself?</b> Choose “Later” and check the GitHub account.</li></ul>`],
-    ["Emergency", `<ul><li><b>Unlocking no longer works</b>: delete the app from the home screen, open the address again, set up Face ID and import your export.</li><li><b>App not available</b>: compute passwords with the LessPass app (Site = website, Login = username, Counter = counter, same groups and length, add prefix and suffix by hand). Length 4 is not possible there.</li><li><b>Master password forgotten</b>: there is no recovery. Keep your master password on paper in a safe place.</li></ul>`]
+    ["Emergency", `<ul><li><b>Unlocking no longer works</b>: delete the app from the home screen, open the address again, set up Face ID and import your export.</li><li><b>App not available</b>: compute passwords with the LessPass app or on <a href="https://www.lesspass.com/" target="_blank" rel="noopener noreferrer">lesspass.com</a> (Site = website, Login = username, Master Password = whole master password, Counter = counter, same groups and length, add prefix and suffix by hand). Length 4 is not possible there.</li><li><b>Master password forgotten</b>: there is no recovery. Keep your master password on paper in a safe place.</li></ul>`]
   ]
 };
+
+const INFO = {
+ "name": {
+  "de": [
+   "Name",
+   "Frei wählbare Bezeichnung des Kontos. Sie erscheint nur in der Liste und fliesst nicht ins Passwort ein.",
+   "«UBS E-Banking» oder «Swisscom Kundencenter»",
+   "Damit du das Konto in der Liste und mit der Suche schnell findest.",
+   "Ändern ist jederzeit möglich und ändert das Passwort nicht. Zwei Konten mit gleichem Namen sind erlaubt, aber verwirrend."
+  ],
+  "gsw": [
+   "Name",
+   "Frei wählbari Bezeichnig vom Konto. Si chunnt nume i de Liste vor und fliesst nöd is Passwort ii.",
+   "«UBS E-Banking» oder «Swisscom Kundecenter»",
+   "Damit du s Konto i de Liste und mit de Suechi schnell findsch.",
+   "Ändere gaht jederziit und ändert s Passwort nöd. Zwei Konte mit em gliiche Name sind erlaubt, aber verwirrend."
+  ],
+  "en": [
+   "Name",
+   "A free label for the account. It is only shown in the list and is not part of the password.",
+   "“UBS e-banking” or “Swisscom customer center”",
+   "So you can find the account quickly in the list and with the search.",
+   "You can change it at any time without changing the password. Two accounts with the same name are allowed but confusing."
+  ]
+ },
+ "websiite": {
+  "de": [
+   "Website",
+   "Die Adresse der Website, ohne «https://» und meist ohne «www.». Sie ist eine der vier Angaben, aus denen das Passwort berechnet wird, und wird automatisch kleingeschrieben.",
+   "ubs.com",
+   "Jede Website erhält ein eigenes Passwort. Wird ein Passwort bei einer Website gestohlen, bleiben alle anderen sicher.",
+   "Schon ein Zeichen Unterschied ergibt ein völlig anderes Passwort: «ubs.com» und «www.ubs.com» sind zwei verschiedene Passwörter. Darum immer gleich schreiben und nach dem Anlegen nicht mehr ändern."
+  ],
+  "gsw": [
+   "Websiite",
+   "D'Adrässe vo de Websiite, ohni «https://» und meischtens ohni «www.». Si isch eini vo de vier Agabe, us dene s Passwort berechnet wird, und wird automatisch chli gschribe.",
+   "ubs.com",
+   "Jedi Websiite chunnt es eigets Passwort über. Wird bi einere Websiite es Passwort gstohle, bliibed alli andere sicher.",
+   "Scho eis Zeiche Unterschied git es ganz anders Passwort: «ubs.com» und «www.ubs.com» sind zwei verschiedeni Passwörter. Drum immer gliich schriibe und nach em Aalege nümm ändere."
+  ],
+  "en": [
+   "Website",
+   "The address of the website, without “https://” and usually without “www.”. It is one of the four inputs the password is computed from and is converted to lower case automatically.",
+   "ubs.com",
+   "Every website gets its own password. If a password is stolen from one website, all others stay safe.",
+   "A single character of difference produces a completely different password: “ubs.com” and “www.ubs.com” are two different passwords. So always write it the same way and do not change it after creating the account."
+  ]
+ },
+ "benutzername": {
+  "de": [
+   "Benutzername",
+   "Der Name oder die E-Mail-Adresse, mit der du dich auf der Website anmeldest. Er fliesst ins Passwort ein.",
+   "walter@beispiel.ch oder 12345678 (Vertragsnummer)",
+   "Mehrere Konten auf derselben Website (z.B. privat und geschäftlich) erhalten so verschiedene Passwörter.",
+   "Jede Änderung ergibt ein anderes Passwort, auch Gross- und Kleinschreibung zählt. Gibt es keinen Benutzernamen, einen festen Platzhalter wie «-» verwenden und ihn nie mehr ändern."
+  ],
+  "gsw": [
+   "Benutzername",
+   "De Name oder d'E-Mail-Adrässe, mit dere du dich uf de Websiite aamäldsch. Er fliesst is Passwort ii.",
+   "walter@beispiel.ch oder 12345678 (Vertragsnummere)",
+   "Mehreri Konte uf de gliiche Websiite (z.B. privat und gschäftlich) chömed so verschiedeni Passwörter über.",
+   "Jedi Änderig git es anders Passwort, au Gross- und Chliischriibig zellt. Gits kein Benutzername, en feste Platzhalter wie «-» bruuche und nie meh ändere."
+  ],
+  "en": [
+   "Username",
+   "The name or e-mail address you sign in with on the website. It is part of the password calculation.",
+   "walter@example.ch or 12345678 (contract number)",
+   "Several accounts on the same website (e.g. private and business) get different passwords this way.",
+   "Every change produces a different password, upper and lower case included. If there is no username, use a fixed placeholder such as “-” and never change it."
+  ]
+ },
+ "zaehler": {
+  "de": [
+   "Zähler",
+   "Eine Zahl ab 1, die ins Passwort einfliesst. Normalerweise 1.",
+   "1 beim Anlegen, 2 nach dem ersten Passwortwechsel",
+   "Damit du ein neues Passwort erhältst, ohne Website oder Benutzername zu ändern, z.B. wenn die Website einen Wechsel verlangt oder ein Passwort bekannt wurde.",
+   "Jeder Wert ergibt ein völlig anderes Passwort. Erhöhen = neues Passwort, das du dann auch auf der Website setzen musst. Zurückstellen ergibt wieder das alte Passwort."
+  ],
+  "gsw": [
+   "Zähler",
+   "E Zahl ab 1, wo is Passwort iifliesst. Normalerwiis 1.",
+   "1 bim Aalege, 2 nach em erschte Passwortwächsel",
+   "Damit du es neus Passwort überchunnsch, ohni Websiite oder Benutzername z ändere, z.B. wänn d'Websiite en Wächsel verlangt oder es Passwort bekannt worde isch.",
+   "Jede Wert git es ganz anders Passwort. Erhöhe = neus Passwort, wo du dänn au uf de Websiite setze muesch. Zruggstelle git wieder s alte Passwort."
+  ],
+  "en": [
+   "Counter",
+   "A number from 1 that is part of the password calculation. Usually 1.",
+   "1 when creating the account, 2 after the first password change",
+   "To get a new password without changing the website or username, e.g. when the website requires a change or a password has leaked.",
+   "Every value produces a completely different password. Increase it = new password, which you then must also set on the website. Setting it back gives the old password again."
+  ]
+ },
+ "gruppe": {
+  "de": [
+   "Zeichengruppen",
+   "Welche Zeichen im Passwort vorkommen dürfen: a-z (Kleinbuchstaben), A-Z (Grossbuchstaben), 0-9 (Ziffern), !#% (32 Sonderzeichen wie ! # % & * ? @). Jede gewählte Gruppe kommt mindestens einmal vor.",
+   "a-z, A-Z und 0-9 für die meisten Websites; nur 0-9 für eine PIN",
+   "Damit das Passwort die Regeln der Website erfüllt (z.B. «mindestens eine Ziffer») und von Hand gut tippbar ist.",
+   "Mehr Gruppen = mehr mögliche Zeichen pro Stelle = stärker. Weniger Gruppen sind einfacher zu tippen, brauchen aber mehr Länge. Manche Websites lehnen einzelne Sonderzeichen ab. Jede Änderung ergibt ein anderes Passwort."
+  ],
+  "gsw": [
+   "Zeichegruppe",
+   "Weli Zeiche im Passwort vorcho dörfed: a-z (chliini Buechstabe), A-Z (grossi Buechstabe), 0-9 (Ziffere), !#% (32 Sonderzeiche wie ! # % & * ? @). Jedi gwählti Grupp chunnt mindestens eimal vor.",
+   "a-z, A-Z und 0-9 für di meischte Websiite; nume 0-9 für e PIN",
+   "Damit s Passwort d'Regle vo de Websiite erfüllt (z.B. «mindestens e Ziffere») und vo Hand guet tippbar isch.",
+   "Meh Gruppe = meh möglichi Zeiche pro Stell = stärcher. Weniger Gruppe sind eifacher z tippe, bruuched aber meh Längi. Es paar Websiite lehned einzelni Sonderzeiche ab. Jedi Änderig git es anders Passwort."
+  ],
+  "en": [
+   "Character groups",
+   "Which characters may appear in the password: a-z (lower case), A-Z (upper case), 0-9 (digits), !#% (32 symbols such as ! # % & * ? @). Every selected group appears at least once.",
+   "a-z, A-Z and 0-9 for most websites; only 0-9 for a PIN",
+   "So the password meets the website's rules (e.g. “at least one digit”) and is easy to type by hand.",
+   "More groups = more possible characters per position = stronger. Fewer groups are easier to type but need more length. Some websites reject certain symbols. Every change produces a different password."
+  ]
+ },
+ "laengi": {
+  "de": [
+   "Länge",
+   "Anzahl berechneter Zeichen, 4 bis 35. Präfix und Suffix kommen noch dazu.",
+   "16 für ein Online-Konto, 4 bis 6 für eine PIN",
+   "Bestimmt, wie stark das Passwort ist und ob es die Vorgaben der Website erfüllt.",
+   "Jedes Zeichen mehr macht das Passwort viel stärker (bei a-z, A-Z und 0-9 rund 62-mal mehr Möglichkeiten). Empfohlen: mindestens 12, besser 16. Jede Änderung ergibt ein anderes Passwort. Die offizielle LessPass-App rechnet erst ab Länge 5."
+  ],
+  "gsw": [
+   "Längi",
+   "Aazahl berechneti Zeiche, 4 bis 35. Präfix und Suffix chömed no dezue.",
+   "16 für es Online-Konto, 4 bis 6 für e PIN",
+   "Bestimmt, wie starch s Passwort isch und öb s d'Vorgabe vo de Websiite erfüllt.",
+   "Jedes Zeiche meh macht s Passwort vill stärcher (bi a-z, A-Z und 0-9 rund 62-mal meh Möglichkeite). Empfohle: mindestens 12, besser 16. Jedi Änderig git es anders Passwort. Di offiziell LessPass-App rechnet erscht ab Längi 5."
+  ],
+  "en": [
+   "Length",
+   "Number of computed characters, 4 to 35. Prefix and suffix are added on top.",
+   "16 for an online account, 4 to 6 for a PIN",
+   "Determines how strong the password is and whether it meets the website's requirements.",
+   "Every additional character makes the password much stronger (with a-z, A-Z and 0-9 about 62 times more possibilities). Recommended: at least 12, better 16. Every change produces a different password. The official LessPass app only computes from length 5."
+  ]
+ },
+ "praefix": {
+  "de": [
+   "Präfix",
+   "Fester Text, der vor das berechnete Passwort gesetzt wird. Er wird nicht berechnet, sondern genau so übernommen.",
+   "«Ab1!» oder «X»",
+   "Wenn eine Website Regeln hat, die das berechnete Passwort nicht sicher erfüllt, z.B. «muss mit einem Buchstaben beginnen».",
+   "Erscheint beim Anzeigen hervorgehoben und wird beim Kopieren mitkopiert. Der Präfix ist kein Geheimnis: Er steht im Export und auf der Druckliste. Leer lassen, wenn nicht nötig. Ändern ergibt ein anderes Gesamtpasswort."
+  ],
+  "gsw": [
+   "Präfix",
+   "Feste Text, wo vor s berechnete Passwort gsetzt wird. Er wird nöd berechnet, sondern genau so übernoh.",
+   "«Ab1!» oder «X»",
+   "Wänn e Websiite Regle het, wo s berechnete Passwort nöd sicher erfüllt, z.B. «mues mit emne Buechstabe aafange».",
+   "Chunnt bim Aazeige hervorghobe und wird bim Kopiere mitkopiert. De Präfix isch kei Gheimnis: Er staht im Export und uf de Druckliste. Leer lah, wänn s en nöd bruucht. Ändere git es anders Gsamtpasswort."
+  ],
+  "en": [
+   "Prefix",
+   "Fixed text placed in front of the computed password. It is not computed but taken exactly as entered.",
+   "“Ab1!” or “X”",
+   "When a website has rules the computed password does not reliably meet, e.g. “must start with a letter”.",
+   "Highlighted when shown and included when copied. The prefix is not a secret: it is in the export and on the printed list. Leave it empty if not needed. Changing it changes the complete password."
+  ]
+ },
+ "suffix": {
+  "de": [
+   "Suffix",
+   "Fester Text, der hinter das berechnete Passwort gesetzt wird. Er wird nicht berechnet, sondern genau so übernommen.",
+   "«!» oder «26»",
+   "Wenn eine Website z.B. ein Sonderzeichen verlangt, du die Gruppe !#% aber nicht verwenden willst, weil die Website nicht alle Sonderzeichen erlaubt.",
+   "Erscheint beim Anzeigen hervorgehoben und wird beim Kopieren mitkopiert. Kein Geheimnis: steht im Export und auf der Druckliste. Leer lassen, wenn nicht nötig. Ändern ergibt ein anderes Gesamtpasswort."
+  ],
+  "gsw": [
+   "Suffix",
+   "Feste Text, wo hinder s berechnete Passwort gsetzt wird. Er wird nöd berechnet, sondern genau so übernoh.",
+   "«!» oder «26»",
+   "Wänn e Websiite z.B. es Sonderzeiche verlangt, du d'Grupp !#% aber nöd bruuche wotsch, will d'Websiite nöd alli Sonderzeiche erlaubt.",
+   "Chunnt bim Aazeige hervorghobe und wird bim Kopiere mitkopiert. Kei Gheimnis: staht im Export und uf de Druckliste. Leer lah, wänn s en nöd bruucht. Ändere git es anders Gsamtpasswort."
+  ],
+  "en": [
+   "Suffix",
+   "Fixed text placed after the computed password. It is not computed but taken exactly as entered.",
+   "“!” or “26”",
+   "When a website requires e.g. a symbol, but you do not want to use the !#% group because the website does not allow all symbols.",
+   "Highlighted when shown and included when copied. Not a secret: it is in the export and on the printed list. Leave it empty if not needed. Changing it changes the complete password."
+  ]
+ },
+ "pw1": {
+  "de": [
+   "Passwort 1",
+   "Das wichtigste Passwort des Kontos. Es wird aus Master-Passwort, Website, Benutzername und Zähler berechnet, mit den Gruppen und der Länge, die du hier wählst.",
+   "a-z, A-Z, 0-9 mit Länge 16 ergibt z.B. «k7QmR2xpL9vHw3Ta»",
+   "Das ist das Passwort, das du auf der Website verwendest.",
+   "Änderungen an Gruppen, Länge, Präfix oder Suffix ergeben ein anderes Passwort. Die App warnt beim Speichern."
+  ],
+  "gsw": [
+   "Passwort 1",
+   "S wichtigscht Passwort vom Konto. Es wird us Master-Passwort, Websiite, Benutzername und Zähler berechnet, mit de Gruppe und de Längi, wo du da wählsch.",
+   "a-z, A-Z, 0-9 mit Längi 16 git z.B. «k7QmR2xpL9vHw3Ta»",
+   "Das isch s Passwort, wo du uf de Websiite bruuchsch.",
+   "Änderige a Gruppe, Längi, Präfix oder Suffix gäbed es anders Passwort. D'App warnt bim Speichere."
+  ],
+  "en": [
+   "Password 1",
+   "The main password of the account. It is computed from master password, website, username and counter, with the groups and length you choose here.",
+   "a-z, A-Z, 0-9 with length 16 gives e.g. “k7QmR2xpL9vHw3Ta”",
+   "This is the password you use on the website.",
+   "Changes to groups, length, prefix or suffix produce a different password. The app warns you when saving."
+  ]
+ },
+ "pw2": {
+  "de": [
+   "Passwort 2",
+   "Ein zweites Passwort im selben Konto. Es wird aus denselben Angaben berechnet, aber mit eigenen Gruppen, eigener Länge, eigenem Präfix und Suffix.",
+   "Passwort 1 für das Online-Banking, Passwort 2 nur 0-9 mit Länge 6 für die Bankkarte",
+   "Für Konten mit zwei Geheimnissen, oder um ein Passwort aus zwei Teilen zusammenzusetzen (z.B. Buchstaben + Ziffern).",
+   "Anzeigen zeigt beide Passwörter getrennt. Kopieren kopiert beide direkt hintereinander, Passwort 1 zuerst. Beide dürfen nicht gleich eingestellt sein, sonst wären sie identisch. Ein- oder Ausschalten ändert Passwort 1 nicht."
+  ],
+  "gsw": [
+   "Passwort 2",
+   "Es zweits Passwort im gliiche Konto. Es wird us de gliiche Agabe berechnet, aber mit eigene Gruppe, eigener Längi, eigenem Präfix und Suffix.",
+   "Passwort 1 fürs Online-Banking, Passwort 2 nume 0-9 mit Längi 6 für d'Bankcharte",
+   "Für Konte mit zwei Gheimnis, oder zum es Passwort us zwei Teil zämesetze (z.B. Buechstabe + Ziffere).",
+   "Aazeige zeigt beidi Passwörter tränt. Kopiere kopiert beidi diräkt hinderenand, Passwort 1 zerscht. Beidi dörfed nöd gliich iigstellt sii, suscht wäred si identisch. Ii- oder Usschalte ändert Passwort 1 nöd."
+  ],
+  "en": [
+   "Password 2",
+   "A second password in the same account. It is computed from the same inputs, but with its own groups, length, prefix and suffix.",
+   "Password 1 for online banking, password 2 digits only with length 6 for the bank card",
+   "For accounts with two secrets, or to build a password from two parts (e.g. letters + digits).",
+   "Show displays both passwords separately. Copy copies both directly one after the other, password 1 first. Both must not have identical settings, otherwise they would be the same. Switching it on or off does not change password 1."
+  ]
+ },
+ "notiz": {
+  "de": [
+   "Notiz",
+   "Freier Text zum Konto.",
+   "«Anmeldung mit Vertragsnummer, Passwortwechsel jährlich»",
+   "Für Hinweise, die du sonst vergisst.",
+   "Nichts Geheimes eintragen: Die Notiz steht unverschlüsselt im Export und auf der Druckliste. Sie hat keinen Einfluss auf das Passwort."
+  ],
+  "gsw": [
+   "Notiz",
+   "Freie Text zum Konto.",
+   "«Aamäldig mit Vertragsnummere, Passwortwächsel jährlich»",
+   "Für Hiiwiis, wo du suscht vergissisch.",
+   "Nüt Gheims iiträge: D'Notiz staht unverschlüsslet im Export und uf de Druckliste. Si het kein Iifluss uf s Passwort."
+  ],
+  "en": [
+   "Note",
+   "Free text for the account.",
+   "“Sign in with contract number, change password yearly”",
+   "For hints you would otherwise forget.",
+   "Do not enter anything secret: the note is unencrypted in the export and on the printed list. It does not affect the password."
+  ]
+ },
+ "masterpw": {
+  "de": [
+   "Master-Passwort",
+   "Das einzige Geheimnis, das du dir merken musst. Aus ihm und den Angaben jedes Kontos berechnet die App alle Passwörter. Es wird nie vollständig gespeichert.",
+   "7 zufällige Wörter ohne Zusammenhang, z.B. «Velo Mond Kaktus Wolke Tinte Gabel Stern» (dieses Beispiel nicht verwenden)",
+   "Nur wer das Master-Passwort kennt, kann deine Passwörter berechnen.",
+   "Jede Änderung, auch ein einzelnes Zeichen oder Leerzeichen, ergibt für alle Konten andere Passwörter. Vergessen = keine Wiederherstellung möglich: darum auf Papier an einem sicheren Ort aufbewahren. Länger und zufälliger = sicherer."
+  ],
+  "gsw": [
+   "Master-Passwort",
+   "S einzig Gheimnis, wo du dir muesch merke. Us ihm und de Agabe vo jedem Konto berechnet d'App alli Passwörter. Es wird nie ganz gspeicheret.",
+   "7 zuefälligi Wörter ohni Zämehang, z.B. «Velo Mond Kaktus Wolke Tinte Gabel Stern» (das Biispil nöd bruuche)",
+   "Nume wer s Master-Passwort kännt, cha dini Passwörter berechne.",
+   "Jedi Änderig, au es einzels Zeiche oder Leerzeiche, git für alli Konte anderi Passwörter. Vergässe = kei Wiederherstellig möglich: drum uf Papier amene sichere Ort ufbewahre. Länger und zuefälliger = sicherer."
+  ],
+  "en": [
+   "Master password",
+   "The only secret you need to remember. From it and the details of each account, the app computes all passwords. It is never stored in full.",
+   "7 random, unrelated words, e.g. “bike moon cactus cloud ink fork star” (do not use this example)",
+   "Only someone who knows the master password can compute your passwords.",
+   "Every change, even a single character or space, produces different passwords for all accounts. Forgotten = no recovery possible: keep it on paper in a safe place. Longer and more random = safer."
+  ]
+ },
+ "vorrat": {
+  "de": [
+   "Gespeicherter Teil",
+   "Der erste Teil deines Master-Passworts. Er wird mit Face ID verschlüsselt auf diesem Gerät gespeichert und nie vollständig angezeigt, nur Anfang und Ende.",
+   "Master-Passwort «Velo Mond Kaktus Wolke Tinte Gabel Stern»: gespeicherter Teil «Velo Mond Kaktus Wolke Tinte » (mit Leerzeichen am Schluss), Ergänzung «Gabel Stern»",
+   "Komfort: Nach dem Entsperren tippst du nur noch die kurze Ergänzung.",
+   "Je mehr gespeichert ist, desto weniger tippst du, desto mehr liegt aber auf dem Gerät. Ohne gespeicherten Teil gibst du jedes Mal das ganze Master-Passwort ein. Auf jedem Gerät einzeln speichern: Er ist nicht im Export."
+  ],
+  "gsw": [
+   "Gspeicherete Teil",
+   "De erscht Teil vo dim Master-Passwort. Er wird mit Face ID verschlüsslet uf dem Grät gspeicheret und nie ganz aazeigt, nume Aafang und Änd.",
+   "Master-Passwort «Velo Mond Kaktus Wolke Tinte Gabel Stern»: gspeicherete Teil «Velo Mond Kaktus Wolke Tinte » (mit Leerzeiche am Schluss), Ergänzig «Gabel Stern»",
+   "Komfort: Nach em Entsperre tippsch nume no di churz Ergänzig.",
+   "Je meh gspeicheret isch, desto weniger tippsch, desto meh liit aber uf em Grät. Ohni gspeicherete Teil gisch jedes Mal s ganze Master-Passwort ii. Uf jedem Grät einzeln speichere: Er isch nöd im Export."
+  ],
+  "en": [
+   "Stored part",
+   "The first part of your master password. It is encrypted with Face ID, stored on this device and never shown in full, only its beginning and end.",
+   "Master password “bike moon cactus cloud ink fork star”: stored part “bike moon cactus cloud ink ” (with a space at the end), add-on “fork star”",
+   "Convenience: after unlocking you only type the short add-on.",
+   "The more is stored, the less you type, but the more is kept on the device. Without a stored part you enter the whole master password every time. Store it on each device separately: it is not in the export."
+  ]
+ },
+ "ergaenzig": {
+  "de": [
+   "Ergänzung Master-Passwort",
+   "Der Rest deines Master-Passworts, den du nach jedem Entsperren eintippst. Er wird nur bis zum Sperren gespeichert, und nur im Arbeitsspeicher.",
+   "«Gabel Stern», wenn «Velo Mond Kaktus Wolke Tinte » gespeichert ist",
+   "Schutz: Wer dein Gerät und den Gerätecode hat, kommt an Face ID vorbei, berechnet ohne die Ergänzung aber nur falsche Passwörter.",
+   "Die App prüft die Ergänzung nicht. Ein Tippfehler ergibt falsche Passwörter, die Website lehnt sie ab: dann im Konto «Ergänzung löschen» und neu eingeben. Länger = besserer Schutz, aber mehr Tipparbeit."
+  ],
+  "gsw": [
+   "Ergänzig Master-Passwort",
+   "De Rescht vo dim Master-Passwort, wo du nach jedem Entsperre iitippsch. Er wird nume bis zum Sperre gspeicheret, und nume im Arbetsspeicher.",
+   "«Gabel Stern», wänn «Velo Mond Kaktus Wolke Tinte » gspeicheret isch",
+   "Schutz: Wer dis Grät und de Grätecode het, chunnt a Face ID verbii, berechnet ohni d'Ergänzig aber nume falschi Passwörter.",
+   "D'App prüeft d'Ergänzig nöd. En Tippfähler git falschi Passwörter, d'Websiite lehnt si ab: dänn im Konto «Ergänzig lösche» und neu iigeh. Länger = bessere Schutz, aber meh Tipparbet."
+  ],
+  "en": [
+   "Master password add-on",
+   "The rest of your master password, which you type after every unlock. It is kept only until the app locks, and only in memory.",
+   "“fork star”, if “bike moon cactus cloud ink ” is stored",
+   "Protection: someone with your device and its passcode can get past Face ID, but without the add-on only computes wrong passwords.",
+   "The app does not check the add-on. A typo produces wrong passwords and the website rejects them: then tap “Clear add-on” in the account and enter it again. Longer = better protection, but more typing."
+  ]
+ },
+ "sprooch": {
+  "de": [
+   "Sprache",
+   "Sprache der App nach dem Entsperren: English, Deutsch oder Schwiizerdütsch.",
+   "Deutsch",
+   "Damit du alles in deiner Sprache liest.",
+   "Wirkt sofort. Die Startseite mit dem Rezept bleibt immer Schwiizerdütsch. Passwörter und Daten ändern sich nicht."
+  ],
+  "gsw": [
+   "Sprooch",
+   "Sprooch vo de App nach em Entsperre: English, Deutsch oder Schwiizerdütsch.",
+   "Schwiizerdütsch",
+   "Damit du alles i dinere Sprooch lisisch.",
+   "Wirkt sofort. D'Startsiite mit em Rezäpt bliibt immer Schwiizerdütsch. Passwörter und Date ändered sich nöd."
+  ],
+  "en": [
+   "Language",
+   "Language of the app after unlocking: English, German or Swiss German.",
+   "English",
+   "So you read everything in your language.",
+   "Takes effect immediately. The start page with the recipe always stays in Swiss German. Passwords and data do not change."
+  ]
+ },
+ "zAazeige": {
+  "de": [
+   "Zeit für Anzeigen",
+   "Wie lange ein angezeigtes Passwort sichtbar bleibt, 15 Sekunden bis 5 Minuten.",
+   "1 min",
+   "Zeit zum Abtippen, ohne dass das Passwort lange offen auf dem Bildschirm steht.",
+   "Kürzer = weniger Gefahr, dass jemand mitliest. Länger = mehr Zeit zum Abtippen. Nochmals anzeigen verlangt wieder Face ID."
+  ],
+  "gsw": [
+   "Ziit fürs Aazeige",
+   "Wie lang es aazeigts Passwort sichtbar bliibt, 15 Sekunde bis 5 Minute.",
+   "1 min",
+   "Ziit zum Abtippe, ohni dass s Passwort lang offe uf em Bildschirm staht.",
+   "Chürzer = weniger Gfahr, dass öpper mitlist. Länger = meh Ziit zum Abtippe. Nomal aazeige verlangt wieder Face ID."
+  ],
+  "en": [
+   "Time for showing",
+   "How long a shown password stays visible, 15 seconds to 5 minutes.",
+   "1 min",
+   "Time to type it, without the password staying on screen for long.",
+   "Shorter = less risk of someone reading along. Longer = more time to type. Showing again requires Face ID again."
+  ]
+ },
+ "zAblag": {
+  "de": [
+   "Zeit für Zwischenablage",
+   "Nach wie langer Zeit die App die Zwischenablage nach dem Kopieren leert, 15 Sekunden bis 5 Minuten.",
+   "1 min",
+   "Damit ein kopiertes Passwort nicht lange in der Zwischenablage liegt.",
+   "Kürzer = sicherer, aber weniger Zeit zum Einfügen. Die App leert sie auch beim Schliessen des Kontos und beim Sperren. Ist die App im Hintergrund, kann iOS das Leeren verzögern. iOS kann die Zwischenablage auf deine anderen Apple-Geräte übertragen."
+  ],
+  "gsw": [
+   "Ziit für d'Zwüscheablag",
+   "Nach wie langer Ziit d'App d'Zwüscheablag nach em Kopiere leert, 15 Sekunde bis 5 Minute.",
+   "1 min",
+   "Damit es kopierts Passwort nöd lang i de Zwüscheablag liit.",
+   "Chürzer = sicherer, aber weniger Ziit zum Iifüege. D'App leert si au bim Schliesse vom Konto und bim Sperre. Isch d'App im Hintergrund, cha iOS s Leere verzögere. iOS cha d'Zwüscheablag uf dini andere Apple-Grät übertrage."
+  ],
+  "en": [
+   "Time for clipboard",
+   "After how long the app clears the clipboard after copying, 15 seconds to 5 minutes.",
+   "1 min",
+   "So a copied password does not stay in the clipboard for long.",
+   "Shorter = safer, but less time to paste. The app also clears it when you close the account and when it locks. While the app is in the background, iOS may delay clearing. iOS may transfer the clipboard to your other Apple devices."
+  ]
+ },
+ "vorlag": {
+  "de": [
+   "Standardvorlage",
+   "Die Einstellungen (Zähler, Gruppen, Länge, Präfix, Suffix, Passwort 2), die bei einem neuen Konto vorausgefüllt sind.",
+   "a-z, A-Z, 0-9 mit Länge 16",
+   "Damit du bei neuen Konten nicht jedes Mal alles einstellen musst.",
+   "Gilt nur für neue Konten. Bestehende Konten und ihre Passwörter bleiben unverändert."
+  ],
+  "gsw": [
+   "Standardvorlag",
+   "D'Iistellige (Zähler, Gruppe, Längi, Präfix, Suffix, Passwort 2), wo bimene neue Konto vorusgfüllt sind.",
+   "a-z, A-Z, 0-9 mit Längi 16",
+   "Damit du bi neue Konte nöd jedes Mal alles muesch iistelle.",
+   "Gilt nume für neui Konte. Bestehendi Konte und ihri Passwörter bliibed wie si sind."
+  ],
+  "en": [
+   "Default template",
+   "The settings (counter, groups, length, prefix, suffix, password 2) that are prefilled for a new account.",
+   "a-z, A-Z, 0-9 with length 16",
+   "So you do not have to set everything for every new account.",
+   "Applies to new accounts only. Existing accounts and their passwords stay unchanged."
+  ]
+ },
+ "export": {
+  "de": [
+   "Export",
+   "Eine Datei mit allen Konten und ihren Einstellungen (Name, Website, Benutzername, Zähler, Gruppen, Länge, Präfix, Suffix, Notiz). Ohne Passwörter und ohne Master-Passwort.",
+   "Rezaeptbuech-2026-12-08.json in iCloud Drive und als Kopie auf einem USB-Stick",
+   "Zum Wiederherstellen nach Verlust des Geräts und zum Einrichten eines zweiten Geräts.",
+   "Verlangt Face ID und setzt den gelben oder roten Balken zurück. Die Datei ist nicht verschlüsselt: Sie zeigt, welche Konten du hast. Darum sicher aufbewahren."
+  ],
+  "gsw": [
+   "Export",
+   "E Datei mit allne Konte und ihrne Iistellige (Name, Websiite, Benutzername, Zähler, Gruppe, Längi, Präfix, Suffix, Notiz). Ohni Passwörter und ohni Master-Passwort.",
+   "Rezaeptbuech-2026-12-08.json in iCloud Drive und als Kopie uf emne USB-Stick",
+   "Zum Widerherstelle, wänn s Grät verlore gaht, und zum es zweits Grät iirichte.",
+   "Verlangt Face ID und setzt de gääl oder rot Balke zrugg. D'Datei isch nöd verschlüsslet: Si zeigt, weli Konte du hesch. Drum sicher ufbewahre."
+  ],
+  "en": [
+   "Export",
+   "A file with all accounts and their settings (name, website, username, counter, groups, length, prefix, suffix, note). Without passwords and without the master password.",
+   "Rezaeptbuech-2026-12-08.json in iCloud Drive and as a copy on a USB stick",
+   "To restore after losing the device and to set up a second device.",
+   "Requires Face ID and resets the yellow or red bar. The file is not encrypted: it shows which accounts you have. So keep it safe."
+  ]
+ },
+ "druck": {
+  "de": [
+   "Liste drucken",
+   "Eine lesbare Tabelle aller Konten mit Website, Benutzername, Zähler und Einstellungen. Ohne Passwörter.",
+   "Ausdruck im Tresor, zusammen mit dem Master-Passwort auf Papier",
+   "Papier-Sicherung: Damit kannst du jedes Passwort auch ohne App neu berechnen, z.B. mit der LessPass-App.",
+   "Verlangt Face ID. Wie der Export kein Geheimnis, aber vertraulich. Nach neuen oder geänderten Konten neu drucken."
+  ],
+  "gsw": [
+   "Liste drucke",
+   "E lesbari Tabälle vo allne Konte mit Websiite, Benutzername, Zähler und Iistellige. Ohni Passwörter.",
+   "Usdruck im Tresor, zäme mit em Master-Passwort uf Papier",
+   "Papier-Sicherig: Demit chasch jedes Passwort au ohni App neu berechne, z.B. mit de LessPass-App.",
+   "Verlangt Face ID. Wie de Export kei Gheimnis, aber vertraulich. Nach neue oder gänderete Konte neu drucke."
+  ],
+  "en": [
+   "Print list",
+   "A readable table of all accounts with website, username, counter and settings. Without passwords.",
+   "Printout in your safe, together with the master password on paper",
+   "Paper backup: with it you can recompute every password even without the app, e.g. with the LessPass app.",
+   "Requires Face ID. Like the export not a secret, but confidential. Print again after adding or changing accounts."
+  ]
+ },
+ "import": {
+  "de": [
+   "Import",
+   "Lädt einen Export, als Datei oder als eingefügten Text.",
+   "Den Export vom iPhone auf dem iPad laden",
+   "Zum Wiederherstellen und zum Einrichten eines zweiten Geräts.",
+   "«Ergänzen» fügt neue Konten hinzu, doppelte Namen erhalten ein Datum. «Alles ersetzen» ersetzt alle Konten auf diesem Gerät. Der gespeicherte Teil wird nicht importiert."
+  ],
+  "gsw": [
+   "Import",
+   "Ladet en Export, als Datei oder als iigfüegte Text.",
+   "De Export vom iPhone uf em iPad lade",
+   "Zum Widerherstelle und zum es zweits Grät iirichte.",
+   "«Ergänze» füegt neui Konte dezue, doppleti Näme chömed es Datum über. «Alles ersetze» ersetzt alli Konte uf dem Grät. De gspeicherete Teil wird nöd importiert."
+  ],
+  "en": [
+   "Import",
+   "Loads an export, as a file or as pasted text.",
+   "Load the export from the iPhone on the iPad",
+   "To restore and to set up a second device.",
+   "“Add” appends new accounts, duplicate names get a date. “Replace all” replaces all accounts on this device. The stored part is not imported."
+  ]
+ },
+ "zruggsetze": {
+  "de": [
+   "Zurücksetzen",
+   "Löscht alle Konten und den gespeicherten Teil auf diesem Gerät.",
+   "Bevor du das Gerät weitergibst",
+   "Für einen Neuanfang oder wenn das Gerät weitergegeben wird.",
+   "Nur mit einem Import rückgängig zu machen: vorher exportieren! Der Face-ID-Schlüssel bleibt im iCloud-Schlüsselbund und kann wieder verwendet werden."
+  ],
+  "gsw": [
+   "Zruggsetze",
+   "Löscht alli Konte und de gspeicherete Teil uf dem Grät.",
+   "Bevor du s Grät wiitergisch",
+   "Für en Neuaafang oder wänn s Grät wiitergeh wird.",
+   "Nume mit emne Import rückgängig z mache: vorher exportiere! De Face-ID-Schlüssel bliibt im iCloud-Schlüsselbund und cha wieder bruucht werde."
+  ],
+  "en": [
+   "Reset",
+   "Deletes all accounts and the stored part on this device.",
+   "Before you pass the device on",
+   "For a fresh start or when the device is passed on.",
+   "Can only be undone with an import: export first! The Face ID key stays in iCloud Keychain and can be used again."
+  ]
+ },
+ "update": {
+  "de": [
+   "Nach Update suchen",
+   "Fragt bei GitHub nach, ob es eine neue Version der App gibt.",
+   "Direkt nachdem du eine neue Version hochgeladen hast",
+   "Die App prüft auch automatisch bei jedem Start; mit dem Knopf geht es sofort.",
+   "Ein gefundenes Update wird erst nach deiner Bestätigung («Jetzt laden») aktiv. Braucht Internet. GitHub kann bis zu 10 Minuten verzögern."
+  ],
+  "gsw": [
+   "Nach Update sueche",
+   "Fröget bi GitHub naa, öb s e neui Version vo de App git.",
+   "Diräkt nachdem du e neui Version ufeglade hesch",
+   "D'App prüeft au automatisch bi jedem Start; mit em Knopf gahts sofort.",
+   "Es gfundes Update wird erscht nach dinere Bestätigung («Jetzt lade») aktiv. Bruucht Internet. GitHub cha bis 10 Minute verzögere."
+  ],
+  "en": [
+   "Check for updates",
+   "Asks GitHub whether there is a new version of the app.",
+   "Right after you have uploaded a new version",
+   "The app also checks automatically on every start; the button checks right away.",
+   "A found update only becomes active after you confirm (“Load now”). Needs internet. GitHub can delay up to 10 minutes."
+  ]
+ }
+};
+const INFO_LBL = {"gsw": ["Was isch das?", "Biispil", "Wozu?", "Was bewirkt s?"], "de": ["Was ist das?", "Beispiel", "Wozu?", "Auswirkung"], "en": ["What is it?", "Example", "What for?", "Effect"]};
+
 
 /* ---------- Hilfsfunktione ---------- */
 const $ = s => document.querySelector(s);
@@ -802,6 +1361,7 @@ function sperre(grund) {
   S.buech = null; S.buechK = null; S.frisch = null; S.zeige = null;
   for (const k of ["zeige", "maske", "uhr"]) { clearTimeout(S.timer[k]); clearInterval(S.timer[k]); }
   const m = $("#modal"); m.hidden = true; m.innerHTML = ""; m.onclick = null;
+  infoZue();
   S.aasicht = "gsperrt"; zeichne();
   if (grund) toast(grund);
 }
@@ -955,6 +1515,25 @@ const IKON = {
   stift: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>`
 };
 const tuere = () => `<button class="rund" data-akt="sperre" aria-label="${esc(T("sperre"))}">${IKON.tuere}</button>`;
+function ib(k) { return `<button type="button" class="ib" data-info="${k}" aria-label="${esc(T("infoAria"))}">i</button>`; }
+function infoZue() { const el = $("#info"); if (el) { el.hidden = true; el.innerHTML = ""; el.onclick = null; } }
+function infoZeig(k) {
+  const d = INFO[k]; if (!d) return;
+  const t = d[SP] || d.de, L = INFO_LBL[SP] || INFO_LBL.de;
+  const el = $("#info");
+  $("#toast").classList.remove("on");
+  el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><button class="xknopf" data-infozue aria-label="${esc(T("schliesse"))}">${IKON.x}</button>
+    <h2>${esc(t[0])}</h2><h3>${esc(L[0])}</h3><p>${esc(t[1])}</p><p class="bsp"><b>${esc(L[1])}:</b> ${esc(t[2])}</p>
+    <h3>${esc(L[2])}</h3><p>${esc(t[3])}</p><h3>${esc(L[3])}</h3><p>${esc(t[4])}</p></div>`;
+  el.hidden = false;
+  el.onclick = ev => { if (ev.target === el || ev.target.closest("[data-infozue]")) infoZue(); };
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-info]");
+  if (!b) return;
+  ev.preventDefault(); ev.stopPropagation();
+  infoZeig(b.dataset.info);
+}, true);
 function fuess(links, rechts) { return `<div class="fuessleiste"><div class="innen">${links || `<span class="leer56"></span>`}${rechts || `<span class="leer56"></span>`}</div></div>`; }
 function xKnopf(akt) { return `<button class="xknopf" data-akt="${akt}" aria-label="${esc(T("schliesse"))}">${IKON.x}</button>`; }
 
@@ -1125,14 +1704,14 @@ function aasichtRezaept() {
 
 function zuetatFaelder(p, z) {
   const chip = (s) => `<button type="button" class="chip" data-akt="chip" data-p="${p}" data-s="${s}" aria-pressed="${!!z[s]}">${esc(GRUPPE_TEXT[s])}</button>`;
-  return `<div class="chips">${SORTE_FOLG.map(chip).join("")}</div>
-    <div class="mengi"><span class="lbl">${T("laengi")}</span>
+  return `<div class="flbl">${T("gruppeLbl")} ${ib("gruppe")}</div><div class="chips">${SORTE_FOLG.map(chip).join("")}</div>
+    <div class="mengi"><span class="lbl">${T("laengi")} ${ib("laengi")}</span>
       <button type="button" data-akt="maengi" data-p="${p}" data-d="-1" aria-label="${esc(T("weniger"))}">−</button>
       <input id="${p}_maengi" type="number" inputmode="numeric" min="4" max="35" value="${z.maengi}">
       <button type="button" data-akt="maengi" data-p="${p}" data-d="1" aria-label="${esc(T("meh"))}">+</button></div>
-    <label class="f"><span>${T("praefixFeld")}</span>
+    <label class="f" for="${p}_zerscht"><span>${T("praefixFeld")} ${ib("praefix")}</span>
       <input id="${p}_zerscht" value="${esc(z.zerscht)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
-    <label class="f"><span>${T("suffixFeld")}</span>
+    <label class="f" for="${p}_schluss"><span>${T("suffixFeld")} ${ib("suffix")}</span>
       <input id="${p}_schluss" value="${esc(z.schluss || "")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>`;
 }
 
@@ -1144,19 +1723,19 @@ function aasichtBearbeite() {
   if (vl) Object.assign(q, v);
   const titel = vl ? T("standardvorlag") : (r ? T("bearbeite") : T("neusKonto"));
   return `<div class="topbar"><span class="sp"></span>${xKnopf("abbraeche")}</div><h1>${esc(titel)}</h1>
-    ${vl ? `<p class="muted">${esc(T("vorlagText"))}</p>` : `<div class="card">
-      <label class="f"><span>${T("name")} *</span><input id="f_titel" value="${esc(q.titel)}" autocomplete="off"></label>
-      <label class="f"><span>${T("websiite")} *</span><input id="f_chuchi" data-chlii value="${esc(q.chuchi)}" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
-      <label class="f"><span>${T("benutzername")} *</span><input id="f_choch" value="${esc(q.choch)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+    ${vl ? `<p class="muted">${esc(T("vorlagText"))} ${ib("vorlag")}</p>` : `<div class="card">
+      <label class="f" for="f_titel"><span>${T("name")} * ${ib("name")}</span><input id="f_titel" value="${esc(q.titel)}" autocomplete="off"></label>
+      <label class="f" for="f_chuchi"><span>${T("websiite")} * ${ib("websiite")}</span><input id="f_chuchi" data-chlii value="${esc(q.chuchi)}" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+      <label class="f" for="f_choch"><span>${T("benutzername")} * ${ib("benutzername")}</span><input id="f_choch" value="${esc(q.choch)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
     </div>`}
-    <div class="card"><div class="mengi" style="border-bottom:0"><span class="lbl">${T("zaehler")}</span>
+    <div class="card"><div class="mengi" style="border-bottom:0"><span class="lbl">${T("zaehler")} ${ib("zaehler")}</span>
       <button type="button" data-akt="durchgang" data-d="-1" aria-label="${esc(T("weniger"))}">−</button>
       <input id="f_durchgang" type="number" inputmode="numeric" min="1" value="${q.durchgang}">
       <button type="button" data-akt="durchgang" data-d="1" aria-label="${esc(T("meh"))}">+</button></div></div>
-    <div class="card"><h2>${T("pw1")}</h2>${zuetatFaelder("z1", q.z1)}</div>
-    <div class="card"><label class="switch">${T("pw2Bruuche")} <input type="checkbox" id="f_z2an" ${q.z2an ? "checked" : ""}></label>
+    <div class="card"><h2>${T("pw1")} ${ib("pw1")}</h2>${zuetatFaelder("z1", q.z1)}</div>
+    <div class="card"><label class="switch" for="f_z2an"><span>${T("pw2Bruuche")} ${ib("pw2")}</span><input type="checkbox" id="f_z2an" ${q.z2an ? "checked" : ""}></label>
       <div id="z2box" ${q.z2an ? "" : "hidden"}>${zuetatFaelder("z2", q.z2)}</div></div>
-    ${vl ? "" : `<div class="card"><label class="f"><span>${T("notiz")}</span><textarea id="f_zubereitig">${esc(q.zubereitig)}</textarea></label></div>`}
+    ${vl ? "" : `<div class="card"><label class="f" for="f_zubereitig"><span>${T("notiz")} ${ib("notiz")}</span><textarea id="f_zubereitig">${esc(q.zubereitig)}</textarea></label></div>`}
     ${vl ? "" : `<p class="muted small">${T("pflicht")}</p>`}
     <div class="err" id="f_err"></div>
     <div class="actions"><button class="btn primary" data-akt="speichere">${esc(T("speichere"))}</button></div>`;
@@ -1170,30 +1749,31 @@ function aasichtIistellige() {
   const vr = hatVorrat();
   const b = S.buech;
   return `<div class="topbar"><span class="sp"></span>${xKnopf("zrugg")}</div><h1>${esc(T("iistellige"))}</h1>
-    <div class="card"><h2>${T("hauptpasswort")}</h2>
-      <p class="muted">${T("hauptText")}</p>
-      <div class="row"><span class="k">${T("vorratTeil")}</span><span class="v">${esc(vr ? T("vorratJa") : T("vorratNei"))}</span></div>
+    <div class="card"><h2>${T("hauptpasswort")} ${ib("masterpw")}</h2>
+      <p class="muted">${T("hauptText")} ${ib("ergaenzig")}</p>
+      <p class="muted small">${esc(T("siebeWoert"))}</p>
+      <div class="row"><span class="k">${T("vorratTeil")} ${ib("vorrat")}</span><span class="v">${esc(vr ? T("vorratJa") : T("vorratNei"))}</span></div>
       ${vr ? `<button class="btn wide" data-akt="vorratAaluege">${esc(T("vorratAazeigeKnopf"))}</button>
         <button class="btn wide danger" data-akt="vorratLoesche">${esc(T("vorratLoescheKnopf"))}</button>`
         : `<button class="btn wide" data-akt="vorratSpeichere">${esc(T("vorratSpeichereKnopf"))}</button>`}
       <div style="height:8px"></div></div>
     <div class="card"><h2>${T("sprooch")}</h2>
-      <div class="row"><span class="k">${T("sprooch")}</span><span class="v"><select id="st_sprooch">${SPROOCHE.map(([k, n]) => `<option value="${k}" ${k === SP ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></span></div></div>
+      <div class="row"><span class="k">${T("sprooch")} ${ib("sprooch")}</span><span class="v"><select id="st_sprooch">${SPROOCHE.map(([k, n]) => `<option value="${k}" ${k === SP ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></span></div></div>
     <div class="card"><h2>${T("ziite")}</h2>
-      <div class="row"><span class="k">${T("zAazeige")}</span><span class="v">${ziitAuswahl("zt_aaluege", b.ziite.aaluege)}</span></div>
-      <div class="row"><span class="k">${T("zAblag")}</span><span class="v">${ziitAuswahl("zt_ablag", b.ziite.ablag)}</span></div></div>
-    <div class="card"><h2>${T("neuiKonte")}</h2><button class="btn wide" data-akt="vorlag">${esc(T("vorlagBearbeite"))}</button><div style="height:8px"></div></div>
+      <div class="row"><span class="k">${T("zAazeige")} ${ib("zAazeige")}</span><span class="v">${ziitAuswahl("zt_aaluege", b.ziite.aaluege)}</span></div>
+      <div class="row"><span class="k">${T("zAblag")} ${ib("zAblag")}</span><span class="v">${ziitAuswahl("zt_ablag", b.ziite.ablag)}</span></div></div>
+    <div class="card"><h2>${T("neuiKonte")}</h2><div class="mitib"><button class="btn wide" data-akt="vorlag">${esc(T("vorlagBearbeite"))}</button>${ib("vorlag")}</div><div style="height:8px"></div></div>
     <div class="card"><h2>${T("date")}</h2>
       <p class="muted">${esc(T("dateInfo", { n: b.rezaept.length, d: b.letschteExport ? datum(b.letschteExport) : T("noNie") }))}</p>
-      <button class="btn wide primary" data-akt="export">${esc(T("exportKnopf"))}</button>
-      <button class="btn wide" data-akt="druckStarte">${esc(T("druckKnopf"))}</button>
-      <button class="btn wide" data-akt="import">${esc(T("importKnopf"))}</button>
+      <div class="mitib"><button class="btn wide primary" data-akt="export">${esc(T("exportKnopf"))}</button>${ib("export")}</div>
+      <div class="mitib"><button class="btn wide" data-akt="druckStarte">${esc(T("druckKnopf"))}</button>${ib("druck")}</div>
+      <div class="mitib"><button class="btn wide" data-akt="import">${esc(T("importKnopf"))}</button>${ib("import")}</div>
       <button class="link small" data-akt="sichereInfo">${esc(T("wiesoSichere"))}</button>
       <p class="muted small">${esc(T("dateHinweis"))}</p></div>
     <div class="card"><h2>${T("sicherheit")}</h2>
-      <button class="btn wide danger" data-akt="zruggsetze">${esc(T("zruggsetzeKnopf"))}</button><div style="height:8px"></div></div>
+      <div class="mitib"><button class="btn wide danger" data-akt="zruggsetze">${esc(T("zruggsetzeKnopf"))}</button>${ib("zruggsetze")}</div><div style="height:8px"></div></div>
     <div class="card"><h2>${T("ueber")}</h2><p class="muted">Mini Rezäpt, ${T("version")} ${VERSION}${ladeSchluessel().probe ? " · " + T("testmodus") : ""}</p>
-      ${S.update ? `<button class="btn wide primary" data-akt="updateInfo">${esc(T("updateTitel", { v: S.update }))}</button>` : `<button class="btn wide" data-akt="updateSuech">${esc(T("updateSuech"))}</button>`}
+      ${S.update ? `<button class="btn wide primary" data-akt="updateInfo">${esc(T("updateTitel", { v: S.update }))}</button>` : `<div class="mitib"><button class="btn wide" data-akt="updateSuech">${esc(T("updateSuech"))}</button>${ib("update")}</div>`}
       <p class="muted small">${esc(T("updateHinweis"))}</p>
       ${AENDERIGE.map(c => `<b>${esc(c.v)}</b> <span class="muted small">${esc(c.d)}</span><ul class="cl">${(c.items[SP] || c.items.gsw || c.items).map(i => `<li>${esc(i)}</li>`).join("")}</ul>`).join("")}</div>
     ${fuess(tuere(), "")}`;
@@ -1295,7 +1875,7 @@ async function speichereRezaept() {
 function frageFrisch() {
   const vr = hatVorrat();
   return dialog({ titel: T("frischTitel"),
-    html: `<p class="muted">${esc(vr ? T("frischMitVorrat") : T("frischOhniVorrat"))}</p>${verdecktFeld("fz", T("frischTitel"))}`,
+    html: `<p class="muted">${esc(vr ? T("frischMitVorrat") : T("frischOhniVorrat"))} ${ib(vr ? "ergaenzig" : "masterpw")}</p><p class="muted small">${esc(T("siebeWoert"))}</p>${verdecktFeld("fz", T("frischTitel"))}`,
     knoepf: [{ text: T("wiiter"), cls: "primary", pruef: m => m.querySelector("#fz").value ? null : T("fFrischLeer"), wert: m => m.querySelector("#fz").value }] });
 }
 
@@ -1394,7 +1974,7 @@ async function loesche() {
 
 async function vorratSpeichere() {
   const v = await dialog({ titel: T("vorratSpeichereTitel"),
-    html: `<p class="muted">${esc(T("vorratSpeichereText"))}</p>${verdecktFeld("v1", T("vorratPh1"))}${verdecktFeld("v2", T("vorratPh2"))}`,
+    html: `<p class="muted">${esc(T("vorratSpeichereText"))} ${ib("vorrat")}</p><p class="muted small">${esc(T("siebeWoert"))} ${ib("masterpw")}</p>${verdecktFeld("v1", T("vorratPh1"))}${verdecktFeld("v2", T("vorratPh2"))}`,
     knoepf: [{ text: T("mitFaceIdSpeichere"), cls: "primary",
       pruef: m => { const a = m.querySelector("#v1").value, b = m.querySelector("#v2").value;
         if (!a) return T("fVorratLeer"); if (a !== b) return T("fVorratUngliich"); return null; },
@@ -1412,7 +1992,7 @@ async function vorratAaluege() {
   try {
     const k = await faceId("vorrat");
     let v = (await uspacke(k, lade(K_VORRAT))).v;
-    const m = v.length >= 5 ? v.slice(0, 2) + "*".repeat(10) + v.slice(-2) : "*".repeat(10);
+    const m = (v.length < 4 ? v : v.slice(0, 2) + "*...*" + v.slice(-2)).replace(/ /g, "␣");
     v = null;
     const p = dialog({ titel: T("vorratMaskeTitel"), html: `<div class="maskiert">${esc(m)}</div><p class="muted small">${esc(T("vorratMaskeText"))}</p>` });
     clearTimeout(S.timer.maske);

@@ -19,6 +19,12 @@ Voraussetzig: iOS/iPadOS 18.4 oder neuer, iCloud-Schlüsselbund iigschaltet.
 
 ## Änderige
 
+### 0.8.0 (08.12.2026)
+- «Master-Passwort» und «Ergänzig Master-Passwort» statt Hauptpasswort und frische Teil
+- Gspeicherete Teil: Aazeig neu Aafang*...*Änd
+- (i) bi jedem Fäld mit Erklärig und Biispil
+- Hilf: LessPass gnauer erklärt, Link uf lesspass.com, was d'App zuesätzlich bietet
+
 ### 0.7.1 (07.12.2026)
 - D'App prüeft sälber uf Updates und fröget, bevor si e neui Version ladet
 - Knopf «Nach Update sueche» under Über

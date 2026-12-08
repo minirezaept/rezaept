@@ -2,7 +2,7 @@
 // Bi jeder neue Version VERSION aapasse (gliichi Nummere wie VERSION in index.html).
 // Ab 0.7.1: e neui Version wird abeglade, aber erst aktiviert, wänn d'App fröget ("Jetzt lade")
 // oder wänn d'App ganz neu gstartet wird.
-const VERSION = "0.7.1";
+const VERSION = "0.8.0";
 const CACHE = "rezaept-" + VERSION;
 const META = "rezaept-meta";
 const DATEIE = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
