@@ -18,6 +18,14 @@
   Version: siehe VERSION im Script
 
   .NOTES (Änderungen)
+  0.7.1 (07.12.2026)
+    - Update-Prüfung: bei jedem Start und bei jeder Rückkehr zur App; neue Version wird im Hintergrund geladen, aber erst nach Bestätigung aktiviert
+    - Hinweis "Neue Version bereit" nur innen (oben in der Kontoliste) mit Versionsnummer, Knöpfe "Jetzt laden" und "Später"
+    - Einstellungen > Über: Knopf "Nach Update suchen"
+    - Nach einem Update einmaliger Hinweis "Aktualisiert auf Version …" nach dem Entsperren
+    - Service Worker: lädt Dateien am Zwischenspeicher vorbei, aktiviert neue Versionen nicht mehr selbständig
+    - Hilfe: neuer Abschnitt "Updates"
+    - Einstellungen: Zeilenumbruch bei "Gespeicherter Teil" korrigiert (kein Umbruch mitten im Wort)
   0.7.0 (07.12.2026)
     - Drei Sprachen: English, Deutsch, Schwiizerdütsch; Wahl beim ersten Start, änderbar in den Einstellungen
     - Startseite bleibt getarnt (Rezäpt vom Tag); nach dem Entsperren klare Begriffe (Konto, Website, Passwort usw.)
@@ -84,7 +92,8 @@ h1{font-size:30px;margin:2px 0 12px;line-height:1.1}
 .row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .row .k{color:var(--muted)}
-.row .v{text-align:right;word-break:break-all}
+.row .k{flex:0 0 auto;max-width:45%}
+.row .v{text-align:right;overflow-wrap:anywhere;word-break:normal}
 .btn{display:inline-block;border:0;border-radius:12px;padding:12px 16px;font-size:17px;font-weight:600;cursor:pointer;
   background:var(--chip);color:var(--text);min-height:44px}
 .btn.primary{background:var(--accent);color:var(--accent-text)}
@@ -184,6 +193,7 @@ ul.cl{margin:4px 0 12px;padding-left:20px;font-size:15px}
 .balke{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px;text-align:left;cursor:pointer;font-family:inherit}
 .balke.gaelb{background:var(--warn-bg);color:var(--warn-text)}
 .balke.rot{background:var(--danger);color:#fff}
+.balke.update{background:var(--chip);color:var(--text);border:1px solid var(--line)}
 .balke .meh{white-space:nowrap;font-weight:600;font-size:14px}
 .hilf p,.hilf li{font-size:15px}
 .hilf ol,.hilf ul{padding-left:20px;margin:6px 0 12px}
@@ -212,9 +222,13 @@ table.druck .num{text-align:right}
 <input type="file" id="importDatei" accept="application/json,.json" hidden>
 <script>
 "use strict";
-const VERSION = "0.7.0";
+const VERSION = "0.7.1";
 const PROBE_ERLAUBT = false; // BUILD:PROBE
 const AENDERIGE = [
+  { v: "0.7.1", d: "07.12.2026", items: {
+    gsw: ["D'App prüeft sälber uf Updates und fröget, bevor si e neui Version ladet", "Knopf «Nach Update sueche» under Über"],
+    de: ["Die App prüft selbst auf Updates und fragt, bevor sie eine neue Version lädt", "Knopf «Nach Update suchen» unter Über"],
+    en: ["The app checks for updates itself and asks before loading a new version", "Button “Check for updates” under About"] } },
   { v: "0.7.0", d: "07.12.2026", items: {
     gsw: ["Drei Sprooche: English, Deutsch, Schwiizerdütsch", "Inne klari Begriff, d Startsiite bliibt es Rezäpt", "Suffix zuesätzlich zum Präfix", "Export-Balke gääl und rot mit Erklärig", "Hilf-Bereich", "Liste drucke"],
     de: ["Drei Sprachen: English, Deutsch, Schwiizerdütsch", "Innen klare Begriffe, Startseite bleibt ein Rezept", "Suffix zusätzlich zum Präfix", "Export-Balken gelb und rot mit Erklärung", "Hilfe-Bereich", "Liste drucken"],
@@ -325,6 +339,21 @@ const TX = {
   schliesse: { gsw: "schliesse", de: "schliessen", en: "close" },
   exportGaelb: { gsw: "<b>Export empfohle.</b> Es git Änderige, wo no nöd exportiert sind.", de: "<b>Export empfohlen.</b> Es gibt Änderungen, die noch nicht exportiert sind.", en: "<b>Export recommended.</b> There are changes that have not been exported yet." },
   exportRot: { gsw: "<b>Export dringend!</b> Änderige sit über 7 Täg nöd exportiert.", de: "<b>Export dringend!</b> Änderungen seit über 7 Tagen nicht exportiert.", en: "<b>Export overdue!</b> Changes not exported for more than 7 days." },
+  updateBereit: { gsw: "<b>Neui Version {v} bereit.</b>", de: "<b>Neue Version {v} bereit.</b>", en: "<b>New version {v} ready.</b>" },
+  updateMeh: { gsw: "Aaluege", de: "Ansehen", en: "View" },
+  updateTitel: { gsw: "Neui Version {v}", de: "Neue Version {v}", en: "New version {v}" },
+  updateText: { gsw: "D'Version {v} isch abeglade, aber no nöd aktiv. Du hesch jetzt {a}.<br><br>«Jetzt lade» startet d'App neu. Si isch dänn gsperrt, du entsperrsch wieder mit Face ID. Dini Date bliibed.<br><br>«Spöter» lahts bis zum nächste Neustart vo de App.<br><br><b>Hesch das Update nöd sälber ufeglade?</b> Dänn «Spöter» wähle und s GitHub-Konto prüefe.",
+    de: "Die Version {v} ist heruntergeladen, aber noch nicht aktiv. Du hast jetzt {a}.<br><br>«Jetzt laden» startet die App neu. Sie ist danach gesperrt, du entsperrst wieder mit Face ID. Deine Daten bleiben.<br><br>«Später» wartet bis zum nächsten Neustart der App.<br><br><b>Hast du das Update nicht selbst hochgeladen?</b> Dann «Später» wählen und das GitHub-Konto prüfen.",
+    en: "Version {v} has been downloaded but is not active yet. You have {a}.<br><br>“Load now” restarts the app. It will be locked afterwards, unlock again with Face ID. Your data stays.<br><br>“Later” waits until the app is restarted next time.<br><br><b>Did you not upload this update yourself?</b> Then choose “Later” and check the GitHub account." },
+  updateJetzt: { gsw: "Jetzt lade", de: "Jetzt laden", en: "Load now" },
+  updateSpaeter: { gsw: "Spöter", de: "Später", en: "Later" },
+  updateSuech: { gsw: "Nach Update sueche", de: "Nach Update suchen", en: "Check for updates" },
+  updateSuecht: { gsw: "Sueche …", de: "Suche …", en: "Checking …" },
+  updateKeis: { gsw: "Du hesch di neuschti Version ({v}).", de: "Du hast die neueste Version ({v}).", en: "You have the latest version ({v})." },
+  updateOffline: { gsw: "Kei Verbindig. Probier s spöter nomal.", de: "Keine Verbindung. Versuche es später nochmals.", en: "No connection. Please try again later." },
+  updateNoed: { gsw: "Updates gönd nume i de installierte App.", de: "Updates gehen nur in der installierten App.", en: "Updates only work in the installed app." },
+  updateHinweis: { gsw: "GitHub cha bis 10 Minute bruuche, bis es neus Update gseh wird.", de: "GitHub kann bis zu 10 Minuten brauchen, bis ein neues Update sichtbar ist.", en: "GitHub can take up to 10 minutes until a new update is visible." },
+  aktualisiert: { gsw: "Aktualisiert uf Version {v}", de: "Aktualisiert auf Version {v}", en: "Updated to version {v}" },
   exportMeh: { gsw: "Tippe für meh", de: "Tippen für mehr", en: "Tap for more" },
   sichereTitel: { gsw: "Wieso sichere?", de: "Warum sichern?", en: "Why back up?" },
   sichereText: {
@@ -538,6 +567,7 @@ const HILF = {
     ["Zweits Grät (z.B. iPad)", `<ol><li>Gliichi Adresse i Safari uftue, «Zum Home-Bildschirm».</li><li><b>Vorhandene Schlüssel bruuche</b>.</li><li>Über + > Import de Export vom erschte Grät lade.</li><li>Gspeicherete Teil uf dem Grät neu speichere (falls bruucht).</li></ol>`],
     ["Sperre und Sicherheit", `<ul><li>D'App sperrt sich, sobald sie im Hintergrund isch, und nach 2 Minute ohni Bruuch. De frisch Teil isch dänn glöscht.</li><li><b>Türe</b> unde links: sofort sperre.</li><li>Face ID schützt s Entsperre, s Aazeige, s Kopiere und de Export. Klappt Face ID nöd, bietet iOS de Grätecode aa.</li></ul>`],
     ["Iistellige", `<ul><li><b>Hauptpasswort</b>: gspeicherete Teil speichere, teilwiis aazeige oder lösche.</li><li><b>Sprooch</b>, <b>Ziite</b> fürs Aazeige und d'Zwüscheablag.</li><li><b>Standardvorlag</b> für neui Konte.</li><li><b>Date</b>: Export, Import, Liste drucke.</li><li><b>Zruggsetze</b>: alles uf em Grät lösche.</li></ul>`],
+    ["Updates", `<ul><li>D'App prüeft bi jedem Start und bi jeder Rückkehr, ob s e neui Version git (bruucht Internet).</li><li>Isch eini da, chunnt obe i de Konteliste <b>«Neui Version … bereit»</b>. Tippe, dänn «Jetzt lade» oder «Spöter».</li><li>Nach em Lade isch d'App gsperrt. Dini Date bliibed.</li><li>Under Zahnrad &gt; Über: <b>«Nach Update sueche»</b>.</li><li><b>Update, wo du nöd sälber ufeglade hesch?</b> «Spöter» wähle und s GitHub-Konto prüefe.</li></ul>`],
     ["Notfall", `<ul><li><b>Entsperre gaht nümm</b>: App vom Home-Bildschirm lösche, Adresse neu uftue, Face ID iirichte und de Export importiere.</li><li><b>App nöd verfüegbar</b>: Passwörter mit de LessPass-App berechne (Site = Websiite, Login = Benutzername, Counter = Zähler, gliichi Gruppe und Längi, Präfix und Suffix vo Hand). Längi 4 gaht dört nöd.</li><li><b>Hauptpasswort vergässe</b>: Es git kei Wiederherstellig. Darum s Hauptpasswort uf Papier im Tresor ufbewahre.</li></ul>`]
   ],
   de: [
@@ -553,6 +583,7 @@ const HILF = {
     ["Zweites Gerät (z.B. iPad)", `<ol><li>Gleiche Adresse in Safari öffnen, «Zum Home-Bildschirm».</li><li><b>Vorhandenen Schlüssel verwenden</b>.</li><li>Über + > Import den Export vom ersten Gerät laden.</li><li>Gespeicherten Teil auf diesem Gerät neu speichern (falls verwendet).</li></ol>`],
     ["Sperren und Sicherheit", `<ul><li>Die App sperrt sich, sobald sie im Hintergrund ist, und nach 2 Minuten ohne Benutzung. Der frische Teil ist dann gelöscht.</li><li><b>Tür</b> unten links: sofort sperren.</li><li>Face ID schützt Entsperren, Anzeigen, Kopieren und Export. Klappt Face ID nicht, bietet iOS den Gerätecode an.</li></ul>`],
     ["Einstellungen", `<ul><li><b>Hauptpasswort</b>: gespeicherten Teil speichern, teilweise anzeigen oder löschen.</li><li><b>Sprache</b>, <b>Zeiten</b> für Anzeige und Zwischenablage.</li><li><b>Standardvorlage</b> für neue Konten.</li><li><b>Daten</b>: Export, Import, Liste drucken.</li><li><b>Zurücksetzen</b>: alles auf dem Gerät löschen.</li></ul>`],
+    ["Updates", `<ul><li>Die App prüft bei jedem Start und bei jeder Rückkehr, ob es eine neue Version gibt (braucht Internet).</li><li>Ist eine da, erscheint oben in der Kontoliste <b>«Neue Version … bereit»</b>. Tippen, dann «Jetzt laden» oder «Später».</li><li>Nach dem Laden ist die App gesperrt. Deine Daten bleiben.</li><li>Unter Zahnrad &gt; Über: <b>«Nach Update suchen»</b>.</li><li><b>Update, das du nicht selbst hochgeladen hast?</b> «Später» wählen und das GitHub-Konto prüfen.</li></ul>`],
     ["Notfall", `<ul><li><b>Entsperren geht nicht mehr</b>: App vom Home-Bildschirm löschen, Adresse neu öffnen, Face ID einrichten und den Export importieren.</li><li><b>App nicht verfügbar</b>: Passwörter mit der LessPass-App berechnen (Site = Website, Login = Benutzername, Counter = Zähler, gleiche Gruppen und Länge, Präfix und Suffix von Hand). Länge 4 geht dort nicht.</li><li><b>Hauptpasswort vergessen</b>: Es gibt keine Wiederherstellung. Darum das Hauptpasswort auf Papier im Tresor aufbewahren.</li></ul>`]
   ],
   en: [
@@ -568,6 +599,7 @@ const HILF = {
     ["Second device (e.g. iPad)", `<ol><li>Open the same address in Safari, "Add to Home Screen".</li><li><b>Use existing key</b>.</li><li>Load the export from the first device via + > Import.</li><li>Store the stored part on this device again (if used).</li></ol>`],
     ["Locking and security", `<ul><li>The app locks as soon as it goes to the background and after 2 minutes without use. The fresh part is then cleared.</li><li><b>Door</b> at the bottom left: lock immediately.</li><li>Face ID protects unlocking, showing, copying and export. If Face ID fails, iOS offers the device passcode.</li></ul>`],
     ["Settings", `<ul><li><b>Master password</b>: store, partially show or delete the stored part.</li><li><b>Language</b>, <b>times</b> for showing and the clipboard.</li><li><b>Default template</b> for new accounts.</li><li><b>Data</b>: export, import, print list.</li><li><b>Reset</b>: delete everything on this device.</li></ul>`],
+    ["Updates", `<ul><li>The app checks for a new version every time it starts or you return to it (needs internet).</li><li>If there is one, <b>“New version … ready”</b> appears at the top of the account list. Tap it, then “Load now” or “Later”.</li><li>After loading, the app is locked. Your data stays.</li><li>Under gear &gt; About: <b>“Check for updates”</b>.</li><li><b>An update you did not upload yourself?</b> Choose “Later” and check the GitHub account.</li></ul>`],
     ["Emergency", `<ul><li><b>Unlocking no longer works</b>: delete the app from the home screen, open the address again, set up Face ID and import your export.</li><li><b>App not available</b>: compute passwords with the LessPass app (Site = website, Login = username, Counter = counter, same groups and length, add prefix and suffix by hand). Length 4 is not possible there.</li><li><b>Master password forgotten</b>: there is no recovery. Keep your master password on paper in a safe place.</li></ul>`]
   ]
 };
@@ -714,6 +746,7 @@ async function buechOeffne(k) {
   if (!box) await buechSpeichere();
   S.aasicht = "liste"; S.suech = "";
   zeichne();
+  versionMerke();
 }
 
 async function iirichteNeu() {
@@ -790,10 +823,76 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") {
     if (S.buech && !S.bschaeftigt && Date.now() > S.haltBis) sperre();
   } else {
+    updatePruefe(false);
     if (S.ablagBis && Date.now() >= S.ablagBis) ablagLeere();
     if (S.buech && !S.bschaeftigt && Date.now() - S.letschtAktiv > RUEH_MS && Date.now() > S.haltBis) sperre(T("autoGsperrt"));
   }
 });
+
+/* ---------- Update ---------- */
+const K_VERSION = "rezaept.version";
+let REG = null, NEULADE = false;
+function swVersion(w) {
+  return new Promise(res => {
+    const kanal = new MessageChannel(); const t = setTimeout(() => res("?"), 3000);
+    kanal.port1.onmessage = ev => { clearTimeout(t); res(String(ev.data && ev.data.version || "?")); };
+    try { w.postMessage({ typ: "version" }, [kanal.port2]); } catch (e) { clearTimeout(t); res("?"); }
+  });
+}
+async function updateWartend() {
+  if (!REG || !REG.waiting || !navigator.serviceWorker.controller) return false;
+  const v = await swVersion(REG.waiting);
+  if (v === VERSION) return false;
+  const neu = S.update !== v; S.update = v;
+  if (neu && (S.aasicht === "liste" || S.aasicht === "iistellige")) zeichne();
+  return true;
+}
+function updateBeobachte(w) {
+  if (!w) return;
+  w.addEventListener("statechange", () => { if (w.state === "installed") updateWartend(); });
+}
+async function updatePruefe(manuell) {
+  if (!REG) { if (manuell) toast(T("updateNoed")); return; }
+  if (manuell) {
+    toast(T("updateSuecht"));
+    try { await fetch("sw.js?t=" + Date.now(), { cache: "no-store" }); }
+    catch (e) { toast(T("updateOffline")); return; }
+  }
+  try { await REG.update(); }
+  catch (e) { if (manuell) toast(T("updateOffline")); return; }
+  if (REG.installing) {
+    await new Promise(res => { const w = REG.installing; const t = setTimeout(res, 15000);
+      w.addEventListener("statechange", () => { if (w.state !== "installing") { clearTimeout(t); res(); } }); });
+  }
+  const da = await updateWartend();
+  if (manuell) { if (da) updateInfo(); else toast(T("updateKeis", { v: VERSION })); }
+}
+async function updateInfo() {
+  if (!S.update) return;
+  const w = await dialog({ titel: T("updateTitel", { v: S.update }), html: `<p>${T("updateText", { v: esc(S.update), a: VERSION })}</p>`,
+    knoepf: [{ text: T("updateJetzt"), cls: "primary", wert: "jetzt" }, { text: T("updateSpaeter"), wert: null }] });
+  if (w !== "jetzt" || !REG || !REG.waiting) return;
+  NEULADE = true;
+  if (S.ablagBis) { S.ablagBis = Date.now(); ablagLeere(); }
+  sperre();
+  REG.waiting.postMessage({ typ: "aktiviere" });
+  setTimeout(() => location.reload(), 4000);
+}
+function versionMerke() {
+  const alt = localStorage.getItem(K_VERSION);
+  if (alt !== VERSION) { localStorage.setItem(K_VERSION, VERSION); if (alt) setTimeout(() => toast(T("aktualisiert", { v: VERSION })), 400); }
+}
+async function swStarte() {
+  if (PROBE_ERLAUBT || !("serviceWorker" in navigator) || !(location.protocol === "https:" || location.hostname === "localhost")) return;
+  try {
+    REG = await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (NEULADE) location.reload(); });
+    REG.addEventListener("updatefound", () => updateBeobachte(REG.installing));
+    updateBeobachte(REG.installing);
+    await updateWartend();
+    updatePruefe(false);
+  } catch (e) { REG = null; }
+}
 
 /* ---------- Bausteine ---------- */
 function toast(t) {
@@ -944,11 +1043,16 @@ function exportBalke() {
   return `<button class="balke ${rot ? "rot" : "gaelb"}" data-akt="sichereInfo"><span>${T(rot ? "exportRot" : "exportGaelb")}</span><span class="meh">${esc(T("exportMeh"))} ›</span></button>`;
 }
 
+function updateBalke() {
+  if (!S.update) return "";
+  return `<button class="balke update" data-akt="updateInfo"><span>${T("updateBereit", { v: esc(S.update) })}</span><span class="meh">${esc(T("updateMeh"))} ›</span></button>`;
+}
+
 function aasichtListe() {
   return `<div class="topbar"><span class="sp"></span>
     <button class="ikon" data-akt="hilf" aria-label="${esc(T("hilf"))}">${IKON.hilf}</button>
     <button class="ikon" data-akt="iistellige" aria-label="${esc(T("iistellige"))}">${IKON.zahnrad}</button></div>
-    ${exportBalke()}
+    ${updateBalke()}${exportBalke()}
     <h1>${esc(T("konten"))}</h1>
     <input class="search" id="suech" type="search" placeholder="${esc(T("sueche"))}" value="${esc(S.suech)}"
       autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
@@ -1089,6 +1193,8 @@ function aasichtIistellige() {
     <div class="card"><h2>${T("sicherheit")}</h2>
       <button class="btn wide danger" data-akt="zruggsetze">${esc(T("zruggsetzeKnopf"))}</button><div style="height:8px"></div></div>
     <div class="card"><h2>${T("ueber")}</h2><p class="muted">Mini Rezäpt, ${T("version")} ${VERSION}${ladeSchluessel().probe ? " · " + T("testmodus") : ""}</p>
+      ${S.update ? `<button class="btn wide primary" data-akt="updateInfo">${esc(T("updateTitel", { v: S.update }))}</button>` : `<button class="btn wide" data-akt="updateSuech">${esc(T("updateSuech"))}</button>`}
+      <p class="muted small">${esc(T("updateHinweis"))}</p>
       ${AENDERIGE.map(c => `<b>${esc(c.v)}</b> <span class="muted small">${esc(c.d)}</span><ul class="cl">${(c.items[SP] || c.items.gsw || c.items).map(i => `<li>${esc(i)}</li>`).join("")}</ul>`).join("")}</div>
     ${fuess(tuere(), "")}`;
 }
@@ -1485,6 +1591,7 @@ const AKTIONE = {
   aaluege, iipacke, loesche,
   vorratSpeichere, vorratAaluege, vorratLoesche,
   frischVergaesse: () => { S.frisch = null; if (S.aasicht === "rezaept") kochNeu(); else zeichne(); toast(T("frischGloescht")); },
+  updateInfo, updateSuech: () => updatePruefe(true),
   sichereInfo, export: exportiere, import: importStarte, zruggsetze,
   druckStarte, drucke, druckTeile,
   druckZue: () => { S.aasicht = S.vorher && S.vorher !== "druck" ? S.vorher : "iistellige"; zeichne(); }
@@ -1521,9 +1628,7 @@ $("#app").addEventListener("change", async ev => {
   sproochSetze(localStorage.getItem(K_SPROOCH) || "gsw");
   SALZ.buech = await sha256("Mini Rezaept buech v1");
   SALZ.vorrat = await sha256("Mini Rezaept vorrat v1");
-  if (!PROBE_ERLAUBT && "serviceWorker" in navigator && location.protocol === "https:") {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
-  }
+  swStarte();
   S.aasicht = ladeSchluessel() ? "gsperrt" : "iirichte";
   zeichne();
 })();

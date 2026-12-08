@@ -13,10 +13,15 @@ Voraussetzig: iOS/iPadOS 18.4 oder neuer, iCloud-Schlüsselbund iigschaltet.
 ## Neui Version
 
 1. In `index.html`: `VERSION`, `AENDERIGE` und `.NOTES` nachfüehre.
-2. In `sw.js`: `CACHE` uf di gliich Versionsnummere setze.
-3. Dateie ufelade und i de App under «Iistellige» > «Über» d'Version kontrolliere.
+2. In `sw.js`: `VERSION` uf di gliich Versionsnummere setze.
+3. Dateie ufelade. D'App meldet sich sälber mit «Neui Version … bereit» (cha bis 10 Minute gah).
+4. I de App «Jetzt lade» und under «Iistellige» > «Über» d'Version kontrolliere.
 
 ## Änderige
+
+### 0.7.1 (07.12.2026)
+- D'App prüeft sälber uf Updates und fröget, bevor si e neui Version ladet
+- Knopf «Nach Update sueche» under Über
 
 ### 0.7.0 (07.12.2026)
 - Drei Sprooche: English, Deutsch, Schwiizerdütsch
