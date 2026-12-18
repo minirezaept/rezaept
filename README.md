@@ -12,7 +12,7 @@ Voraussetzig: iOS/iPadOS 18.4 oder neuer, iCloud-Schlüsselbund iigschaltet.
 
 ## Empfang uf emne andere Grät
 
-`empfang.html` (gliichi Adrässe, mit `empfang.html` am Schluss) im Browser vom Laptop ufmache. Bruucht nume en aktuelle Browser und e Webcam, kei Installation. Die Siite speicheret nüt und schickt nüt is Internet.
+`empfang.html` im Browser vom Laptop ufmache: churz **ogy.de/dx1k** (lauft uf `minirezaept.github.io/rezaept/empfang.html` wiiter). Bruucht nume en aktuelle Browser und e Webcam, kei Installation. Die Siite speicheret nüt und schickt nüt is Internet.
 
 ## Neui Version
 
@@ -22,6 +22,10 @@ Voraussetzig: iOS/iPadOS 18.4 oder neuer, iCloud-Schlüsselbund iigschaltet.
 4. I de App «Jetzt lade» und under «Iistellige» > «Über» d'Version kontrolliere.
 
 ## Änderige
+
+### 0.9.2 (18.12.2026)
+- Churzi Adrässe für d'Empfangssiite: ogy.de/dx1k (`EMPFANG_KURZ` in `index.html`), langi Adrässe als Ersatz
+- Content-Security-Policy als Meta-Tag in `index.html` (Abhärtig); alli Funktione prüeft
 
 ### 0.9.1 (18.12.2026)
 - Sende: Adrässe vo de Empfangssiite gross aazeigt (Platz für Kurz-URL: `EMPFANG_KURZ` in `index.html`)
