@@ -10,14 +10,28 @@ E chlii, privati Rezäpt-App für iPhone und iPad. Lauft offline vom Home-Bildsc
 
 Voraussetzig: iOS/iPadOS 18.4 oder neuer, iCloud-Schlüsselbund iigschaltet.
 
+## Empfang uf emne andere Grät
+
+`empfang.html` (gliichi Adrässe, mit `empfang.html` am Schluss) im Browser vom Laptop ufmache. Bruucht nume en aktuelle Browser und e Webcam, kei Installation. Die Siite speicheret nüt und schickt nüt is Internet.
+
 ## Neui Version
 
-1. In `index.html`: `VERSION`, `AENDERIGE` und `.NOTES` nachfüehre.
+1. In `index.html`: `VERSION`, `AENDERIGE` und `.NOTES` nachfüehre; in `empfang.html` d'Version im Kommentar.
 2. In `sw.js`: `VERSION` uf di gliich Versionsnummere setze.
 3. Dateie ufelade. D'App meldet sich sälber mit «Neui Version … bereit» (cha bis 10 Minute gah).
 4. I de App «Jetzt lade» und under «Iistellige» > «Über» d'Version kontrolliere.
 
 ## Änderige
+
+### 0.9.1 (18.12.2026)
+- Sende: Adrässe vo de Empfangssiite gross aazeigt (Platz für Kurz-URL: `EMPFANG_KURZ` in `index.html`)
+- QR-Code 20 s, mit «+20 s» verlängerbar bis 1 min
+- Empfangssiite: Aaleitig zum Zieh mit de Muus, ehrliche Hinwiis zur Zwüscheablag, Warnig bim Schliesse
+
+### 0.9.0 (18.12.2026)
+- Neu: «sende» schickt es Passwort verschlüsslet per QR-Code a de Laptop (Siite `empfang.html`)
+- Kopiere und Sende: immer nume eis Passwort, bi zwei fragt d'App weles
+- Bibliotheke: jsQR 1.4.0 (Apache-2.0), qrcode-generator 1.4.4 (MIT)
 
 ### 0.8.0 (08.12.2026)
 - «Master-Passwort» und «Ergänzig Master-Passwort» statt Hauptpasswort und frische Teil
