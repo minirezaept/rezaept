@@ -23,6 +23,15 @@ Voraussetzig: iOS/iPadOS 18.4 oder neuer, iCloud-Schlüsselbund iigschaltet.
 
 ## Änderige
 
+### 0.9.4 (22.12.2026)
+- Passwort-Aazeig: iibetteti, guet läsbari Schrifte (0 dureggstriche, I, l und 1 klar verschiede): Atkinson Hyperlegible Mono (Standard), Red Hat Mono, Noto Sans Mono; i de Iistellige wählbar
+- Farbe nach Zeicheart und Vierergruppe, beides ii- und usschaltbar (Standard ii); gilt pro Grät
+- Verfahre «Mini Rezäpt» rechnet neu mit 200'000 Durchgäng und git drum immer anderi Passwörter als LessPass
+- Update: nach «Jetzt lade» chunnt «Neustart erforderlich» mit Chnopf «Neustart», nach 5 Sekunde startet d'App sälber neu
+- Empfangssiite mit de gliiche Schrift, Farbe und Vierergruppe
+- CSP: `font-src data:` für di iibettete Schrifte
+- Schrifte under SIL Open Font License 1.1 (Atkinson Hyperlegible Mono: The Atkinson Hyperlegible Mono Project Authors; Red Hat Mono: The Red Hat Project Authors; Noto Sans Mono: The Noto Project Authors)
+
 ### 0.9.3 (22.12.2026)
 - Neu pro Konto: Verfahre «LessPass» (Standard) oder «Mini Rezäpt» mit nume 16 eifache Sonderzeiche `+*%&/()=?!,.-;:_`
 - «Mini Rezäpt»-Konte berechnet nume die App oder s Python-Rezäpt, nöd di offiziell LessPass-App
