@@ -23,6 +23,10 @@ Voraussetzig: iOS/iPadOS 18.4 oder neuer, iCloud-Schlüsselbund iigschaltet.
 
 ## Änderige
 
+### 0.9.3 (22.12.2026)
+- Neu pro Konto: Verfahre «LessPass» (Standard) oder «Mini Rezäpt» mit nume 16 eifache Sonderzeiche `+*%&/()=?!,.-;:_`
+- «Mini Rezäpt»-Konte berechnet nume die App oder s Python-Rezäpt, nöd di offiziell LessPass-App
+
 ### 0.9.2 (18.12.2026)
 - Churzi Adrässe für d'Empfangssiite: ogy.de/dx1k (`EMPFANG_KURZ` in `index.html`), langi Adrässe als Ersatz
 - Content-Security-Policy als Meta-Tag in `index.html` (Abhärtig); alli Funktione prüeft

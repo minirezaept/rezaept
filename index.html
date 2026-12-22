@@ -19,6 +19,11 @@
   Version: siehe VERSION im Script
 
   .NOTES (Änderungen)
+  0.9.3 (22.12.2026)
+    - Neu pro Konto: Verfahren "LessPass" (Standard, 32 ASCII-Sonderzeichen wie im Original) oder "Mini Rezäpt" (gleiches Verfahren, nur 16 einfache Sonderzeichen: +*%&/()=?!,.-;:_)
+    - Verfahren auch in der Standardvorlage, im Konto, im Export/Import und in der Druckliste (mit Zeichenliste)
+    - Wechsel des Verfahrens bei eingeschalteter Gruppe !#% warnt wie andere passwortändernde Änderungen
+    - (i) zum Verfahren mit den Unterschieden; Hilfe ergänzt
   0.9.2 (18.12.2026)
     - Kurz-URL der Empfangsseite: ogy.de/dx1k (Konstante EMPFANG_KURZ), lange Adresse klein als Ersatz
     - Content-Security-Policy als Meta-Tag (Abhärtung): keine Verbindungen ausser zur eigenen Adresse, keine fremden Bilder, keine Formulare, kein base-Tag
@@ -279,9 +284,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 "use strict";
-const VERSION = "0.9.2";
+const VERSION = "0.9.3";
 const PROBE_ERLAUBT = false; // BUILD:PROBE
 const AENDERIGE = [
+  { v: "0.9.3", d: "22.12.2026", items: {
+    gsw: ["Neu pro Konto: Verfahre «LessPass» oder «Mini Rezäpt» (nume eifachi Sonderzeiche)"],
+    de: ["Neu pro Konto: Verfahren «LessPass» oder «Mini Rezäpt» (nur einfache Sonderzeichen)"],
+    en: ["New per account: method “LessPass” or “Mini Rezäpt” (simple symbols only)"] } },
   { v: "0.9.2", d: "18.12.2026", items: {
     gsw: ["Churzi Adrässe für d'Empfangssiite: ogy.de/dx1k", "Zuesätzlichi Abhärtig (Content-Security-Policy)"],
     de: ["Kurze Adresse für die Empfangsseite: ogy.de/dx1k", "Zusätzliche Abhärtung (Content-Security-Policy)"],
@@ -318,6 +327,8 @@ const SORTE = {
   gw: "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
 };
 const SORTE_FOLG = ["g", "kg", "zahl", "gw"];
+// Verfahre «Mini Rezäpt»: gliich wie LessPass, aber nume die 16 eifache Sonderzeiche
+const SORTE_MINI = Object.assign({}, SORTE, { gw: "+*%&/()=?!,.-;:_" });
 
 async function mische(chuchi, choch, huusmischig, durchgang) {
   const enc = new TextEncoder();
@@ -344,7 +355,8 @@ function pruefe(z) {
 
 function aarichte(teig, z) {
   const s = sorte(z);
-  const vorrat = s.map(x => SORTE[x]).join("");
+  const SX = z.mini ? SORTE_MINI : SORTE;
+  const vorrat = s.map(x => SX[x]).join("");
   let e = teig;
   let gricht = "";
   const n = BigInt(vorrat.length);
@@ -354,7 +366,7 @@ function aarichte(teig, z) {
   }
   let extra = "";
   for (const x of s) {
-    const sx = SORTE[x];
+    const sx = SX[x];
     const m = BigInt(sx.length);
     extra += sx[Number(e % m)];
     e = e / m;
@@ -558,6 +570,11 @@ const TX = {
   benutzername: { gsw: "Benutzername", de: "Benutzername", en: "Username" },
   name: { gsw: "Name", de: "Name", en: "Name" },
   zaehler: { gsw: "Zähler", de: "Zähler", en: "Counter" },
+  verfahren: { gsw: "Verfahre", de: "Verfahren", en: "Method" },
+  vLess: { gsw: "LessPass", de: "LessPass", en: "LessPass" },
+  vMini: { gsw: "Mini Rezäpt", de: "Mini Rezäpt", en: "Mini Rezäpt" },
+  vLessKurz: { gsw: "alli 32 Sonderzeiche", de: "alle 32 Sonderzeichen", en: "all 32 symbols" },
+  vMiniKurz: { gsw: "nume eifachi Sonderzeiche", de: "nur einfache Sonderzeichen", en: "simple symbols only" },
   pw1: { gsw: "Passwort 1", de: "Passwort 1", en: "Password 1" },
   pw2: { gsw: "Passwort 2", de: "Passwort 2", en: "Password 2" },
   pw2Bruuche: { gsw: "Passwort 2 bruuche", de: "Passwort 2 verwenden", en: "Use password 2" },
@@ -724,6 +741,7 @@ const TX = {
 
   druckTitel: { gsw: "Liste vo de Konte", de: "Liste der Konten", en: "List of accounts" },
   druckStand: { gsw: "Stand: {d} · Mini Rezäpt {v}", de: "Stand: {d} · Mini Rezäpt {v}", en: "As of: {d} · Mini Rezäpt {v}" },
+  druckHinweisMini: { gsw: "Verfahre «Mini Rezäpt»: Sonderzeiche nume +*%&/()=?!,.-;:_ (i dere Reihefolg) statt de 32 vo LessPass. Settigi Konte berechnet nume Mini Rezäpt oder s Python-Rezäpt, nöd di offiziell LessPass-App.", de: "Verfahren «Mini Rezäpt»: Sonderzeichen nur +*%&/()=?!,.-;:_ (in dieser Reihenfolge) statt der 32 von LessPass. Solche Konten berechnet nur Mini Rezäpt oder das Python-Rezept, nicht die offizielle LessPass-App.", en: "Method “Mini Rezäpt”: symbols only +*%&/()=?!,.-;:_ (in this order) instead of LessPass's 32. Such accounts can only be computed by Mini Rezäpt or the Python recipe, not by the official LessPass app." },
   druckHinweis: { gsw: "Die Liste enthaltet kei Passwörter. Mit ihre und em Master-Passwort (gspeicherete Teil + Ergänzig, direkt anenand) chasch jedes Passwort neu berechne, z.B. mit de LessPass-App: Site = Websiite, Login = Benutzername, Counter = Zähler, gliichi Gruppe und Längi; Präfix devor und Suffix hine dra vo Hand.", de: "Die Liste enthält keine Passwörter. Mit ihr und dem Master-Passwort (gespeicherter Teil + Ergänzung, direkt aneinander) kannst du jedes Passwort neu berechnen, z.B. mit der LessPass-App: Site = Website, Login = Benutzername, Counter = Zähler, gleiche Gruppen und Länge; Präfix vorne und Suffix hinten von Hand ergänzen.", en: "This list contains no passwords. With it and your master password (stored part + add-on, joined directly) you can recompute every password, e.g. with the LessPass app: Site = website, Login = username, Counter = counter, same groups and length; add prefix and suffix by hand." },
   drucke: { gsw: "Drucke", de: "Drucken", en: "Print" },
   alsDateiTeile: { gsw: "Als Datei teile …", de: "Als Datei teilen …", en: "Share as file …" },
@@ -741,10 +759,10 @@ function T(k, vars) {
 const HILF = {
   gsw: [
     ["Wie d'App funktioniert (LessPass)", `<p>Mini Rezäpt <b>speichert kei Passwörter</b>. Si berechnet jedes Passwort jedes Mal neu, nach em Verfahre vo <b>LessPass</b> (<a href="https://www.lesspass.com/" target="_blank" rel="noopener noreferrer">lesspass.com</a>, Open Source).</p><ol><li>Us vier Agabe, em <b>Master-Passwort</b>, de <b>Websiite</b>, em <b>Benutzername</b> und em <b>Zähler</b>, wird mit PBKDF2 (SHA-256, 100'000 Durchgäng) e riesigi Zahl berechnet.</li><li>Us dere Zahl wählt s Verfahre d'Zeiche us de gwählte Gruppe (a-z, A-Z, 0-9, !#%) und i de gwählte Längi. Jedi gwählti Grupp chunnt mindestens eimal vor.</li></ol><ul><li><b>Gliichi Agabe gäbed immer s gliiche Passwort</b>, uf jedem Grät und i jedere LessPass-App, ohni dass öppis gspeicheret oder synchronisiert wird.</li><li><b>Scho e chliini Änderig</b> (eis Zeiche, en andere Zähler) git es ganz anders Passwort.</li><li>Us emne Passwort cha mer <b>weder s Master-Passwort no es anders Passwort zruggrechne</b>. Di 100'000 Durchgäng mached s Durprobiere vo Master-Passwörter sehr langsam.</li><li>Drum: S Master-Passwort isch alles. Vergässe = alli Passwörter weg. Verrate = alli Passwörter berechenbar.</li></ul>`],
-    ["Was d'App zuesätzlich bietet", `<p>Di offiziell LessPass-App berechnet Passwörter. Mini Rezäpt rechnet gliich, macht s aber bequemer und bietet meh:</p><ul><li><b>Präfix und Suffix</b>: fixe Text vor oder hinder em Passwort, für Websiite mit spezielle Regle.</li><li><b>Zwei Passwörter pro Konto</b>, jedes mit eigene Iistellige, z.B. eis fürs Online-Banking und eis für d'Bankcharte.</li><li><b>Konte merke</b>: Websiite, Benutzername, Zähler und Iistellige sind gspeicheret. Du muesch dir nume s Master-Passwort merke.</li><li><b>Master-Passwort i zwei Teil</b>: gspeicherete Teil mit Face ID, churzi Ergänzig zum Tippe.</li><li><b>Face ID</b> bim Entsperre, Aazeige, Kopiere, Sende, Export und Drucke.</li><li><b>Automatischi Sperri</b> und <b>Zwüscheablag leere</b> nach iistellbarer Ziit.</li><li><b>Längi ab 4</b> (LessPass ab 5), z.B. für e PIN.</li><li><b>Warnig</b>, wänn e Änderig es anders Passwort git, und Prüefig, dass Passwort 1 und 2 nöd gliich sind.</li><li><b>Suechi</b>, Notiz, «Zletscht bruucht», <b>Standardvorlag</b> für neui Konte.</li><li><b>Sichere</b>: Export und Import, Druckliste für de Tresor, gääle und rote Erinnerigs-Balke.</li><li><b>Offline</b>, kei Server, kei Konto bi emne Aabieter.</li><li><b>Tarnti Startsiite</b> (Rezäpt vom Tag), <b>drei Sprooche</b>, <b>Updates mit Rückfrog</b>.</li><li><b>Sende a Laptop</b> per verschlüssletem QR-Code, ohni Installation uf em Laptop.</li><li><b>(i)-Symbol</b> bi jedem Fäld: Erklärig mit Biispil.</li></ul>`],
+    ["Was d'App zuesätzlich bietet", `<p>Di offiziell LessPass-App berechnet Passwörter. Mini Rezäpt rechnet gliich, macht s aber bequemer und bietet meh:</p><ul><li><b>Präfix und Suffix</b>: fixe Text vor oder hinder em Passwort, für Websiite mit spezielle Regle.</li><li><b>Zwei Passwörter pro Konto</b>, jedes mit eigene Iistellige, z.B. eis fürs Online-Banking und eis für d'Bankcharte.</li><li><b>Konte merke</b>: Websiite, Benutzername, Zähler und Iistellige sind gspeicheret. Du muesch dir nume s Master-Passwort merke.</li><li><b>Master-Passwort i zwei Teil</b>: gspeicherete Teil mit Face ID, churzi Ergänzig zum Tippe.</li><li><b>Face ID</b> bim Entsperre, Aazeige, Kopiere, Sende, Export und Drucke.</li><li><b>Automatischi Sperri</b> und <b>Zwüscheablag leere</b> nach iistellbarer Ziit.</li><li><b>Verfahre «Mini Rezäpt»</b>: nume Sonderzeiche, wo mer eifach tippe cha.</li><li><b>Längi ab 4</b> (LessPass ab 5), z.B. für e PIN.</li><li><b>Warnig</b>, wänn e Änderig es anders Passwort git, und Prüefig, dass Passwort 1 und 2 nöd gliich sind.</li><li><b>Suechi</b>, Notiz, «Zletscht bruucht», <b>Standardvorlag</b> für neui Konte.</li><li><b>Sichere</b>: Export und Import, Druckliste für de Tresor, gääle und rote Erinnerigs-Balke.</li><li><b>Offline</b>, kei Server, kei Konto bi emne Aabieter.</li><li><b>Tarnti Startsiite</b> (Rezäpt vom Tag), <b>drei Sprooche</b>, <b>Updates mit Rückfrog</b>.</li><li><b>Sende a Laptop</b> per verschlüssletem QR-Code, ohni Installation uf em Laptop.</li><li><b>(i)-Symbol</b> bi jedem Fäld: Erklärig mit Biispil.</li></ul>`],
     ["Erschte Start", `<ol><li>Sprooch wähle.</li><li><b>Face ID iirichte</b>: D'App leit en Schlüssel im iCloud-Schlüsselbund aa. Er schützt dini Date uf em Grät.</li><li>Uf de Startsiite chunnt immer es Rezäpt vom Tag. Mit <b>Rezäpt aaluege</b> und Face ID chunnsch i d'App.</li></ol>`],
     ["S Master-Passwort", `<p>S Master-Passwort isch s einzig Gheimnis. Idealerwiis bestaht s us <b>7 zuefällige Wörter ohni Zämehang</b>.</p><p>Es cha us zwei Teil bestah: em <b>gspeicherete Teil</b> (i de Iistellige, mit Face ID verschlüsslet) und de <b>Ergänzig</b>, wo du nach jedem Entsperre neu iigisch. Si wird nume bis zum Sperre gspeicheret. Beides direkt anenand git s Master-Passwort.</p><p>Wieso d'Ergänzig? Wer din Grätecode kännt, chunnt a Face ID verbii. Ohni d'Ergänzig berechnet er aber nume falschi Passwörter. D'App merkt nöd, öb d'Ergänzig stimmt: Bimene Tippfähler gits es falsches Passwort, d'Websiite lehnt s ab, und du tippsch nomal.</p>`],
-    ["Neus Konto aalege", `<p>Unde rächts uf <b>+</b> und dänn <b>Neus Konto</b>. Bi jedem Fäld erklärt s <b>(i)</b>, was gmeint isch.</p><ul><li><b>Name</b>: frei wählbar, nume für d'Liste.</li><li><b>Websiite</b>: z.B. <i>ubs.com</i>, immer gliich schriibe.</li><li><b>Benutzername</b>: wie bi de Websiite; wänn s keine git, en feste Platzhalter wie «-».</li><li><b>Zähler</b>: normalerwiis 1.</li><li><b>Passwort 1</b>: Gruppe und Längi wähle.</li><li><b>Passwort 2</b> (optional): es zweits Passwort mit eigene Iistellige.</li><li><b>Präfix / Suffix</b> (optional): fixe Text devor oder hine dra.</li><li><b>Notiz</b>: nüt Gheims.</li></ul>`],
+    ["Neus Konto aalege", `<p>Unde rächts uf <b>+</b> und dänn <b>Neus Konto</b>. Bi jedem Fäld erklärt s <b>(i)</b>, was gmeint isch.</p><ul><li><b>Name</b>: frei wählbar, nume für d'Liste.</li><li><b>Websiite</b>: z.B. <i>ubs.com</i>, immer gliich schriibe.</li><li><b>Benutzername</b>: wie bi de Websiite; wänn s keine git, en feste Platzhalter wie «-».</li><li><b>Verfahre</b>: «LessPass» (Standard) oder «Mini Rezäpt» mit nume eifache Sonderzeiche + * % & / ( ) = ? ! , . - ; : _.</li><li><b>Zähler</b>: normalerwiis 1.</li><li><b>Passwort 1</b>: Gruppe und Längi wähle.</li><li><b>Passwort 2</b> (optional): es zweits Passwort mit eigene Iistellige.</li><li><b>Präfix / Suffix</b> (optional): fixe Text devor oder hine dra.</li><li><b>Notiz</b>: nüt Gheims.</li></ul>`],
     ["Passwort aazeige, kopiere oder sende", `<p>Im Konto <b>aazeige</b>, <b>kopiere</b> oder <b>sende</b> tippe. Bim erschte Mal nach em Entsperre fragt d'App d'Ergänzig ab, dänn chunnt Face ID.</p><ul><li><b>aazeige</b>: Passwort 1 und 2 erschiined tränt i Viererblöck und werded nach de iigstellte Ziit versteckt.</li><li><b>kopiere</b>: Hät s Konto zwei Passwörter, fragt d'App zerscht, weles. Präfix + Passwort + Suffix chunnt i d'Zwüscheablag und wird nach de iigstellte Ziit gleert. Au bim Schliesse vom Konto wird d'Zwüscheablag gleert.</li><li><b>sende</b>: schickt eis Passwort verschlüsslet per QR-Code a en Laptop (lueg «Passwort a Laptop sende»).</li></ul><p>Tipp: Für wichtigi Konte lieber aazeige und abtippe oder sende. iOS cha d'Zwüscheablag au uf dini andere Apple-Grät übertrage.</p>`],
     ["Passwort a Laptop sende", `<p>Für Grät ohni Mini Rezäpt, z.B. de Firme-Laptop. Det bruuchts nume en aktuelle Browser und e Webcam, kei Installation und kei Admin-Rächt.</p><ol><li>Uf em Laptop <b>{empfang}</b> ufmache (am beschte als Läsezeiche; gaht s nöd: {empfangLang}), «Empfang starte» drucke und d'Kamera erlaube.</li><li>Uf em iPhone im Konto <b>sende</b> tippe, bi zwei Passwörter eis wähle, dänn Ergänzig und Face ID.</li><li>D'Kamera vom iPhone gaht uf: <b>de Code uf em Laptop-Bildschirm scanne</b>.</li><li>S iPhone zeigt en neue Code für 20 Sekunde (mit «+20 s» verlängerbar bis 1 Minute): <b>vor d'Webcam vom Laptop hebe</b>. Isch er abgloffe, nomal «sende», wieder mit Face ID.</li><li>Uf em Laptop s Passwort <b>is Fäld zieh</b> (am sicherschte) oder kopiere. Nach 60 Sekunde wird s uf de Siite glöscht. Nach em Kopiere uf de Empfangssiite «Fertig, lösche» drucke: Erscht dänn wird d'Zwüscheablag sicher überschribe.</li></ol><p><b>Sicherheit:</b> De Laptop-Code enthaltet nume en öffentliche Einmal-Schlüssel. De iPhone-Code isch verschlüsslet (ECDH P-256, AES-256-GCM) und cha nume vo dere einte offe Laptop-Siite glese werde. Es Foti vo de Codes nützt niemertem. Zwüsched de Grät gits kei Verbindig, d'Empfangssiite schickt nüt is Internet und speicheret nüt.</p><p><b>Grenze:</b> Was uf em Laptop aachunnt, cha Software uf em Laptop gseh. S Master-Passwort chunnt nie det hii. Kopierti Texte chönd im Windows-Verlauf (Win+V) bliibe, drum lieber zieh.</p>`],
     ["Bestehends Konto übernäh", `<ol><li>Konto i de App aalege.</li><li>Uf de Websiite iilogge und «Passwort ändere» wähle.</li><li>S neui Passwort us de App kopiere und dört iisetze.</li></ol>`],
@@ -755,14 +773,14 @@ const HILF = {
     ["Sperre und Sicherheit", `<ul><li>D'App sperrt sich, sobald sie im Hintergrund isch, und nach 2 Minute ohni Bruuch. D'Ergänzig isch dänn glöscht.</li><li><b>Türe</b> unde links: sofort sperre.</li><li>Face ID schützt s Entsperre, s Aazeige, s Kopiere, de Export und s Drucke. Klappt Face ID nöd, bietet iOS de Grätecode aa.</li></ul>`],
     ["Iistellige", `<ul><li><b>Master-Passwort</b>: gspeicherete Teil speichere, teilwiis aazeige (Aafang und Änd) oder lösche.</li><li><b>Sprooch</b>, <b>Ziite</b> fürs Aazeige und d'Zwüscheablag.</li><li><b>Standardvorlag</b> für neui Konte.</li><li><b>Date</b>: Export, Import, Liste drucke.</li><li><b>Zruggsetze</b>: alles uf em Grät lösche.</li></ul>`],
     ["Updates", `<ul><li>D'App prüeft bi jedem Start und bi jeder Rückkehr, öb s e neui Version git (bruucht Internet).</li><li>Isch eini da, chunnt obe i de Konteliste <b>«Neui Version … bereit»</b>. Tippe, dänn «Jetzt lade» oder «Spöter».</li><li>Nach em Lade isch d'App gsperrt. Dini Date bliibed.</li><li>Under Zahnrad &gt; Über: <b>«Nach Update sueche»</b>.</li><li><b>Update, wo du nöd sälber ufeglade hesch?</b> «Spöter» wähle und s GitHub-Konto prüefe.</li></ul>`],
-    ["Notfall", `<ul><li><b>Entsperre gaht nümm</b>: App vom Home-Bildschirm lösche, Adrässe neu uftue, Face ID iirichte und de Export importiere.</li><li><b>App nöd verfüegbar</b>: Passwörter mit de LessPass-App oder uf <a href="https://www.lesspass.com/" target="_blank" rel="noopener noreferrer">lesspass.com</a> berechne (Site = Websiite, Login = Benutzername, Master Password = ganzes Master-Passwort, Counter = Zähler, gliichi Gruppe und Längi, Präfix und Suffix vo Hand). Längi 4 gaht dört nöd.</li><li><b>Master-Passwort vergässe</b>: Es git kei Wiederherstellig. Drum s Master-Passwort uf Papier im Tresor ufbewahre.</li></ul>`]
+    ["Notfall", `<ul><li><b>Entsperre gaht nümm</b>: App vom Home-Bildschirm lösche, Adrässe neu uftue, Face ID iirichte und de Export importiere.</li><li><b>App nöd verfüegbar</b>: Passwörter mit de LessPass-App oder uf <a href="https://www.lesspass.com/" target="_blank" rel="noopener noreferrer">lesspass.com</a> berechne (Site = Websiite, Login = Benutzername, Master Password = ganzes Master-Passwort, Counter = Zähler, gliichi Gruppe und Längi, Präfix und Suffix vo Hand). Längi 4 gaht dört nöd. Konte mit Verfahre «Mini Rezäpt» gönd dört nöd, nume mit em Python-Rezäpt.</li><li><b>Master-Passwort vergässe</b>: Es git kei Wiederherstellig. Drum s Master-Passwort uf Papier im Tresor ufbewahre.</li></ul>`]
   ],
   de: [
     ["So funktioniert die App (LessPass)", `<p>Mini Rezäpt <b>speichert keine Passwörter</b>. Sie berechnet jedes Passwort jedes Mal neu, nach dem Verfahren von <b>LessPass</b> (<a href="https://www.lesspass.com/" target="_blank" rel="noopener noreferrer">lesspass.com</a>, Open Source).</p><ol><li>Aus vier Angaben, dem <b>Master-Passwort</b>, der <b>Website</b>, dem <b>Benutzernamen</b> und dem <b>Zähler</b>, wird mit PBKDF2 (SHA-256, 100'000 Durchläufe) eine riesige Zahl berechnet.</li><li>Aus dieser Zahl wählt das Verfahren die Zeichen aus den gewählten Gruppen (a-z, A-Z, 0-9, !#%) und in der gewählten Länge. Jede gewählte Gruppe kommt mindestens einmal vor.</li></ol><ul><li><b>Gleiche Angaben ergeben immer dasselbe Passwort</b>, auf jedem Gerät und in jeder LessPass-App, ohne dass etwas gespeichert oder synchronisiert wird.</li><li><b>Schon eine kleine Änderung</b> (ein Zeichen, ein anderer Zähler) ergibt ein völlig anderes Passwort.</li><li>Aus einem Passwort lässt sich <b>weder das Master-Passwort noch ein anderes Passwort zurückrechnen</b>. Die 100'000 Durchläufe machen das Durchprobieren von Master-Passwörtern sehr langsam.</li><li>Darum: Das Master-Passwort ist alles. Vergessen = alle Passwörter weg. Verraten = alle Passwörter berechenbar.</li></ul>`],
-    ["Was die App zusätzlich bietet", `<p>Die offizielle LessPass-App berechnet Passwörter. Mini Rezäpt rechnet gleich, macht es aber bequemer und bietet mehr:</p><ul><li><b>Präfix und Suffix</b>: fester Text vor oder hinter dem Passwort, für Websites mit besonderen Regeln.</li><li><b>Zwei Passwörter pro Konto</b>, jedes mit eigenen Einstellungen, z.B. eines für das Online-Banking und eines für die Bankkarte.</li><li><b>Konten merken</b>: Website, Benutzername, Zähler und Einstellungen sind gespeichert. Du musst dir nur das Master-Passwort merken.</li><li><b>Master-Passwort in zwei Teilen</b>: gespeicherter Teil mit Face ID, kurze Ergänzung zum Tippen.</li><li><b>Face ID</b> beim Entsperren, Anzeigen, Kopieren, Senden, Export und Drucken.</li><li><b>Automatische Sperre</b> und <b>Leeren der Zwischenablage</b> nach einstellbarer Zeit.</li><li><b>Länge ab 4</b> (LessPass ab 5), z.B. für eine PIN.</li><li><b>Warnung</b>, wenn eine Änderung ein anderes Passwort ergibt, und Prüfung, dass Passwort 1 und 2 nicht gleich sind.</li><li><b>Suche</b>, Notiz, «Zuletzt verwendet», <b>Standardvorlage</b> für neue Konten.</li><li><b>Sichern</b>: Export und Import, Druckliste für den Tresor, gelbe und rote Erinnerungsbalken.</li><li><b>Offline</b>, kein Server, kein Konto bei einem Anbieter.</li><li><b>Getarnte Startseite</b> (Rezept des Tages), <b>drei Sprachen</b>, <b>Updates mit Rückfrage</b>.</li><li><b>Senden an Laptop</b> per verschlüsseltem QR-Code, ohne Installation auf dem Laptop.</li><li><b>(i)-Symbol</b> bei jedem Feld: Erklärung mit Beispiel.</li></ul>`],
+    ["Was die App zusätzlich bietet", `<p>Die offizielle LessPass-App berechnet Passwörter. Mini Rezäpt rechnet gleich, macht es aber bequemer und bietet mehr:</p><ul><li><b>Präfix und Suffix</b>: fester Text vor oder hinter dem Passwort, für Websites mit besonderen Regeln.</li><li><b>Zwei Passwörter pro Konto</b>, jedes mit eigenen Einstellungen, z.B. eines für das Online-Banking und eines für die Bankkarte.</li><li><b>Konten merken</b>: Website, Benutzername, Zähler und Einstellungen sind gespeichert. Du musst dir nur das Master-Passwort merken.</li><li><b>Master-Passwort in zwei Teilen</b>: gespeicherter Teil mit Face ID, kurze Ergänzung zum Tippen.</li><li><b>Face ID</b> beim Entsperren, Anzeigen, Kopieren, Senden, Export und Drucken.</li><li><b>Automatische Sperre</b> und <b>Leeren der Zwischenablage</b> nach einstellbarer Zeit.</li><li><b>Verfahren «Mini Rezäpt»</b>: nur Sonderzeichen, die sich einfach tippen lassen.</li><li><b>Länge ab 4</b> (LessPass ab 5), z.B. für eine PIN.</li><li><b>Warnung</b>, wenn eine Änderung ein anderes Passwort ergibt, und Prüfung, dass Passwort 1 und 2 nicht gleich sind.</li><li><b>Suche</b>, Notiz, «Zuletzt verwendet», <b>Standardvorlage</b> für neue Konten.</li><li><b>Sichern</b>: Export und Import, Druckliste für den Tresor, gelbe und rote Erinnerungsbalken.</li><li><b>Offline</b>, kein Server, kein Konto bei einem Anbieter.</li><li><b>Getarnte Startseite</b> (Rezept des Tages), <b>drei Sprachen</b>, <b>Updates mit Rückfrage</b>.</li><li><b>Senden an Laptop</b> per verschlüsseltem QR-Code, ohne Installation auf dem Laptop.</li><li><b>(i)-Symbol</b> bei jedem Feld: Erklärung mit Beispiel.</li></ul>`],
     ["Erster Start", `<ol><li>Sprache wählen.</li><li><b>Face ID einrichten</b>: Die App legt einen Schlüssel im iCloud-Schlüsselbund an. Er schützt deine Daten auf dem Gerät.</li><li>Auf der Startseite erscheint immer ein Rezept des Tages. Mit <b>Rezäpt aaluege</b> und Face ID kommst du in die App.</li></ol>`],
     ["Das Master-Passwort", `<p>Das Master-Passwort ist das einzige Geheimnis. Idealerweise besteht es aus <b>7 zufälligen Wörtern ohne Zusammenhang</b>.</p><p>Es kann aus zwei Teilen bestehen: dem <b>gespeicherten Teil</b> (in den Einstellungen, mit Face ID verschlüsselt) und der <b>Ergänzung</b>, die du nach jedem Entsperren neu eingibst. Sie wird nur bis zum Sperren gespeichert. Beides direkt aneinander ergibt das Master-Passwort.</p><p>Warum die Ergänzung? Wer deinen Gerätecode kennt, kommt an Face ID vorbei. Ohne die Ergänzung berechnet er aber nur falsche Passwörter. Die App merkt nicht, ob die Ergänzung stimmt: Bei einem Tippfehler entsteht ein falsches Passwort, die Website lehnt es ab, und du tippst nochmals.</p>`],
-    ["Neues Konto anlegen", `<p>Unten rechts auf <b>+</b> und dann <b>Neues Konto</b>. Bei jedem Feld erklärt das <b>(i)</b>, was gemeint ist.</p><ul><li><b>Name</b>: frei wählbar, nur für die Liste.</li><li><b>Website</b>: z.B. <i>ubs.com</i>, immer gleich schreiben.</li><li><b>Benutzername</b>: wie bei der Website; gibt es keinen, einen festen Platzhalter wie «-».</li><li><b>Zähler</b>: normalerweise 1.</li><li><b>Passwort 1</b>: Gruppen und Länge wählen.</li><li><b>Passwort 2</b> (optional): ein zweites Passwort mit eigenen Einstellungen.</li><li><b>Präfix / Suffix</b> (optional): fester Text vorne oder hinten.</li><li><b>Notiz</b>: nichts Geheimes.</li></ul>`],
+    ["Neues Konto anlegen", `<p>Unten rechts auf <b>+</b> und dann <b>Neues Konto</b>. Bei jedem Feld erklärt das <b>(i)</b>, was gemeint ist.</p><ul><li><b>Name</b>: frei wählbar, nur für die Liste.</li><li><b>Website</b>: z.B. <i>ubs.com</i>, immer gleich schreiben.</li><li><b>Benutzername</b>: wie bei der Website; gibt es keinen, einen festen Platzhalter wie «-».</li><li><b>Verfahren</b>: «LessPass» (Standard) oder «Mini Rezäpt» mit nur einfachen Sonderzeichen + * % & / ( ) = ? ! , . - ; : _.</li><li><b>Zähler</b>: normalerweise 1.</li><li><b>Passwort 1</b>: Gruppen und Länge wählen.</li><li><b>Passwort 2</b> (optional): ein zweites Passwort mit eigenen Einstellungen.</li><li><b>Präfix / Suffix</b> (optional): fester Text vorne oder hinten.</li><li><b>Notiz</b>: nichts Geheimes.</li></ul>`],
     ["Passwort anzeigen, kopieren oder senden", `<p>Im Konto <b>anzeigen</b>, <b>kopieren</b> oder <b>senden</b> tippen. Beim ersten Mal nach dem Entsperren fragt die App die Ergänzung ab, dann folgt Face ID.</p><ul><li><b>anzeigen</b>: Passwort 1 und 2 erscheinen getrennt in Viererblöcken und werden nach der eingestellten Zeit verborgen.</li><li><b>kopieren</b>: Hat das Konto zwei Passwörter, fragt die App zuerst, welches. Präfix + Passwort + Suffix kommt in die Zwischenablage und wird nach der eingestellten Zeit geleert. Auch beim Schliessen des Kontos wird die Zwischenablage geleert.</li><li><b>senden</b>: schickt ein Passwort verschlüsselt per QR-Code an einen Laptop (siehe «Passwort an Laptop senden»).</li></ul><p>Tipp: Für wichtige Konten lieber anzeigen und abtippen oder senden. iOS kann die Zwischenablage auch auf deine anderen Apple-Geräte übertragen.</p>`],
     ["Passwort an Laptop senden", `<p>Für Geräte ohne Mini Rezäpt, z.B. den Firmen-Laptop. Dort braucht es nur einen aktuellen Browser und eine Webcam, keine Installation und keine Admin-Rechte.</p><ol><li>Auf dem Laptop <b>{empfang}</b> öffnen (am besten als Lesezeichen; geht es nicht: {empfangLang}), «Empfang starten» klicken und die Kamera erlauben.</li><li>Auf dem iPhone im Konto <b>senden</b> tippen, bei zwei Passwörtern eines wählen, dann Ergänzung und Face ID.</li><li>Die Kamera des iPhones öffnet sich: <b>den Code auf dem Laptop-Bildschirm scannen</b>.</li><li>Das iPhone zeigt einen neuen Code für 20 Sekunden (mit «+20 s» verlängerbar bis 1 Minute): <b>vor die Webcam des Laptops halten</b>. Ist er abgelaufen, nochmals «senden», wieder mit Face ID.</li><li>Auf dem Laptop das Passwort <b>ins Feld ziehen</b> (am sichersten) oder kopieren. Nach 60 Sekunden wird es auf der Seite gelöscht. Nach dem Kopieren auf der Empfangsseite «Fertig, löschen» klicken: Erst dann wird die Zwischenablage sicher überschrieben.</li></ol><p><b>Sicherheit:</b> Der Laptop-Code enthält nur einen öffentlichen Einmal-Schlüssel. Der iPhone-Code ist verschlüsselt (ECDH P-256, AES-256-GCM) und kann nur von dieser einen offenen Laptop-Seite gelesen werden. Ein Foto der Codes nützt niemandem. Zwischen den Geräten gibt es keine Verbindung, die Empfangsseite sendet nichts ins Internet und speichert nichts.</p><p><b>Grenze:</b> Was auf dem Laptop ankommt, kann Software auf dem Laptop sehen. Das Master-Passwort kommt nie dorthin. Kopierte Texte können im Windows-Verlauf (Win+V) bleiben, darum lieber ziehen.</p>`],
     ["Bestehendes Konto übernehmen", `<ol><li>Konto in der App anlegen.</li><li>Auf der Website anmelden und «Passwort ändern» wählen.</li><li>Das neue Passwort aus der App kopieren und dort einsetzen.</li></ol>`],
@@ -773,14 +791,14 @@ const HILF = {
     ["Sperren und Sicherheit", `<ul><li>Die App sperrt sich, sobald sie im Hintergrund ist, und nach 2 Minuten ohne Benutzung. Die Ergänzung ist dann gelöscht.</li><li><b>Tür</b> unten links: sofort sperren.</li><li>Face ID schützt Entsperren, Anzeigen, Kopieren, Export und Drucken. Klappt Face ID nicht, bietet iOS den Gerätecode an.</li></ul>`],
     ["Einstellungen", `<ul><li><b>Master-Passwort</b>: gespeicherten Teil speichern, teilweise anzeigen (Anfang und Ende) oder löschen.</li><li><b>Sprache</b>, <b>Zeiten</b> für Anzeige und Zwischenablage.</li><li><b>Standardvorlage</b> für neue Konten.</li><li><b>Daten</b>: Export, Import, Liste drucken.</li><li><b>Zurücksetzen</b>: alles auf dem Gerät löschen.</li></ul>`],
     ["Updates", `<ul><li>Die App prüft bei jedem Start und bei jeder Rückkehr, ob es eine neue Version gibt (braucht Internet).</li><li>Ist eine da, erscheint oben in der Kontoliste <b>«Neue Version … bereit»</b>. Tippen, dann «Jetzt laden» oder «Später».</li><li>Nach dem Laden ist die App gesperrt. Deine Daten bleiben.</li><li>Unter Zahnrad &gt; Über: <b>«Nach Update suchen»</b>.</li><li><b>Update, das du nicht selbst hochgeladen hast?</b> «Später» wählen und das GitHub-Konto prüfen.</li></ul>`],
-    ["Notfall", `<ul><li><b>Entsperren geht nicht mehr</b>: App vom Home-Bildschirm löschen, Adresse neu öffnen, Face ID einrichten und den Export importieren.</li><li><b>App nicht verfügbar</b>: Passwörter mit der LessPass-App oder auf <a href="https://www.lesspass.com/" target="_blank" rel="noopener noreferrer">lesspass.com</a> berechnen (Site = Website, Login = Benutzername, Master Password = ganzes Master-Passwort, Counter = Zähler, gleiche Gruppen und Länge, Präfix und Suffix von Hand). Länge 4 geht dort nicht.</li><li><b>Master-Passwort vergessen</b>: Es gibt keine Wiederherstellung. Darum das Master-Passwort auf Papier im Tresor aufbewahren.</li></ul>`]
+    ["Notfall", `<ul><li><b>Entsperren geht nicht mehr</b>: App vom Home-Bildschirm löschen, Adresse neu öffnen, Face ID einrichten und den Export importieren.</li><li><b>App nicht verfügbar</b>: Passwörter mit der LessPass-App oder auf <a href="https://www.lesspass.com/" target="_blank" rel="noopener noreferrer">lesspass.com</a> berechnen (Site = Website, Login = Benutzername, Master Password = ganzes Master-Passwort, Counter = Zähler, gleiche Gruppen und Länge, Präfix und Suffix von Hand). Länge 4 geht dort nicht. Konten mit Verfahren «Mini Rezäpt» gehen dort nicht, nur mit dem Python-Rezept.</li><li><b>Master-Passwort vergessen</b>: Es gibt keine Wiederherstellung. Darum das Master-Passwort auf Papier im Tresor aufbewahren.</li></ul>`]
   ],
   en: [
     ["How the app works (LessPass)", `<p>Mini Rezäpt <b>does not store passwords</b>. It recomputes every password each time, using the method of <b>LessPass</b> (<a href="https://www.lesspass.com/" target="_blank" rel="noopener noreferrer">lesspass.com</a>, open source).</p><ol><li>From four inputs, your <b>master password</b>, the <b>website</b>, the <b>username</b> and the <b>counter</b>, PBKDF2 (SHA-256, 100,000 rounds) computes a huge number.</li><li>From this number the method picks the characters from the selected groups (a-z, A-Z, 0-9, !#%) in the selected length. Every selected group appears at least once.</li></ol><ul><li><b>The same inputs always give the same password</b>, on every device and in every LessPass app, without storing or syncing anything.</li><li><b>Even a small change</b> (one character, another counter) gives a completely different password.</li><li>From a password you can compute <b>neither the master password nor any other password</b>. The 100,000 rounds make guessing master passwords very slow.</li><li>So: the master password is everything. Forgotten = all passwords gone. Revealed = all passwords computable.</li></ul>`],
-    ["What this app adds", `<p>The official LessPass app computes passwords. Mini Rezäpt computes them the same way, but is more convenient and offers more:</p><ul><li><b>Prefix and suffix</b>: fixed text before or after the password, for websites with special rules.</li><li><b>Two passwords per account</b>, each with its own settings, e.g. one for online banking and one for the bank card.</li><li><b>Remembers accounts</b>: website, username, counter and settings are stored. You only need to remember the master password.</li><li><b>Master password in two parts</b>: stored part protected by Face ID, short add-on to type.</li><li><b>Face ID</b> for unlocking, showing, copying, sending, export and printing.</li><li><b>Automatic lock</b> and <b>clipboard clearing</b> after an adjustable time.</li><li><b>Length from 4</b> (LessPass from 5), e.g. for a PIN.</li><li><b>Warning</b> when a change produces a different password, and a check that password 1 and 2 differ.</li><li><b>Search</b>, note, “last used”, <b>default template</b> for new accounts.</li><li><b>Backup</b>: export and import, printed list for your safe, yellow and red reminder bars.</li><li><b>Offline</b>, no server, no account with a provider.</li><li><b>Disguised start page</b> (recipe of the day), <b>three languages</b>, <b>updates with confirmation</b>.</li><li><b>Send to a laptop</b> by encrypted QR code, without installing anything on the laptop.</li><li><b>(i) symbol</b> at every field: explanation with an example.</li></ul>`],
+    ["What this app adds", `<p>The official LessPass app computes passwords. Mini Rezäpt computes them the same way, but is more convenient and offers more:</p><ul><li><b>Prefix and suffix</b>: fixed text before or after the password, for websites with special rules.</li><li><b>Two passwords per account</b>, each with its own settings, e.g. one for online banking and one for the bank card.</li><li><b>Remembers accounts</b>: website, username, counter and settings are stored. You only need to remember the master password.</li><li><b>Master password in two parts</b>: stored part protected by Face ID, short add-on to type.</li><li><b>Face ID</b> for unlocking, showing, copying, sending, export and printing.</li><li><b>Automatic lock</b> and <b>clipboard clearing</b> after an adjustable time.</li><li><b>Method “Mini Rezäpt”</b>: only symbols that are easy to type.</li><li><b>Length from 4</b> (LessPass from 5), e.g. for a PIN.</li><li><b>Warning</b> when a change produces a different password, and a check that password 1 and 2 differ.</li><li><b>Search</b>, note, “last used”, <b>default template</b> for new accounts.</li><li><b>Backup</b>: export and import, printed list for your safe, yellow and red reminder bars.</li><li><b>Offline</b>, no server, no account with a provider.</li><li><b>Disguised start page</b> (recipe of the day), <b>three languages</b>, <b>updates with confirmation</b>.</li><li><b>Send to a laptop</b> by encrypted QR code, without installing anything on the laptop.</li><li><b>(i) symbol</b> at every field: explanation with an example.</li></ul>`],
     ["First start", `<ol><li>Choose a language.</li><li><b>Set up Face ID</b>: the app creates a key in iCloud Keychain that protects your data on the device.</li><li>The start page always shows a recipe of the day. Tap <b>Rezäpt aaluege</b> and use Face ID to enter the app.</li></ol>`],
     ["The master password", `<p>The master password is the only secret. Ideally it consists of <b>7 random, unrelated words</b>.</p><p>It can consist of two parts: the <b>stored part</b> (in the settings, encrypted with Face ID) and the <b>add-on</b>, which you enter again after every unlock. The add-on is kept only until the app locks. Both joined directly form the master password.</p><p>Why an add-on? Someone who knows your device passcode can get past Face ID. Without the add-on, however, they only compute wrong passwords. The app cannot tell whether the add-on is right: a typo produces a wrong password, the website rejects it, and you type again.</p>`],
-    ["Add an account", `<p>Tap <b>+</b> at the bottom right, then <b>New account</b>. At every field, the <b>(i)</b> explains what is meant.</p><ul><li><b>Name</b>: anything you like, only shown in the list.</li><li><b>Website</b>: e.g. <i>ubs.com</i>, always spelled the same.</li><li><b>Username</b>: as used on the website; if there is none, a fixed placeholder such as "-".</li><li><b>Counter</b>: usually 1.</li><li><b>Password 1</b>: choose groups and length.</li><li><b>Password 2</b> (optional): a second password with its own settings.</li><li><b>Prefix / suffix</b> (optional): fixed text in front or at the end.</li><li><b>Note</b>: nothing secret.</li></ul>`],
+    ["Add an account", `<p>Tap <b>+</b> at the bottom right, then <b>New account</b>. At every field, the <b>(i)</b> explains what is meant.</p><ul><li><b>Name</b>: anything you like, only shown in the list.</li><li><b>Website</b>: e.g. <i>ubs.com</i>, always spelled the same.</li><li><b>Username</b>: as used on the website; if there is none, a fixed placeholder such as "-".</li><li><b>Method</b>: “LessPass” (default) or “Mini Rezäpt” with simple symbols only + * % & / ( ) = ? ! , . - ; : _.</li><li><b>Counter</b>: usually 1.</li><li><b>Password 1</b>: choose groups and length.</li><li><b>Password 2</b> (optional): a second password with its own settings.</li><li><b>Prefix / suffix</b> (optional): fixed text in front or at the end.</li><li><b>Note</b>: nothing secret.</li></ul>`],
     ["Show, copy or send a password", `<p>In an account, tap <b>show</b>, <b>copy</b> or <b>send</b>. The first time after unlocking, the app asks for the add-on, then Face ID.</p><ul><li><b>show</b>: password 1 and 2 appear separately in blocks of four and are hidden after the set time.</li><li><b>copy</b>: if the account has two passwords, the app first asks which one. Prefix + password + suffix goes to the clipboard, which is cleared after the set time. Closing the account clears the clipboard too.</li><li><b>send</b>: transfers one password, encrypted, by QR code to a laptop (see “Send a password to a laptop”).</li></ul><p>Tip: for important accounts, prefer show and type, or send. iOS may transfer the clipboard to your other Apple devices.</p>`],
     ["Send a password to a laptop", `<p>For devices without Mini Rezäpt, e.g. your company laptop. All it needs is a current browser and a webcam, no installation and no admin rights.</p><ol><li>On the laptop, open <b>{empfang}</b> (best as a bookmark; if it does not work: {empfangLang}), click “Start receiving” and allow the camera.</li><li>On the iPhone, tap <b>send</b> in the account, choose one password if there are two, then add-on and Face ID.</li><li>The iPhone's camera opens: <b>scan the code on the laptop screen</b>.</li><li>The iPhone shows a new code for 20 seconds (extendable with “+20 s” up to 1 minute): <b>hold it up to the laptop's webcam</b>. Once it has expired, tap “send” again, with Face ID.</li><li>On the laptop, <b>drag the password into the field</b> (safest) or copy it. It is deleted from the page after 60 seconds. After copying, click “Done, delete” on the receiving page: only then is the clipboard reliably overwritten.</li></ol><p><b>Security:</b> the laptop's code only contains a public one-time key. The iPhone's code is encrypted (ECDH P-256, AES-256-GCM) and can only be read by that one open laptop page. A photo of the codes is useless to anyone. There is no connection between the devices; the receiving page sends nothing to the internet and stores nothing.</p><p><b>Limit:</b> whatever arrives on the laptop can be seen by software on the laptop. Your master password never goes there. Copied text may remain in the Windows history (Win+V), so prefer dragging.</p>`],
     ["Take over an existing account", `<ol><li>Add the account in the app.</li><li>Sign in on the website and choose "change password".</li><li>Copy the new password from the app and paste it there.</li></ol>`],
@@ -791,7 +809,7 @@ const HILF = {
     ["Locking and security", `<ul><li>The app locks as soon as it goes to the background and after 2 minutes without use. The add-on is then cleared.</li><li><b>Door</b> at the bottom left: lock immediately.</li><li>Face ID protects unlocking, showing, copying, export and printing. If Face ID fails, iOS offers the device passcode.</li></ul>`],
     ["Settings", `<ul><li><b>Master password</b>: store, partially show (beginning and end) or delete the stored part.</li><li><b>Language</b>, <b>times</b> for showing and the clipboard.</li><li><b>Default template</b> for new accounts.</li><li><b>Data</b>: export, import, print list.</li><li><b>Reset</b>: delete everything on this device.</li></ul>`],
     ["Updates", `<ul><li>The app checks for a new version every time it starts or you return to it (needs internet).</li><li>If there is one, <b>“New version … ready”</b> appears at the top of the account list. Tap it, then “Load now” or “Later”.</li><li>After loading, the app is locked. Your data stays.</li><li>Under gear &gt; About: <b>“Check for updates”</b>.</li><li><b>An update you did not upload yourself?</b> Choose “Later” and check the GitHub account.</li></ul>`],
-    ["Emergency", `<ul><li><b>Unlocking no longer works</b>: delete the app from the home screen, open the address again, set up Face ID and import your export.</li><li><b>App not available</b>: compute passwords with the LessPass app or on <a href="https://www.lesspass.com/" target="_blank" rel="noopener noreferrer">lesspass.com</a> (Site = website, Login = username, Master Password = whole master password, Counter = counter, same groups and length, add prefix and suffix by hand). Length 4 is not possible there.</li><li><b>Master password forgotten</b>: there is no recovery. Keep your master password on paper in a safe place.</li></ul>`]
+    ["Emergency", `<ul><li><b>Unlocking no longer works</b>: delete the app from the home screen, open the address again, set up Face ID and import your export.</li><li><b>App not available</b>: compute passwords with the LessPass app or on <a href="https://www.lesspass.com/" target="_blank" rel="noopener noreferrer">lesspass.com</a> (Site = website, Login = username, Master Password = whole master password, Counter = counter, same groups and length, add prefix and suffix by hand). Length 4 is not possible there. Accounts with method “Mini Rezäpt” cannot be computed there, only with the Python recipe.</li><li><b>Master password forgotten</b>: there is no recovery. Keep your master password on paper in a safe place.</li></ul>`]
   ]
 };
 
@@ -1347,6 +1365,29 @@ const INFO = {
    "The app also checks automatically on every start; the button checks right away.",
    "A found update only becomes active after you confirm (“Load now”). Needs internet. GitHub can delay up to 10 minutes."
   ]
+ },
+ "verfahren": {
+  "de": [
+   "Verfahren",
+   "Bestimmt die Sonderzeichen der Gruppe !#%, für beide Passwörter des Kontos. «LessPass»: die 32 ASCII-Sonderzeichen wie im Original, auch schwierige wie ~ ` ^ { } \\ |. «Mini Rezäpt»: gleiches Verfahren, aber nur 16 einfache Zeichen: + * % & / ( ) = ? ! , . - ; : _. Sie gehen auf der Schweizer Tastatur direkt oder mit Shift und sind auch auf englischen Tastaturen, iPhone und Android gut tippbar.",
+   "«Mini Rezäpt» für ein Passwort, das du oft von Hand tippst; «LessPass», wenn du es auch mit der offiziellen LessPass-App berechnen können willst.",
+   "Damit Passwörter mit Sonderzeichen ohne Suchen nach Tasten und ohne tote Tasten eingegeben werden können.",
+   "Wirkt nur, wenn die Gruppe !#% eingeschaltet ist; sonst ergeben beide Verfahren dasselbe Passwort. Ein Wechsel ergibt ein anderes Passwort (dann auf der Website ändern). «Mini Rezäpt»-Passwörter berechnet nur diese App oder das Python-Rezept, nicht die offizielle LessPass-App. Die Stärke bleibt praktisch gleich, weil die Sonderzeichen nur eine von vier Gruppen sind."
+  ],
+  "gsw": [
+   "Verfahre",
+   "Bestimmt d'Sonderzeiche vo de Grupp !#%, für beidi Passwörter vom Konto. «LessPass»: di 32 ASCII-Sonderzeiche wie im Original, au schwierigi wie ~ ` ^ { } \\ |. «Mini Rezäpt»: gliichs Verfahre, aber nume 16 eifachi Zeiche: + * % & / ( ) = ? ! , . - ; : _. Si gönd uf de Schwiizer Tastatur diräkt oder mit Shift und sind au uf englische Tastature, iPhone und Android guet tippbar.",
+   "«Mini Rezäpt» für es Passwort, wo du oft vo Hand tippsch; «LessPass», wänn du s au mit de offizielle LessPass-App berechne wotsch.",
+   "Damit Passwörter mit Sonderzeiche ohni Sueche nach Taste und ohni toti Taste chönd iigeh werde.",
+   "Wirkt nume, wänn d'Grupp !#% iigschaltet isch; suscht gänd beidi Verfahre s gliiche Passwort. En Wächsel git es anders Passwort (dänn uf de Websiite ändere). «Mini Rezäpt»-Passwörter berechnet nume die App oder s Python-Rezäpt, nöd di offiziell LessPass-App. D'Stärchi bliibt praktisch gliich, will d'Sonderzeiche nume eini vo vier Gruppe sind."
+  ],
+  "en": [
+   "Method",
+   "Determines the symbols of the !#% group, for both passwords of the account. “LessPass”: the 32 ASCII symbols as in the original, including awkward ones like ~ ` ^ { } \\ |. “Mini Rezäpt”: the same method, but only 16 simple characters: + * % & / ( ) = ? ! , . - ; : _. They are typed directly or with Shift on a Swiss keyboard and are easy on English keyboards, iPhone and Android.",
+   "“Mini Rezäpt” for a password you often type by hand; “LessPass” if you also want to compute it with the official LessPass app.",
+   "So passwords with symbols can be typed without hunting for keys or dead keys.",
+   "Only matters if the !#% group is on; otherwise both methods give the same password. Switching gives a different password (then change it on the website). “Mini Rezäpt” passwords can only be computed by this app or the Python recipe, not by the official LessPass app. Strength stays practically the same, because symbols are only one of four groups."
+  ]
  }
 };
 const INFO_LBL = {"gsw": ["Was isch das?", "Biispil", "Wozu?", "Was bewirkt s?"], "de": ["Was ist das?", "Beispiel", "Wozu?", "Auswirkung"], "en": ["What is it?", "Example", "What for?", "Effect"]};
@@ -1437,7 +1478,7 @@ function neuiZuetat(o) { return Object.assign({ g: false, kg: false, zahl: false
 function neusBuech() {
   return {
     rezaept: [],
-    vorlag: { durchgang: 1, z1: neuiZuetat({ g: true, maengi: 12 }), z2an: true, z2: neuiZuetat({ zahl: true, maengi: 6 }) },
+    vorlag: { durchgang: 1, verfahren: "lesspass", z1: neuiZuetat({ g: true, maengi: 12 }), z2an: true, z2: neuiZuetat({ zahl: true, maengi: 6 }) },
     ziite: { aaluege: 60, ablag: 60 },
     letschteExport: null, gaenderet: false, gaenderetSit: null
   };
@@ -1679,8 +1720,12 @@ function fehler(e) {
   dialog({ titel: T("faehler"), html: `<p>${esc(e && e.message ? e.message : String(e))}</p>` });
 }
 const GRUPPE_TEXT = { g: "a-z", kg: "A-Z", zahl: "0-9", gw: "!#%" };
-function zuetatText(z) {
-  const g = SORTE_FOLG.filter(s => z[s]).map(s => GRUPPE_TEXT[s]).join(" ");
+const GW_MINI_TEXT = "!?+";
+function gruppeText(s, mini) { return s === "gw" && mini ? GW_MINI_TEXT : GRUPPE_TEXT[s]; }
+function verfahrenZeile(mini) { return mini ? `${esc(T("vMiniKurz"))}: <span style="font-family:var(--mono);font-weight:700;color:var(--text);white-space:nowrap">${esc(SORTE_MINI.gw.split("").join(" "))}</span>` : esc(T("vLessKurz")); }
+function verfahrenText(v) { return v === "mini" ? T("vMini") : T("vLess"); }
+function zuetatText(z, mini) {
+  const g = SORTE_FOLG.filter(s => z[s]).map(s => gruppeText(s, mini)).join(" ");
   let t = `${g} · ${z.maengi} ${T("zeiche")}`;
   if (z.zerscht) t += ` · ${T("praefix")}: ${z.zerscht}`;
   if (z.schluss) t += ` · ${T("suffix")}: ${z.schluss}`;
@@ -1884,8 +1929,9 @@ function aasichtRezaept() {
       <div class="row"><span class="k">${T("websiite")}</span><span class="v">${esc(r.chuchi)}</span></div>
       <div class="row"><span class="k">${T("benutzername")}</span><span class="v">${esc(r.choch)}</span></div>
       <div class="row"><span class="k">${T("zaehler")}</span><span class="v">${r.durchgang}</span></div>
-      <div class="row"><span class="k">${T("pw1")}</span><span class="v">${esc(zuetatText(r.z1))}</span></div>
-      <div class="row"><span class="k">${T("pw2")}</span><span class="v">${r.z2an ? esc(zuetatText(r.z2)) : `<span class='muted'>${T("us")}</span>`}</span></div>
+      <div class="row"><span class="k">${T("verfahren")}</span><span class="v">${esc(verfahrenText(r.verfahren))}</span></div>
+      <div class="row"><span class="k">${T("pw1")}</span><span class="v">${esc(zuetatText(r.z1, r.verfahren === "mini"))}</span></div>
+      <div class="row"><span class="k">${T("pw2")}</span><span class="v">${r.z2an ? esc(zuetatText(r.z2, r.verfahren === "mini")) : `<span class='muted'>${T("us")}</span>`}</span></div>
       <div class="row"><span class="k">${T("zletschtBruucht")}</span><span class="v" id="zletscht">${r.zletschtKocht ? esc(datum(r.zletschtKocht)) : `<span class='muted'>${T("noNie")}</span>`}</span></div>
       <div class="row"><span class="k">${T("zletschtGaenderet")}</span><span class="v">${(r.gaenderet || r.erstellt) ? esc(datum(r.gaenderet || r.erstellt)) : `<span class='muted'>${T("unbekannt")}</span>`}</span></div>
     </div>
@@ -1894,8 +1940,8 @@ function aasichtRezaept() {
       `<button class="rund voll" data-akt="bearbeite" aria-label="${esc(T("bearbeite"))}">${IKON.stift}</button>`)}`;
 }
 
-function zuetatFaelder(p, z) {
-  const chip = (s) => `<button type="button" class="chip" data-akt="chip" data-p="${p}" data-s="${s}" aria-pressed="${!!z[s]}">${esc(GRUPPE_TEXT[s])}</button>`;
+function zuetatFaelder(p, z, mini) {
+  const chip = (s) => `<button type="button" class="chip" data-akt="chip" data-p="${p}" data-s="${s}" aria-pressed="${!!z[s]}">${esc(gruppeText(s, mini))}</button>`;
   return `<div class="flbl">${T("gruppeLbl")} ${ib("gruppe")}</div><div class="chips">${SORTE_FOLG.map(chip).join("")}</div>
     <div class="mengi"><span class="lbl">${T("laengi")} ${ib("laengi")}</span>
       <button type="button" data-akt="maengi" data-p="${p}" data-d="-1" aria-label="${esc(T("weniger"))}">−</button>
@@ -1911,8 +1957,10 @@ function aasichtBearbeite() {
   const vl = S.vorlagBearbeite;
   const v = S.buech.vorlag;
   const r = vl ? null : (S.aktuell ? rz(S.aktuell) : null);
-  const q = r || { titel: "", chuchi: "", choch: "", zubereitig: "", durchgang: v.durchgang, z1: v.z1, z2an: v.z2an, z2: v.z2 };
+  const q = r || { titel: "", chuchi: "", choch: "", zubereitig: "", durchgang: v.durchgang, verfahren: v.verfahren, z1: v.z1, z2an: v.z2an, z2: v.z2 };
   if (vl) Object.assign(q, v);
+  const mini = q.verfahren === "mini";
+  const vk = (w, t) => `<button type="button" class="chip" data-akt="verfahren" data-v="${w}" aria-pressed="${(w === "mini") === mini}">${esc(t)}</button>`;
   const titel = vl ? T("standardvorlag") : (r ? T("bearbeite") : T("neusKonto"));
   return `<div class="topbar"><span class="sp"></span>${xKnopf("abbraeche")}</div><h1>${esc(titel)}</h1>
     ${vl ? `<p class="muted">${esc(T("vorlagText"))} ${ib("vorlag")}</p>` : `<div class="card">
@@ -1920,13 +1968,16 @@ function aasichtBearbeite() {
       <label class="f" for="f_chuchi"><span>${T("websiite")} * ${ib("websiite")}</span><input id="f_chuchi" data-chlii value="${esc(q.chuchi)}" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
       <label class="f" for="f_choch"><span>${T("benutzername")} * ${ib("benutzername")}</span><input id="f_choch" value="${esc(q.choch)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
     </div>`}
+    <div class="card"><div class="flbl" style="padding-top:2px">${T("verfahren")} ${ib("verfahren")}</div>
+      <div class="chips" id="f_verfahren" data-v="${mini ? "mini" : "lesspass"}">${vk("lesspass", T("vLess"))}${vk("mini", T("vMini"))}</div>
+      <p class="muted small" id="f_verfahrenText" style="margin:2px 0 6px">${verfahrenZeile(mini)}</p></div>
     <div class="card"><div class="mengi" style="border-bottom:0"><span class="lbl">${T("zaehler")} ${ib("zaehler")}</span>
       <button type="button" data-akt="durchgang" data-d="-1" aria-label="${esc(T("weniger"))}">−</button>
       <input id="f_durchgang" type="number" inputmode="numeric" min="1" value="${q.durchgang}">
       <button type="button" data-akt="durchgang" data-d="1" aria-label="${esc(T("meh"))}">+</button></div></div>
-    <div class="card"><h2>${T("pw1")} ${ib("pw1")}</h2>${zuetatFaelder("z1", q.z1)}</div>
+    <div class="card"><h2>${T("pw1")} ${ib("pw1")}</h2>${zuetatFaelder("z1", q.z1, mini)}</div>
     <div class="card"><label class="switch" for="f_z2an"><span>${T("pw2Bruuche")} ${ib("pw2")}</span><input type="checkbox" id="f_z2an" ${q.z2an ? "checked" : ""}></label>
-      <div id="z2box" ${q.z2an ? "" : "hidden"}>${zuetatFaelder("z2", q.z2)}</div></div>
+      <div id="z2box" ${q.z2an ? "" : "hidden"}>${zuetatFaelder("z2", q.z2, mini)}</div></div>
     ${vl ? "" : `<div class="card"><label class="f" for="f_zubereitig"><span>${T("notiz")} ${ib("notiz")}</span><textarea id="f_zubereitig">${esc(q.zubereitig)}</textarea></label></div>`}
     ${vl ? "" : `<p class="muted small">${T("pflicht")}</p>`}
     <div class="err" id="f_err"></div>
@@ -1980,15 +2031,17 @@ function aasichtHilf() {
 }
 
 function druckZeile(r) {
-  const z2 = r.z2an ? zuetatText(r.z2) : "";
+  const mini = r.verfahren === "mini";
+  const z2 = r.z2an ? zuetatText(r.z2, mini) : "";
   return `<tr><td><b>${esc(r.titel)}</b></td><td>${esc(r.chuchi)}</td><td>${esc(r.choch)}</td><td class="num">${r.durchgang}</td>
-    <td>${esc(zuetatText(r.z1))}</td><td>${esc(z2)}</td><td>${esc(r.zubereitig || "")}</td></tr>`;
+    <td>${esc(verfahrenText(r.verfahren))}</td><td>${esc(zuetatText(r.z1, mini))}</td><td>${esc(z2)}</td><td>${esc(r.zubereitig || "")}</td></tr>`;
 }
 function druckInhalt() {
   return `<h1>${esc(T("druckTitel"))}</h1>
     <p class="muted">${esc(T("druckStand", { d: datum(new Date().toISOString()), v: VERSION }))}</p>
     <p>${esc(T("druckHinweis"))}</p>
-    <table class="druck"><thead><tr><th>${T("name")}</th><th>${T("websiite")}</th><th>${T("benutzername")}</th><th>${T("zaehler")}</th><th>${T("pw1")}</th><th>${T("pw2")}</th><th>${T("notiz")}</th></tr></thead>
+    ${S.buech.rezaept.some(r => r.verfahren === "mini") ? `<p>${esc(T("druckHinweisMini"))}</p>` : ""}
+    <table class="druck"><thead><tr><th>${T("name")}</th><th>${T("websiite")}</th><th>${T("benutzername")}</th><th>${T("zaehler")}</th><th>${T("verfahren")}</th><th>${T("pw1")}</th><th>${T("pw2")}</th><th>${T("notiz")}</th></tr></thead>
     <tbody>${sortiert().map(druckZeile).join("")}</tbody></table>`;
 }
 function aasichtDruck() {
@@ -2028,6 +2081,7 @@ function gliich(a, b) { return SORTE_FOLG.every(s => !!a[s] === !!b[s]) && Numbe
 async function speichereRezaept() {
   const err = $("#f_err"); err.textContent = "";
   const durchgang = parseInt($("#f_durchgang").value, 10);
+  const verfahren = $("#f_verfahren") && $("#f_verfahren").dataset.v === "mini" ? "mini" : "lesspass";
   const z1 = liesZuetat("z1"), z2an = $("#f_z2an").checked, z2 = liesZuetat("z2");
   const nei = t => { err.textContent = t; return false; };
   if (!Number.isInteger(durchgang) || durchgang < 1) return nei(T("fZaehler"));
@@ -2035,7 +2089,7 @@ async function speichereRezaept() {
   if (z2an) { t = pruefe(z2); if (t) return nei(T("pw2") + ": " + pruefText(t)); }
   if (z2an && gliich(z1, z2)) return nei(T("fGliich"));
   if (S.vorlagBearbeite) {
-    S.buech.vorlag = { durchgang, z1, z2an, z2 };
+    S.buech.vorlag = { durchgang, verfahren, z1, z2an, z2 };
     await buechSpeichere(); S.vorlagBearbeite = false; S.aasicht = "iistellige"; zeichne(); toast(T("vorlagGspeicheret")); return;
   }
   const titel = $("#f_titel").value.trim(), chuchi = $("#f_chuchi").value.trim().toLowerCase(), choch = $("#f_choch").value.trim();
@@ -2048,15 +2102,16 @@ async function speichereRezaept() {
   if (r) {
     const zAnders = (a, b) => !gliich(a, b) || (a.zerscht || "") !== (b.zerscht || "") || (a.schluss || "") !== (b.schluss || "");
     const anders = r.chuchi !== chuchi || r.choch !== choch || r.durchgang !== durchgang || zAnders(r.z1, z1)
-      || r.z2an !== z2an || (z2an && zAnders(r.z2, z2));
+      || r.z2an !== z2an || (z2an && zAnders(r.z2, z2))
+      || ((r.verfahren || "lesspass") !== verfahren && (z1.gw || (z2an && z2.gw)));
     if (anders) {
       const ok = await dialog({ titel: T("achtung"), html: `<p>${esc(T("aendertText"))}</p>`, knoepf: [{ text: T("trotzdem"), cls: "primary", wert: true }] });
       if (!ok || !S.buech) return;
       S.zeige = null;
     }
-    Object.assign(r, { titel, chuchi, choch, durchgang, z1, z2an, z2, zubereitig, gaenderet: jetzt });
+    Object.assign(r, { titel, chuchi, choch, durchgang, verfahren, z1, z2an, z2, zubereitig, gaenderet: jetzt });
   } else {
-    r = { id: b64u(zuefall(9)), titel, chuchi, choch, durchgang, z1, z2an, z2, zubereitig, zletschtKocht: null, erstellt: jetzt, gaenderet: jetzt };
+    r = { id: b64u(zuefall(9)), titel, chuchi, choch, durchgang, verfahren, z1, z2an, z2, zubereitig, zletschtKocht: null, erstellt: jetzt, gaenderet: jetzt };
     S.buech.rezaept.push(r); S.aktuell = r.id;
   }
   markiereGaenderet();
@@ -2090,8 +2145,9 @@ async function holeHuusmischig() {
 
 async function rezaeptKoche(r, welche = 0) {
   let hm = await holeHuusmischig();
-  const z1 = welche === 2 ? null : await koche(r.chuchi, r.choch, hm, r.durchgang, r.z1);
-  const z2 = r.z2an && welche !== 1 ? await koche(r.chuchi, r.choch, hm, r.durchgang, r.z2) : null;
+  const mini = r.verfahren === "mini";
+  const z1 = welche === 2 ? null : await koche(r.chuchi, r.choch, hm, r.durchgang, { ...r.z1, mini });
+  const z2 = r.z2an && welche !== 1 ? await koche(r.chuchi, r.choch, hm, r.durchgang, { ...r.z2, mini }) : null;
   hm = null;
   r.zletschtKocht = new Date().toISOString();
   buechSpeichere();
@@ -2104,7 +2160,7 @@ function pwText(g, n) { return n === 2 ? g.zerscht2 + g.z2 + g.schluss2 : g.zers
 function waehlePw(r) {
   if (!r.z2an) return Promise.resolve(1);
   return dialog({ titel: T("welchesPw"), html: `<p class="muted">${esc(T("welchesPwText"))}</p>`,
-    knoepf: [{ text: `${T("pw1")} (${zuetatText(r.z1)})`, cls: "primary", wert: 1 }, { text: `${T("pw2")} (${zuetatText(r.z2)})`, cls: "primary", wert: 2 }] });
+    knoepf: [{ text: `${T("pw1")} (${zuetatText(r.z1, r.verfahren === "mini")})`, cls: "primary", wert: 1 }, { text: `${T("pw2")} (${zuetatText(r.z2, r.verfahren === "mini")})`, cls: "primary", wert: 2 }] });
 }
 function abbroche() { const e = new Error("abbroche"); e.abbroche = true; return e; }
 
@@ -2362,7 +2418,7 @@ function zuetatSuuber(z) { const o = neuiZuetat({}); if (z && typeof z === "obje
 function rezaeptSuuber(x) {
   if (!x || typeof x !== "object" || !x.titel || !x.chuchi || !x.choch) throw new Error(T("fUngueltig"));
   return { id: typeof x.id === "string" && x.id ? x.id : b64u(zuefall(9)), titel: String(x.titel), chuchi: String(x.chuchi).toLowerCase(),
-    choch: String(x.choch), durchgang: parseInt(x.durchgang, 10) || 1, z1: zuetatSuuber(x.z1), z2an: !!x.z2an, z2: zuetatSuuber(x.z2),
+    choch: String(x.choch), durchgang: parseInt(x.durchgang, 10) || 1, verfahren: x.verfahren === "mini" ? "mini" : "lesspass", z1: zuetatSuuber(x.z1), z2an: !!x.z2an, z2: zuetatSuuber(x.z2),
     zubereitig: String(x.zubereitig || ""), zletschtKocht: x.zletschtKocht || null, erstellt: x.erstellt || null, gaenderet: x.gaenderet || null };
 }
 
@@ -2396,7 +2452,7 @@ async function importiere(text, name) {
         knoepf: [{ text: T("ersetzeKnopfN", { n: neu.length }), cls: "primary", wert: true }] });
       if (!ok || !S.buech) return;
       S.buech.rezaept = neu;
-      if (d.vorlag) S.buech.vorlag = { durchgang: parseInt(d.vorlag.durchgang, 10) || 1, z1: zuetatSuuber(d.vorlag.z1), z2an: !!d.vorlag.z2an, z2: zuetatSuuber(d.vorlag.z2) };
+      if (d.vorlag) S.buech.vorlag = { durchgang: parseInt(d.vorlag.durchgang, 10) || 1, verfahren: d.vorlag.verfahren === "mini" ? "mini" : "lesspass", z1: zuetatSuuber(d.vorlag.z1), z2an: !!d.vorlag.z2an, z2: zuetatSuuber(d.vorlag.z2) };
       if (d.ziite) S.buech.ziite = { aaluege: parseInt(d.ziite.aaluege, 10) || 60, ablag: parseInt(d.ziite.ablag, 10) || 60 };
       S.buech.gaenderet = false; S.buech.gaenderetSit = null; S.buech.letschteExport = d.exportiert || S.buech.letschteExport;
       S.zeige = null; await buechSpeichere(); S.aasicht = "liste"; zeichne(); toast(T("importiert", { n: neu.length }));
@@ -2456,6 +2512,13 @@ const AKTIONE = {
   abbraeche: bearbeiteSchliesse,
   speichere: speichereRezaept,
   chip: el => el.setAttribute("aria-pressed", el.getAttribute("aria-pressed") === "true" ? "false" : "true"),
+  verfahren: el => {
+    const box = $("#f_verfahren"); const mini = el.dataset.v === "mini";
+    box.dataset.v = mini ? "mini" : "lesspass";
+    box.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", String(b === el)));
+    document.querySelectorAll('[data-akt=chip][data-s=gw]').forEach(b => { b.textContent = gruppeText("gw", mini); });
+    const t = $("#f_verfahrenText"); if (t) t.innerHTML = verfahrenZeile(mini);
+  },
   maengi: el => { const i = $(`#${el.dataset.p}_maengi`); i.value = Math.min(35, Math.max(4, (parseInt(i.value, 10) || 4) + Number(el.dataset.d))); },
   durchgang: el => { const i = $("#f_durchgang"); i.value = Math.max(1, (parseInt(i.value, 10) || 1) + Number(el.dataset.d)); },
   aaluege, iipacke, loesche,
